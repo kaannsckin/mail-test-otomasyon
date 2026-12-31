@@ -18,6 +18,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 import yaml
 
+import paths
+
 PROJECT_ROOT = Path(__file__).parent.parent
 
 
@@ -223,16 +225,14 @@ class TestDeploy:
 
     def test_data_dir_falls_back_when_override_unwritable(self, monkeypatch):
         """Render'da disk'siz DATA_DIR=/data ayarı uygulamayı ÇÖKERTMEMELİ."""
-        import app as app_module
-        monkeypatch.setenv("DATA_DIR", "/etc/passwd/olamaz")
-        d = app_module._data_dir()
-        assert str(d) != "/etc/passwd/olamaz"
-        assert app_module._writable_dir(d)
+        blocked = Path(__file__) / "olamaz"          # dosyanın altında klasör açılamaz
+        monkeypatch.setenv("DATA_DIR", str(blocked))
+        d = paths.data_dir()
+        assert d != blocked and paths.writable(d)
 
     def test_data_dir_honors_writable_override(self, monkeypatch, tmp_path):
-        import app as app_module
         monkeypatch.setenv("DATA_DIR", str(tmp_path / "veri"))
-        assert app_module._data_dir() == tmp_path / "veri"
+        assert paths.data_dir() == tmp_path / "veri"
 
 
 # ═══════════════════════════════════════════════════════════════════

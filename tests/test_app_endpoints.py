@@ -205,14 +205,15 @@ class TestRunLogsPolling:
 
 class TestRunStopWithProcess:
 
-    def test_stop_terminates_process(self, flask_client):
+    def test_stop_asks_the_process_to_stop(self, flask_client):
         proc = MagicMock()
         app_mod.run_state["process"] = proc
         app_mod.run_state["running"] = True
         try:
             r = flask_client.post("/api/run/stop")
             assert r.get_json()["ok"] is True
-            proc.terminate.assert_called_once()
+            proc.stdin.close.assert_called_once()
+            proc.kill.assert_not_called()
             assert app_mod.run_state["running"] is False
         finally:
             app_mod.run_state["process"] = None
@@ -275,7 +276,7 @@ class TestGetCsvPath:
 
     def test_glob_fallback_prefers_checklist(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
-        monkeypatch.setattr(app_mod, "__file__", str(tmp_path / "app.py"))
+        monkeypatch.setattr(app_mod.paths, "PROGRAM_DIR", tmp_path)
         cfg = tmp_path / "config.yaml"
         cfg.write_text(yaml.dump({"test": {"csv_input": "/yok/x.csv"}}), encoding="utf-8")
         monkeypatch.setattr(app_mod, "CONFIG_PATH", cfg)
@@ -286,7 +287,7 @@ class TestGetCsvPath:
 
     def test_no_csv_returns_configured_value(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
-        monkeypatch.setattr(app_mod, "__file__", str(tmp_path / "app.py"))
+        monkeypatch.setattr(app_mod.paths, "PROGRAM_DIR", tmp_path)
         cfg = tmp_path / "config.yaml"
         cfg.write_text(yaml.dump({"test": {"csv_input": "/yok/x.csv"}}), encoding="utf-8")
         monkeypatch.setattr(app_mod, "CONFIG_PATH", cfg)
@@ -310,7 +311,6 @@ class TestRunnerSubprocess:
     @pytest.fixture(autouse=True)
     def _isolated_logs(self, tmp_path, monkeypatch):
         monkeypatch.setattr(app_mod, "LOGS_DIR", tmp_path / "logs")
-        monkeypatch.setattr(app_mod, "RUN_PID_FILE", tmp_path / "logs" / "run.pid")
         (tmp_path / "logs").mkdir()
         yield
         app_mod.run_state.update({"running": False, "process": None})

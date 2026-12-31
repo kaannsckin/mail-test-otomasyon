@@ -5,6 +5,10 @@ on:
     branches: ["**"]
   pull_request:
 
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   pytest:
     runs-on: ubuntu-latest
@@ -25,11 +29,12 @@ jobs:
           pip install -r requirements.txt -r requirements-test.txt
 
       - name: Run test suite
-        run: python -m pytest --cov=. --cov-report=term-missing
+        run: python -m pytest -n auto --cov=. --cov-report=term-missing
 
   windows:
     name: Windows testleri
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -44,7 +49,7 @@ jobs:
           pip install -r requirements.txt -r requirements-test.txt
 
       - name: Run test suite
-        run: python -m pytest -n auto -q
+        run: python -m pytest -n auto --timeout 120 --durations 20
 
   ui:
     name: Arayüz testleri (Playwright)

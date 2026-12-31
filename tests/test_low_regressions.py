@@ -115,7 +115,6 @@ class TestRunLogFiles:
     @pytest.fixture(autouse=True)
     def _logs(self, tmp_path, monkeypatch):
         monkeypatch.setattr(app_mod, "LOGS_DIR", tmp_path / "logs")
-        monkeypatch.setattr(app_mod, "RUN_PID_FILE", tmp_path / "logs" / "run.pid")
         (tmp_path / "logs").mkdir()
         yield
         app_mod.run_state.update({"running": False, "process": None})

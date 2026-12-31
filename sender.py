@@ -421,7 +421,7 @@ class MailSender:
             "-out", signed_path,
         ]
         try:
-            result = subprocess.run(cmd, capture_output=True, text=True)
+            result = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True)
         except OSError as e:   # openssl CLI yok vb. — eskiden imzasız .eml /tmp'de kalıyordu
             return {"msg_id": msg_id, "sent_at": None, "scenario": "smime",
                     "error": f"openssl çalıştırılamadı: {e}"}

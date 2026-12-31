@@ -3,7 +3,7 @@ app.py — Mail Otomasyon Web Arayüzü (Flask)
 Çalıştır: python app.py  →  http://localhost:5000 (boşsa) / otomatik alternatif port
 """
 
-import errno, hmac, ipaddress, json, logging, os, signal, socket, subprocess, sys, threading, time, uuid
+import errno, hashlib, hmac, ipaddress, json, logging, os, socket, subprocess, sys, threading, time, uuid
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -18,57 +18,19 @@ for _stream in (sys.stdout, sys.stderr):
     except (AttributeError, ValueError):
         pass
 
-BASE_DIR = Path(__file__).parent
+import paths  # noqa: E402
 
-app = Flask(__name__, template_folder=str(BASE_DIR / "templates"))
+app = Flask(__name__, template_folder=str(paths.PROGRAM_DIR / "templates"))
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0  # tarayıcı bayat JS/CSS önbelleklemesin
 # Config içe aktarma ve JSON gövdeleri için üst sınır (aşılırsa 413).
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
 
-
-def _writable_dir(path: Path) -> bool:
-    """Dizini oluşturmayı ve içine gerçekten yazmayı dener."""
-    try:
-        path.mkdir(parents=True, exist_ok=True)
-        probe = path / ".write_probe"
-        probe.write_text("", encoding="utf-8")
-        probe.unlink()
-        return True
-    except OSError:
-        return False
-
-
-def _data_dir() -> Path:
-    """Yazılabilir veri dizini (config.yaml, reports/, logs/).
-
-    Öncelik: DATA_DIR ortam değişkeni → yerelde/Railway'de repo kökü
-    (README akışıyla uyumlu) → /tmp. Hiçbir aday uygulamayı ÇÖKERTMEZ:
-    yazılamayan aday (ör. Render ücretsiz planda disk yokken DATA_DIR=/data)
-    uyarı loglanıp bir sonrakine geçilir.
-    """
-    candidates = []
-    override = os.environ.get("DATA_DIR")
-    if override:
-        candidates.append(Path(override))
-    if not os.environ.get("VERCEL"):
-        candidates.append(BASE_DIR)
-    candidates.append(Path(os.environ.get("TMPDIR", "/tmp")) / "mail_otomasyon")
-
-    for candidate in candidates:
-        if _writable_dir(candidate):
-            return candidate
-        print(f"⚠️  Veri dizini yazılamıyor, sonraki adaya geçiliyor: {candidate}")
-    # /tmp bile yazılamıyorsa mkdir'lar aşağıda hatayı açıkça verir
-    return candidates[-1]
-
-
-DATA_DIR      = _data_dir()
+DATA_DIR      = paths.data_dir()
 CONFIG_PATH   = DATA_DIR / os.environ.get("CONFIG_FILENAME", "config.yaml")
 REPORTS_DIR   = DATA_DIR / "reports"
 LOGS_DIR      = DATA_DIR / "logs"
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 LOGS_DIR.mkdir(parents=True, exist_ok=True)
-print(f"📁 Veri dizini: {DATA_DIR}")
 
 # main.py alt süreci ve MFA köprüsü aynı veri dizinini kullansın
 # (çözümlenmiş değer: DATA_DIR yazılamadığı için /tmp'ye düşülmüş olabilir).
@@ -82,7 +44,7 @@ import results_api  # noqa: E402
 import run_history  # noqa: E402
 import sandbox_api  # noqa: E402
 from pool.command import OWN_FOLDER  # noqa: E402
-from run_output import PROGRESS_ENV, parse_progress  # noqa: E402
+from run_output import PROGRESS_ENV, STOP_ENV, parse_progress  # noqa: E402
 from scenario_catalog import (  # noqa: E402
     GROUP_LABELS, catalog as scenario_catalog_items, is_valid_scenario_filter,
     scenario_label,
@@ -108,7 +70,10 @@ _run_lock = threading.Lock()
 # bölümlerini — secret'lar dahil — siliyor ve ortak .tmp dosyası yüzünden 500
 # veriyordu. Uygulama tek süreçte çalışır (python app.py), thread kilidi yeterli.
 _config_lock = threading.RLock()
-RUN_PID_FILE = LOGS_DIR / "run.pid"
+
+DEFAULT_PORT, PORT_TRIES = 5000, 20
+# Aynı veri klasörünü kullanan açık bir kopyayı tanımak için (bkz. exe.py).
+INSTANCE = hashlib.sha256(str(DATA_DIR.resolve()).encode("utf-8", "replace")).hexdigest()[:16]
 
 SUPPORTED_SCENARIO_KEYS = None  # csv_parser'dan tembel yüklenir
 
@@ -436,13 +401,13 @@ def _salvage_config() -> tuple:
 
 def _write_config(data: dict) -> None:
     # Her yazım kendi geçici dosyasını kullanır; ortak ".tmp" adı eşzamanlı
-    # yazımlarda birinin dosyasını diğerinin os.replace'ine kaptırıyordu.
+    # yazımlarda birinin dosyasını diğerine kaptırıyordu.
     tmp = CONFIG_PATH.with_name(f"{CONFIG_PATH.name}.{uuid.uuid4().hex}.tmp")
     try:
         with _config_lock:
             with open(tmp, "w", encoding="utf-8") as f:
                 _yaml_dump(data, f)
-            os.replace(tmp, CONFIG_PATH)  # yarım yazılmış config kalmasın
+            paths.replace(tmp, CONFIG_PATH)  # yarım yazılmış config kalmasın
     finally:
         try:
             tmp.unlink()
@@ -480,21 +445,16 @@ def _json_body() -> dict:
 
 
 # ── TEST SÜRECİ ─────────────────────────────────────────────────
-def _main_command() -> list:
-    """main.py'yi ayrı süreçte çalıştıran komut."""
-    return [sys.executable, str(BASE_DIR / "main.py")]
-
-
 def _child_options() -> dict:
     """Alt süreç ortamı. UTF-8 zorlanır ki Türkçe Windows'ta (cp1254) emoji/ğüş
     içeren loglar okuyucu thread'i öldürmesin. cwd=DATA_DIR: main.py reports/
-    logs/ test_files/ dizinlerini çalışma dizinine yazar."""
-    return {"cwd": str(DATA_DIR),
+    logs/ test_files/ dizinlerini çalışma dizinine yazar. stdin kapanınca durur."""
+    return {"cwd": str(DATA_DIR), "stdin": subprocess.PIPE,
             "env": {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8",
-                    "PYTHONUNBUFFERED": "1", "DATA_DIR": str(DATA_DIR)}}
+                    "PYTHONUNBUFFERED": "1", "DATA_DIR": str(DATA_DIR), STOP_ENV: "1"}}
 
 
-sandbox_manager = sandbox_api.SandboxManager(_main_command, _child_options)
+sandbox_manager = sandbox_api.SandboxManager(paths.main_command, _child_options)
 app.register_blueprint(sandbox_api.create_blueprint(
     sandbox_manager, _json_body, lambda: _is_serverless()))
 
@@ -825,7 +785,7 @@ def _active_plan():
     if not raw:
         return None, None
     path = None
-    for base in (DATA_DIR, BASE_DIR):
+    for base in (DATA_DIR, paths.PROGRAM_DIR):
         if (Path(base) / str(raw)).is_file():
             path = Path(base) / str(raw)
             break
@@ -904,7 +864,7 @@ def _resolve_csv_path() -> tuple:
         pass
     raw = str(configured or "mail_test_checklist.csv")
 
-    repo_root = Path(__file__).parent
+    repo_root = paths.PROGRAM_DIR
     p = Path(raw)
     exact = [p] if p.is_absolute() else [p, repo_root / p, repo_root / p.name]
     for c in exact:
@@ -928,7 +888,7 @@ def _resolve_csv_path() -> tuple:
 # ── HEALTH ──────────────────────────────────────────────────────
 @app.route("/api/health")
 def health():
-    return jsonify({"ok": True, "status": "healthy", "serverless": _is_serverless()})
+    return jsonify({"ok": True, "status": "healthy", "serverless": _is_serverless(), "instance": INSTANCE})
 
 # ── NETWORK DIAGNOSTICS ─────────────────────────────────────────
 # Tarayıcıdan açılabilir: hangi SMTP/IMAP portlarının bu sunucudan
@@ -1025,10 +985,10 @@ def _parse_combos(value):
     return out
 
 
-def _kill_tree(proc: subprocess.Popen, grace: float = 5.0) -> None:
-    """main.py'yi önce nazikçe (SIGTERM), olmazsa zorla sonlandırır."""
+def _stop_process(proc: subprocess.Popen, grace: float = 5.0) -> None:
+    """main.py'den durmasını ister (stdin'ini kapatır); süre içinde durmazsa zorla kapatır."""
     try:
-        proc.terminate()
+        proc.stdin.close()
         proc.wait(timeout=grace)
     except subprocess.TimeoutExpired:
         try:
@@ -1036,25 +996,6 @@ def _kill_tree(proc: subprocess.Popen, grace: float = 5.0) -> None:
             proc.wait(timeout=grace)
         except (OSError, subprocess.TimeoutExpired):
             pass
-    except OSError:
-        pass
-
-
-def _reap_orphan_run() -> None:
-    """Önceki app sürecinden kalan (app öldürülmüş ama main.py yaşayan) koşuyu temizler."""
-    try:
-        pid = int(RUN_PID_FILE.read_text().strip())
-    except (OSError, ValueError):
-        return
-    try:
-        cmdline = Path(f"/proc/{pid}/cmdline").read_bytes()
-        if b"main.py" in cmdline:
-            os.kill(pid, signal.SIGTERM)
-            print(f"⚠️  Önceki çalıştırmadan kalan test süreci sonlandırıldı (pid {pid})")
-    except (OSError, AttributeError):
-        pass  # süreç yok / /proc yok (Windows, macOS) / yetki yok
-    try:
-        RUN_PID_FILE.unlink()
     except OSError:
         pass
 
@@ -1112,7 +1053,7 @@ def start_run():
     kind = "baglanti" if body.get("dry_run") else "senaryo" if pool is None else \
         "temizlik" if pool.get("action") == "clean" else "havuz"
 
-    cmd = [*_main_command(), "--config", str(CONFIG_PATH)]
+    cmd = [*paths.main_command(), "--config", str(CONFIG_PATH)]
     if environment == "deneme":
         try:
             cmd += sandbox_manager.run_arguments()
@@ -1149,10 +1090,6 @@ def start_run():
                           "stopped": False, "log_file": str(log_file),
                           "started_at": datetime.now().isoformat(),
                           "finished_at": None, "exit_code": None})
-        try:
-            RUN_PID_FILE.write_text(str(proc.pid))
-        except OSError:
-            pass
 
     def _pump():
         # Satırlar yalnızca dosyaya yazılır; eskiden ayrıca hiç okunmayan bir
@@ -1178,17 +1115,13 @@ def start_run():
             try:
                 proc.wait(timeout=10)
             except subprocess.TimeoutExpired:
-                _kill_tree(proc)
+                _stop_process(proc)
             with _run_lock:
                 if run_state.get("run_id") == run_id:  # yeni bir koşuyu ezme
                     # Tek adımda: arada okuyan istemci "bitti ama log eksik" görmesin.
                     run_state.update({"running": False, "process": None, "pump_done": True,
                                       "exit_code": proc.returncode,
                                       "finished_at": datetime.now().isoformat()})
-                    try:
-                        RUN_PID_FILE.unlink()
-                    except OSError:
-                        pass
 
     threading.Thread(target=_pump, daemon=True).start()
     return jsonify({"ok": True, "cmd": " ".join(cmd), "kind": kind})
@@ -1202,7 +1135,7 @@ def stop_run():
         if not run_state["running"] or proc is None:
             return jsonify({"ok": False, "error": "Çalışan süreç yok"})
         run_state["stopped"] = True
-    _kill_tree(proc)
+    _stop_process(proc)
     mfa_manager.clear_bridge()  # öldürülen süreç bekleyen 2FA isteğini temizleyemez
     with _run_lock:
         # Süreç bitti; okuyucu thread'i beklemeden durumu güncelle ki arayüz
@@ -1466,47 +1399,41 @@ def manual_submit():
 
 @app.route("/")
 def index():
-    resp = app.make_response(render_template("index.html", version=run_history.TOOL_VERSION))
+    resp = app.make_response(render_template("index.html", version=run_history.TOOL_VERSION, command=paths.COMMAND))
     resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
     return resp
 
-if __name__ == "__main__":
+
+def port_is_free(host: str, port: int) -> bool:
+    """Sunucunun dinleyeceği adreste deneme bağlaması yapar."""
+    def taken(family, address):
+        try:
+            with socket.socket(family, socket.SOCK_STREAM) as s:
+                if os.name != "nt":        # Windows'ta bu seçenek dolu portu da boş gösterir
+                    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                s.bind((address, port))
+        except OSError as e:
+            return e.errno or -1
+        return None
+
+    if taken(socket.AF_INET, host if host != "::" else "0.0.0.0") is not None:
+        return False
+    # Yalnızca "port kullanımda" meşgul sayılır; IPv6'sı olmayan makinede port yine de boştur.
+    return host != "0.0.0.0" or taken(socket.AF_INET6, "::") != errno.EADDRINUSE
+
+
+def main() -> None:
     env_port = os.environ.get("PORT")
-    desired_port = int(env_port) if env_port else 5000
+    port = int(env_port) if env_port else DEFAULT_PORT
     # Yerelde varsayılan 127.0.0.1 (güvenli); PaaS'ta otomatik 0.0.0.0.
     # Elle geçersiz kılmak için HOST env değişkeni.
     host = os.environ.get("HOST", _default_host())
     # Werkzeug debugger uzaktan kod çalıştırmaya izin verir — varsayılan kapalı.
     debug = os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true", "yes")
-
-    def _is_port_free(p: int) -> bool:
-        # Sunucunun bind edeceği host üzerinde test bind yapar.
-        try:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s4:
-                s4.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-                s4.bind((host if host != "::" else "0.0.0.0", p))
-        except OSError:
-            return False
-
-        if host == "0.0.0.0":
-            try:
-                with socket.socket(socket.AF_INET6, socket.SOCK_STREAM) as s6:
-                    s6.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-                    s6.bind(("::", p))
-            except OSError as e:
-                # Yalnızca "port kullanımda" meşgul sayılır; IPv6'sı olmayan
-                # makinede (EAFNOSUPPORT/EADDRNOTAVAIL) port yine de boştur.
-                if e.errno == errno.EADDRINUSE:
-                    return False
-
-        return True
-
-    port = desired_port
     if env_port is None:
-        while port < desired_port + 20 and not _is_port_free(port):
+        while port < DEFAULT_PORT + PORT_TRIES and not port_is_free(host, port):
             port += 1
 
-    _reap_orphan_run()
     if not os.environ.get("UI_PASSWORD"):
         if _env_flag("ALLOW_NO_AUTH"):
             print("⚠️  UYARI: UI_PASSWORD yok ve ALLOW_NO_AUTH=1 — arayüz ağdaki herkese "
@@ -1516,5 +1443,10 @@ if __name__ == "__main__":
                   "kullanılabilir, ağdan gelen istekler 403 alır. İnternete/ağa açmak için "
                   "UI_PASSWORD ortam değişkenini ayarlayın.")
 
+    print(f"📁 Veri dizini: {DATA_DIR}")
     print(f"\n🚀 Mail Otomasyon Arayüzü: http://localhost:{port}\n")
     app.run(debug=debug, host=host, port=port, threaded=True)
+
+
+if __name__ == "__main__":
+    main()

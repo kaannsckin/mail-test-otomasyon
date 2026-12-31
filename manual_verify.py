@@ -23,6 +23,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
+import paths
+
 STATUSES = ("pass", "fail", "na")
 STATUS_LABELS = {"pass": "GEÇTİ", "fail": "KALDI", "na": "UYGULANAMAZ"}
 MAX_NOTE = 2000
@@ -47,7 +49,7 @@ def _atomic_write(path: Path, data) -> None:
     tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
     with open(tmp, "w", encoding="utf-8", errors="replace") as f:
         json.dump(data, f, ensure_ascii=False, indent=1, default=str)
-    os.replace(tmp, path)
+    paths.replace(tmp, path)
 
 
 def _load_json(path: Path, fallback):

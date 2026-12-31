@@ -28,6 +28,8 @@ EXIT_INTERRUPTED = 130   # Ctrl-C / arayüzden durdurma (kısmi rapor yazılır)
 
 # Arayüz, başlattığı koşunun çıktısında bu işaretle başlayan satırları ilerleme sayar.
 PROGRESS_MARK, PROGRESS_ENV = "@@ilerleme ", "MTO_PROGRESS"
+# Bu değişken varsa koşu, stdin'i kapandığında durur (bkz. main._listen_for_stop).
+STOP_ENV = "MTO_STOP_WITH_STDIN"
 
 
 def parse_progress(line: str) -> Optional[dict]:

@@ -223,7 +223,6 @@ def flask_client(tmp_path, monkeypatch):
     reports = tmp_path / "reports"
     reports.mkdir(exist_ok=True)
     monkeypatch.setattr(app_module, "REPORTS_DIR", reports)
-    monkeypatch.setattr(app_module, "RUN_PID_FILE", tmp_path / "run.pid")
     app_module.app.config["TESTING"] = True
     app_module.run_state.update({
         "running": False,

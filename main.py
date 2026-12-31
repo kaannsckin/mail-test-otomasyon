@@ -12,6 +12,7 @@ Kullanım:
 """
 
 import argparse
+import errno
 import hashlib
 import json
 import logging
@@ -20,6 +21,7 @@ import re
 import signal
 import smtplib
 import sys
+import threading
 import time
 import uuid
 import yaml
@@ -37,7 +39,8 @@ from receiver import MailReceiver, receiver_for
 from plan_model import PlanError, TIERS, load_plan, resolve_plan_path
 from ai_provider import PROVIDER_LABELS, provider_of
 from analyzer import MailAnalyzer, NullAnalyzer, check_connection, make_analyzer
-from run_output import EXIT_ERROR, EXIT_INTERRUPTED, EXIT_OK, EXIT_TEST_FAILURES, RunOutput
+from paths import COMMAND
+from run_output import EXIT_ERROR, EXIT_INTERRUPTED, EXIT_OK, EXIT_TEST_FAILURES, STOP_ENV, RunOutput
 from scenario_catalog import (
     SPEC_SCENARIOS, GROUP_SHORT, BuildContext, expand_scenario_filter,
     llm_check_prompt, manual_steps_for,
@@ -212,12 +215,12 @@ def _is_auth_failure(exc: BaseException) -> bool:
 # Giden SMTP portu kesildiğinde ortaya çıkan hatalar. Güvenlik duvarı paketi
 # REJECT ederse ECONNREFUSED/ENETUNREACH gelir; DROP ederse (kurumsal ağlarda
 # en yaygın davranış) hiçbir errno gelmez, bağlantı zaman aşımına uğrar.
-_BLOCKED_PORT_ERRNOS = (
-    97,   # EAFNOSUPPORT — adres ailesi desteklenmiyor (kısıtlı konteyner/sandbox)
-    101,  # ENETUNREACH  — ağa erişilemiyor
-    110,  # ETIMEDOUT    — bağlantı zaman aşımı
-    111,  # ECONNREFUSED — bağlantı reddedildi
-    113,  # EHOSTUNREACH — host'a erişilemiyor
+_BLOCKED_PORT_ERRNOS = (                    # sayılar işletim sistemine göre değişir
+    errno.EAFNOSUPPORT,  # adres ailesi desteklenmiyor (kısıtlı konteyner/sandbox)
+    errno.ENETUNREACH,   # ağa erişilemiyor
+    errno.ETIMEDOUT,     # bağlantı zaman aşımı
+    errno.ECONNREFUSED,  # bağlantı reddedildi
+    errno.EHOSTUNREACH,  # host'a erişilemiyor
 )
 
 _BLOCKED_PORT_TEXTS = (
@@ -556,13 +559,9 @@ def run_scenario(
     if run_dir and result.get("send_meta"):
         sent = getattr(sender, "last_raw", None)
         messages = {**({"sent": sent} if isinstance(sent, bytes) else {}), **ctx["evidence"]}
-        try:
-            result["evidence"] = run_history.save_evidence(
-                run_dir, result["result_id"], messages,
-                _num(test_config.get("evidence_max_mb"),
-                     run_history.DEFAULT_EVIDENCE_MAX_MB, float))
-        except OSError as e:
-            logger.warning(f"Kanıt yazılamadı ({result['result_id']}): {e}")
+        result["evidence"] = run_history.save_evidence(
+            run_dir, result["result_id"], messages,
+            _num(test_config.get("evidence_max_mb"), run_history.DEFAULT_EVIDENCE_MAX_MB, float))
     return result
 
 
@@ -1112,7 +1111,7 @@ def main():
     if args.sandbox is None and not args.self_test and not os.path.exists(args.config):
         print(f"[HATA] Config dosyası bulunamadı: {args.config}")
         print("Web arayüzünden config.yaml oluşturun veya --config ile dosya belirtin.")
-        print("Hesap girmeden denemek için: python main.py --sandbox")
+        print(f"Hesap girmeden denemek için: {COMMAND} --sandbox")
         sys.exit(EXIT_ERROR)
     try:
         config = load_config(args.config) if os.path.exists(args.config) else {}
@@ -1149,7 +1148,7 @@ def main():
     logger.info("=" * 60)
 
     if pool_command.requested(args):
-        _stop_on_sigterm()
+        _listen_for_stop()
         sys.exit(pool_command.run_pool(args, config, lambda name: get_server_config(config, name)))
 
     test_config = config.get("test") or {}
@@ -1224,7 +1223,7 @@ def main():
             logger.info(f"Seçili kombinasyon #{i}: {c.label}")
     combinations = [c for _, c in indexed]
 
-    _stop_on_sigterm()
+    _listen_for_stop()
 
     # Dry-run
     if args.dry_run:
@@ -1238,16 +1237,31 @@ def main():
     _run_all(args, config, test_config, indexed)
 
 
-def _stop_on_sigterm() -> None:
-    """Arayüzdeki "Durdur" SIGTERM gönderir: Ctrl-C gibi ele alınır ki finally
-    blokları (2FA köprüsü temizliği) çalışsın ve o ana kadarki sonuçlar
-    raporlansın. Dry-run dahil tüm kiplerde geçerli."""
-    def _on_sigterm(signum, frame):
-        raise KeyboardInterrupt
+def _listen_for_stop() -> None:
+    """Durdurma isteğini Ctrl-C gibi ele alır: finally blokları (2FA köprüsü
+    temizliği) çalışır, o ana kadarki sonuçlar raporlanır.
+
+    Arayüz, başlattığı koşuyu stdin'ini kapatarak durdurur: Windows'ta SIGTERM yoktur.
+    Arayüz çökerse stdin kendiliğinden kapanır ve koşu sahipsiz kalmaz.
+    """
+    def watch():
+        try:
+            while os.read(0, 1):
+                pass
+        except OSError:
+            pass
+        if hasattr(signal, "pthread_kill"):        # ana iş parçacığının beklediği çağrıyı da keser
+            signal.pthread_kill(threading.main_thread().ident, signal.SIGINT)
+        else:
+            signal.raise_signal(signal.SIGINT)
+
     try:
-        signal.signal(signal.SIGTERM, _on_sigterm)
-    except (ValueError, OSError):
-        pass  # ana thread değil (testler) — yoksay
+        for number in (signal.SIGINT, signal.SIGTERM):
+            signal.signal(number, signal.default_int_handler)
+    except ValueError:
+        return  # ana thread değil (testler)
+    if os.environ.get(STOP_ENV):
+        threading.Thread(target=watch, daemon=True).start()
 
 
 def _self_test(as_json: bool = False) -> int:

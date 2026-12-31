@@ -22,12 +22,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 import shutil
 import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
+
+import paths
+
+logger = logging.getLogger(__name__)
 
 TOOL_VERSION = "0.9.0"
 RUN_ID_RE = re.compile(r"^\d{8}-\d{6}-[0-9a-f]{6}$")
@@ -53,7 +58,7 @@ def _write_json(path: Path, data) -> None:
     tmp = path.with_name(path.name + ".tmp")
     with open(tmp, "w", encoding="utf-8", errors="replace") as f:
         json.dump(data, f, ensure_ascii=False, indent=1, default=str)
-    tmp.replace(path)
+    paths.replace(tmp, path)
 
 
 def _read_json(path: Path, fallback):
@@ -95,9 +100,12 @@ def save_evidence(run_dir, result_id: str, messages: dict,
         if len(raw) <= limit:
             name = f"{result_id}.{channel}.eml"
             path = Path(run_dir) / "evidence" / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(bytes(raw))
-            entry["file"] = name
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(bytes(raw))
+                entry["file"] = name
+            except OSError as e:                 # disk dolu ya da virüs programı engelledi
+                logger.warning(f"Kanıt yazılamadı ({name}): {e}")
         out[channel] = entry
     return out
 

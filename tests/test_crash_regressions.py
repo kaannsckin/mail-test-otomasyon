@@ -240,10 +240,10 @@ def _blocking_proc():
     proc.stdout = lines()
     proc.returncode = None
 
-    def terminate():
-        proc.returncode = -15
+    def stop():
+        proc.returncode = 130
         gate.set()
-    proc.terminate.side_effect = terminate
+    proc.stdin.close.side_effect = stop
     proc.wait.side_effect = lambda timeout=None: (gate.wait(5), proc.returncode)[1]
     return proc, gate
 
@@ -254,7 +254,6 @@ class TestRunLifecycle:
     def _logs(self, tmp_path, monkeypatch):
         monkeypatch.setattr(app_mod, "LOGS_DIR", tmp_path / "logs")
         (tmp_path / "logs").mkdir()
-        monkeypatch.setattr(app_mod, "RUN_PID_FILE", tmp_path / "logs" / "run.pid")
         yield
         app_mod.run_state.update({"running": False, "process": None})
 

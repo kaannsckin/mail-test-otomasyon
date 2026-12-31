@@ -28,6 +28,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+import paths
+
 logger = logging.getLogger(__name__)
 
 # Flask süreci ile main.py subprocess'inin ortak kullandığı köprü dizini.
@@ -119,7 +121,7 @@ class MFAManager:
     def _write_json(path: Path, data: dict):
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(data), encoding="utf-8")
-        tmp.replace(path)
+        paths.replace(tmp, path)
 
     @staticmethod
     def _read_json(path: Path) -> Optional[dict]:
