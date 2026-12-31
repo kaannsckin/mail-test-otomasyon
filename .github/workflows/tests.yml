@@ -46,9 +46,11 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt -r requirements-test.txt
+          pip install -r requirements.txt -r requirements-test.txt playwright
 
       - name: Run test suite
+        env:
+          PW_CHANNEL: msedge       # arayüz testleri de koşar; Edge makinede hazır
         run: python -m pytest -n auto --timeout 120 --durations 20
 
   ui:

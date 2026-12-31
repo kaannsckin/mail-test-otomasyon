@@ -74,6 +74,20 @@ jobs:
           pip install psutil
           python scripts/exe_check.py paket/MailTestOtomasyon/MailTestOtomasyon.exe
 
+      # Tek dosyalık exe'ler zaman zaman yanlışlıkla virüs sayılır; kullanıcıdan önce burada görülsün.
+      - name: Microsoft Defender ile tara
+        shell: pwsh
+        run: |
+          (Get-MpPreference).ExclusionPath | ForEach-Object { Remove-MpPreference -ExclusionPath $_ }
+          Set-MpPreference -MAPSReporting Advanced -SubmitSamplesConsent NeverSend
+          $defender = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          & $defender -SignatureUpdate
+          python -c "from pool.guvenlik import EICAR; open('eicar.com', 'wb').write(EICAR)"
+          & $defender -Scan -ScanType 3 -File "$pwd\eicar.com" -DisableRemediation
+          if ($LASTEXITCODE -ne 2) { throw "Defender deneme virüsünü bulamadı: tarama çalışmıyor" }
+          & $defender -Scan -ScanType 3 -File "$pwd\paket\MailTestOtomasyon\MailTestOtomasyon.exe" -DisableRemediation
+          if ($LASTEXITCODE -ne 0) { throw "Defender exe'yi şüpheli buldu" }
+
   yayimla:
     name: Yayımla
     needs: dene

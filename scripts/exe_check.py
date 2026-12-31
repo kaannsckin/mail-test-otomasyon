@@ -31,6 +31,21 @@ if hasattr(sys.stdout, "reconfigure"):
 DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 failures = []
 
+# Windows: verilen sürecin komut penceresini, çarpısına basılmış gibi kapatır.
+CLOSE_WINDOW = """
+import ctypes, sys
+kernel, user, handle = ctypes.WinDLL("kernel32"), ctypes.WinDLL("user32"), ctypes.c_void_p
+kernel.GetConsoleWindow.restype = user.GetAncestor.restype = handle
+kernel.FreeConsole()
+if not kernel.AttachConsole(int(sys.argv[1])):
+    sys.exit("pencere bulunamadi")
+window = user.GetAncestor(handle(kernel.GetConsoleWindow()), 3)       # Windows Terminal'de sahip pencere
+name = ctypes.create_unicode_buffer(100)
+user.GetClassNameW(handle(window), name, 100)
+user.PostMessageW(handle(window), 0x10, None, None)                   # WM_CLOSE
+print(name.value)
+"""
+
 
 def check(name: str, ok, detail="") -> bool:
     print(f"{'✅' if ok else '❌'} {name}{f' — {detail}' if detail != '' else ''}")
@@ -153,6 +168,22 @@ class Program:
         return "\n".join(self.api("/api/run/logs")["lines"][-15:])
 
 
+def opened_in(address: str) -> str:
+    """Adresi açan tarayıcının adı."""
+    for process in psutil.process_iter():
+        try:
+            if any(address in part for part in process.cmdline()):
+                return process.name()
+        except (psutil.Error, OSError):
+            pass
+    return ""
+
+
+def unpacked() -> set:
+    """Tek dosyalık exe'lerin geçici klasörde açtığı dosyalar."""
+    return set(Path(tempfile.gettempdir()).glob("_MEI*"))
+
+
 def main(source: Path) -> None:
     folder = Path(tempfile.mkdtemp(prefix="exe deneme ığüşöç ", dir=source.resolve().parent)).resolve()
     exe = folder / source.name
@@ -237,6 +268,23 @@ def drive(program: Program, data: Path, ai: FakeAi) -> None:
     check("Yeniden açılınca ayarlar ve geçmiş duruyor", config.get("smtp_host") == "ems.ornek.test" and config.get("password") and len(runs) >= 3,
           f"{len(runs)} koşu · {seconds:.1f} sn")
     program.close()
+
+    # ── Çift tıklama ve pencerenin çarpısı ───────────────────────────
+    if os.name == "nt":
+        before = unpacked()
+        window = subprocess.Popen([str(exe)], cwd=exe.parent, env=program.env, creationflags=subprocess.CREATE_NEW_CONSOLE)
+        program.address = "http://127.0.0.1:5000"
+        browser = until(lambda: opened_in(program.address), 30)
+        check("Çift tıklayınca tarayıcı açılıyor", browser, browser)
+        start_pool()
+        running = program.processes()
+        closed = subprocess.run([sys.executable, "-c", CLOSE_WINDOW, str(window.pid)], capture_output=True, text=True)
+        left = until(lambda: not program.processes(), 15)
+        until(lambda: not unpacked() - before, 15)
+        check("Pencere kapatılınca geride bir şey kalmıyor", closed.returncode == 0 and left and not unpacked() - before,
+              f"{closed.stdout.strip()}{closed.stderr.strip()} · {len(running)} süreçten kalan {len(program.processes())} · "
+              f"geçici klasör: {[p.name for p in unpacked() - before]}")
+        program.close()
 
     # ── Komut satırı ─────────────────────────────────────────────────
     cli = program.cli("test", "--sandbox", "--scenario", "plain_text")

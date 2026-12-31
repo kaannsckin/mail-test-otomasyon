@@ -1,5 +1,5 @@
 """
-exe.py — Tek dosyalık sürümün giriş noktası (bkz. scripts/exe.spec).
+exe.py — Tek dosyalık sürümün giriş noktası (bkz. scripts/build_exe.py).
 
   MailTestOtomasyon.exe                      # arayüzü açar
   MailTestOtomasyon.exe --no-browser         # tarayıcıyı açmadan

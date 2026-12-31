@@ -10,6 +10,7 @@ Playwright veya tarayıcı yoksa tüm dosya atlanır — temel test paketi
 Yerel kurulum:
     pip install playwright && playwright install chromium
     python -m pytest tests/test_ui.py
+Kurulu bir tarayıcıyla (Windows'ta Edge): PW_CHANNEL=msedge
 """
 
 import glob
@@ -52,10 +53,12 @@ def _chromium_executable():
 @pytest.fixture(scope="session")
 def browser():
     with sync_playwright() as p:
-        exe = _chromium_executable()
+        exe, channel = _chromium_executable(), os.environ.get("PW_CHANNEL")
         try:
-            b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
+            b = p.chromium.launch(channel=channel) if channel else p.chromium.launch(executable_path=exe)
         except Exception as e:                                   # tarayıcı indirilmemiş
+            if channel:
+                raise
             pytest.skip(f"Chromium başlatılamadı: {e}")
         yield b
         b.close()
