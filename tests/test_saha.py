@@ -43,7 +43,7 @@ class TestCredentialProblem:
 class TestEasUrl:
 
     @pytest.mark.parametrize("raw, expected", [
-        ("testepostaconf.meb.gov.tr", "https://testepostaconf.meb.gov.tr/Microsoft-Server-ActiveSync"),
+        ("testposta.kurum.example", "https://testposta.kurum.example/Microsoft-Server-ActiveSync"),
         ("https://posta.test/", "https://posta.test/Microsoft-Server-ActiveSync"),
         ("HTTPS://posta.test/ozel/yol", "https://posta.test/ozel/yol"),
         ("posta.test:8443", "https://posta.test:8443/Microsoft-Server-ActiveSync"),
@@ -73,7 +73,7 @@ class TestKurulum:
         assert "görünmez karakter" in capsys.readouterr().out
 
     def test_fix_passwords_only_touches_secrets(self, tmp_path):
-        cfg = {"ems": {"username": "test@meb", "password": "eski\x1b[D", "smtp_host": "h",
+        cfg = {"ems": {"username": "test@kurum", "password": "eski\x1b[D", "smtp_host": "h",
                        "eas_url": "zpush.test"},
                "gmail": {"username": "x@gmail.com", "password": ""}}
         path = tmp_path / "config.yaml"

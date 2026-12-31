@@ -8,7 +8,7 @@ Aşamalar:
      kombinasyonlar, path traversal, MFA/durum/rapor endpointleri
   B) Son kullanıcı akışı (--config verilirse): config yükle → dry-run →
      gerçek plain_text koşusu (Gmail→Gmail) → rapor/sonuç kontrolü
-  C) MEB/harici alıcı gönderimi (--to verilirse): test_address'i geçici
+  C) kurum dışı alıcı gönderimi (--to verilirse): test_address'i geçici
      değiştirir, gönderir (alım adımı bilerek zaman aşımına düşer —
      alıcı kutuyu SEN kontrol edersin), sonra geri alır
   D) Temizlik (--scrub): sitedeki config secret'larını placeholder ile ezer
@@ -265,7 +265,7 @@ def main():
     ap.add_argument("--username", default="admin")
     ap.add_argument("--password", default="", help="UI_PASSWORD (ayarlıysa)")
     ap.add_argument("--config", help="Gerçek koşu için yerel config.yaml yolu")
-    ap.add_argument("--to", help="Harici alıcıya da gönder (ör. MEB adresi)")
+    ap.add_argument("--to", help="Harici alıcıya da gönder (ör. kurum adresi)")
     ap.add_argument("--scrub", action="store_true",
                     help="Test sonrası sitedeki secret'ları temizle")
     args = ap.parse_args()
