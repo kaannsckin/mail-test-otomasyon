@@ -17,6 +17,9 @@ Bu belge bir tartışma taslağıdır; fazların sırası değişebilir.
 - **OAuth2 yapılmayacak:** Gmail'de uygulama parolası kullanılır. Microsoft 365 IMAP/POP3'e
   parolayla girişi kapattığı için bu kutular araçla sınanamaz.
 - **Hedef:** kurum içi kullanım → çok kiracılı yapı, lisanslama, EN arayüz plandan çıktı.
+- **Dağıtım:** Windows için kurulum gerektirmeyen tek exe (GitHub Releases); Docker ve kaynak
+  koddan kurulum da sürer. Exe imzasız; kurum içinde dağıtılacaksa kurumun kod imzalama
+  sertifikasıyla imzalanması Windows uyarısını kaldırır.
 - **Kombinasyonlar:** 18 satırlık CSV yerine test planı (yol · istemci · kademe ·
   etki) — uygulandı, bkz. README → Test Planı. Gmail ve Outlook/O365 dış
   dünyayı temsil eder; ağırlık EMS ↔ EMS.

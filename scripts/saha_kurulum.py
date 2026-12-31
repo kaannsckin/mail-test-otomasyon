@@ -167,7 +167,7 @@ def main() -> None:
     config["analysis"] = {"provider": "none"}
     if ask_yes("Yerel ya da kurum içi bir yapay zekâ sunucusu bağlansın mı? (Ollama, LM Studio, vLLM)", False):
         config["analysis"]["provider"] = "local"
-        config["local_ai"] = {"base_url": ask("Adres", "http://localhost:11434/v1"), "model": ask("Model", "qwen3:8b"),
+        config["local_ai"] = {"base_url": ask("Adres", "http://127.0.0.1:11434/v1"), "model": ask("Model", "qwen3:8b"),
                               "api_key": getpass.getpass("  API anahtarı (gerekmiyorsa boş; görünmez): ").strip()}
 
     test = config.setdefault("test", {})

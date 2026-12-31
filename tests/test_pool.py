@@ -415,7 +415,7 @@ class TestOwnMessages:
     def test_eml_files_join_the_pool_with_stable_codes(self, tmp_path):
         (tmp_path / "müşteri şikâyeti.eml").write_bytes(b"Subject: Bir\n\nmerhaba\n")
         (tmp_path / "ikinci.eml").write_bytes(b"Subject: Iki\r\n\r\nmerhaba\r\n")
-        (tmp_path / "not.txt").write_text("sayılmaz")
+        (tmp_path / "not.txt").write_text("sayılmaz", encoding="utf-8")
         first = {c.title: c.code for c in user_cases(tmp_path)}
         assert set(first) == {"müşteri şikâyeti", "ikinci"}
         (tmp_path / "arada.eml").write_bytes(b"Subject: Uc\r\n\r\nx\r\n")

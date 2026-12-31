@@ -479,10 +479,10 @@ input.has-value{border-color:rgba(0,255,148,.4)}
           <div class="ai-fields" data-provider="local">
             <div class="form-grid">
               <div class="form-group"><label for="local_ai_base_url">Adres</label>
-                <input id="local_ai_base_url" list="local_ai_addresses" placeholder="http://localhost:11434/v1" spellcheck="false">
+                <input id="local_ai_base_url" list="local_ai_addresses" placeholder="http://127.0.0.1:11434/v1" spellcheck="false">
                 <datalist id="local_ai_addresses">
-                  <option value="http://localhost:11434/v1">Ollama</option>
-                  <option value="http://localhost:1234/v1">LM Studio</option>
+                  <option value="http://127.0.0.1:11434/v1">Ollama</option>
+                  <option value="http://127.0.0.1:1234/v1">LM Studio</option>
                   <option value="http://localhost:8000/v1">vLLM</option>
                 </datalist>
               </div>
@@ -960,7 +960,7 @@ input.has-value{border-color:rgba(0,255,148,.4)}
           <div class="terminal">
             <div class="terminal-bar">
               <div class="terminal-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
-              <div class="terminal-label">mail-otomasyon · python main.py</div>
+              <div class="terminal-label">mail-otomasyon · {{ command }}</div>
               <div class="terminal-label" id="logCount">0 satır</div>
             </div>
             <div class="terminal-body" id="terminalBody">

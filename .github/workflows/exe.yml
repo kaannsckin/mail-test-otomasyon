@@ -1,0 +1,105 @@
+# Windows için tek dosyalık sürüm: derler, gerçek Windows'ta dener, GitHub Releases'a koyar.
+#
+# Her push derlenip denenir; zip dosyası koşunun sayfasındaki "Artifacts" bölümünden indirilir.
+# Yayımlama (üçünde de önce deneme geçmelidir):
+#   1. master'a birleştirme: run_history.py'deki TOOL_VERSION henüz yayımlanmamışsa yayımlanır.
+#      Yeni sürüm için TOOL_VERSION'ı artırıp CHANGELOG.md'ye "## vX.Y.Z" bölümü ekleyin.
+#   2. vX.Y.Z etiketi (TOOL_VERSION ile aynı olmalı).
+#   3. Actions sayfasından elle çalıştırma, "yayımla" işaretli.
+name: Windows sürümü
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      yayimla:
+        description: Denemeden sonra yayımla
+        type: boolean
+        default: false
+
+concurrency:
+  group: exe-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  derle:
+    name: Derle
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Exe'yi ve zip dosyasını üret
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          pip install -r requirements.txt pyinstaller==6.22.3
+          python scripts/build_exe.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MailTestOtomasyon-win-x64
+          path: dist/MailTestOtomasyon-win-x64.zip
+          retention-days: 14
+          if-no-files-found: error
+
+  dene:
+    name: Windows'ta dene
+    needs: derle
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: MailTestOtomasyon-win-x64
+
+      - name: Programı bir kullanıcı gibi çalıştır
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          Expand-Archive MailTestOtomasyon-win-x64.zip -DestinationPath paket
+          pip install psutil
+          python scripts/exe_check.py paket/MailTestOtomasyon/MailTestOtomasyon.exe
+
+  yayimla:
+    name: Yayımla
+    needs: dene
+    if: github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v') || inputs.yayimla
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: MailTestOtomasyon-win-x64
+
+      - name: Sürümü yayımla
+        run: |
+          tag="v$(sed -n 's/^TOOL_VERSION = "\(.*\)"$/\1/p' run_history.py)"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
+            echo "Etiket ($GITHUB_REF_NAME) ile TOOL_VERSION ($tag) farklı"; exit 1
+          fi
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag zaten yayımlanmış"; exit 0
+          fi
+          awk -v tag="## $tag" '$0 == tag { on = 1; next } on && /^## / { exit } on' CHANGELOG.md > notlar.md
+          grep -q . notlar.md || { echo "CHANGELOG.md içinde \"## $tag\" bölümü yok"; exit 1; }
+          gh release create "$tag" MailTestOtomasyon-win-x64.zip --target "$GITHUB_SHA" \
+            --title "Mail Test Otomasyon $tag" --notes-file notlar.md

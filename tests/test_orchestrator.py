@@ -7,6 +7,7 @@ ve hata sınıflandırma, rapor toplama, CLI akışı) mock'larla test eder.
 Gerçek SMTP/IMAP/LLM bağlantısı kurulmaz.
 """
 
+import errno
 import smtplib
 import ssl
 import sys
@@ -334,9 +335,9 @@ class TestRunScenarioSkipAndErrors:
 
 class TestNetworkUnreachableDetection:
 
-    @pytest.mark.parametrize("errno", [97, 101, 110, 111, 113])
-    def test_direct_oserror_detected(self, errno):
-        assert main_mod._is_network_unreachable(OSError(errno, "unreachable")) is True
+    @pytest.mark.parametrize("name", ["EAFNOSUPPORT", "ENETUNREACH", "ETIMEDOUT", "ECONNREFUSED", "EHOSTUNREACH"])
+    def test_direct_oserror_detected(self, name):
+        assert main_mod._is_network_unreachable(OSError(getattr(errno, name), "hata")) is True
 
     def test_unrelated_errno_not_detected(self):
         assert main_mod._is_network_unreachable(OSError(2, "No such file")) is False
@@ -366,7 +367,7 @@ class TestNetworkUnreachableDetection:
     def test_chained_cause_detected(self):
         try:
             try:
-                raise OSError(101, "Network is unreachable")
+                raise OSError(errno.ENETUNREACH, "Network is unreachable")
             except OSError as e:
                 raise RuntimeError("SMTP başarısız") from e
         except RuntimeError as outer:
@@ -649,7 +650,7 @@ class TestMainCli:
     def test_dry_run_logs_blocked_port_guidance(self, cli_env, caplog):
         with patch.object(main_mod, "MailSender") as MS, \
              patch.object(main_mod, "MailReceiver"):
-            MS.return_value._connect.side_effect = OSError(101, "Network is unreachable")
+            MS.return_value._connect.side_effect = OSError(errno.ENETUNREACH, "Network is unreachable")
             with caplog.at_level("ERROR"), pytest.raises(SystemExit) as exc:
                 _run_cli(["--config", str(cli_env), "--combo", "0", "--dry-run"])
         assert exc.value.code == main_mod.EXIT_TEST_FAILURES

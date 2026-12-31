@@ -139,10 +139,10 @@ class Deadline:
         self._timer.start()
 
     def arm(self, sock) -> None:
-        # Kendi kopyamız (dup): asıl soket STARTTLS ile sarmalansa/kapansa da
-        # aynı bağlantıyı gösterir, fd numarası başka bir sokete geçemez.
+        # Kendi kopyamız: asıl soket STARTTLS ile sarmalansa/kapansa da aynı bağlantıyı
+        # gösterir, fd numarası başka bir sokete geçemez. (os.dup Windows'ta soket kopyalamaz.)
         try:
-            dup = socket.socket(fileno=os.dup(sock.fileno()))
+            dup = socket.fromfd(sock.fileno(), sock.family, sock.type)
         except OSError:
             return
         with self._lock:

@@ -6,11 +6,13 @@ from __future__ import annotations
 
 import smtplib
 import ssl
+import subprocess
 import uuid
 import time
 import os
 import logging
 from datetime import datetime, timedelta, timezone
+from email.mime.application import MIMEApplication
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from email.mime.base import MIMEBase
@@ -384,65 +386,34 @@ class MailSender:
     # ------------------------------------------------------------------ #
     def send_smime_signed(self, to_address: str, subject: str, body: str,
                           cert_path: str, key_path: str) -> dict:
-        """
-        S/MIME imzalı mesaj gönderir.
-        Gereksinim: openssl kütüphanesi ve test sertifikası.
-        cert_path: PEM formatında sertifika
-        key_path: PEM formatında özel anahtar
-        """
-        from email import message_from_bytes
-
-        # İmzalama openssl CLI ile yapılır; eskiden yalnızca kapı olarak
-        # pyOpenSSL import ediliyordu (hiç kullanılmadan) ve kurulu değilse
-        # geçerli sertifikayla bile S/MIME testi atlanıyordu.
+        """S/MIME imzalı mesaj gönderir. ``openssl`` komutu ile PEM biçiminde sertifika ve anahtar gerekir."""
         if not shutil.which("openssl"):
             logger.warning("openssl komutu bulunamadı. S/MIME testi atlanıyor.")
             return {"msg_id": None, "sent_at": None, "scenario": "smime", "skipped": True,
                     "skip_reason": "openssl komutu bulunamadı (PATH)"}
 
-        # İmzalı MIME oluştur
         msg_id = make_msgid()
         inner = MIMEText(body, "plain", "utf-8")
-
-        # openssl smime ile imzala
-        import subprocess
-        import tempfile
-
-        with tempfile.NamedTemporaryFile(suffix=".eml", delete=False, mode="w") as tmp:
-            tmp.write(inner.as_string())
-            tmp_path = tmp.name
-
-        signed_path = tmp_path + ".signed"
-        cmd = [
-            "openssl", "smime", "-sign",
-            "-in", tmp_path,
-            "-signer", cert_path,
-            "-inkey", key_path,
-            "-out", signed_path,
-        ]
+        # İmza, metnin yoldaki hâli üzerinden alınır. İkili giriş ve çıkış: openssl metin
+        # kipinde Windows'ta satır sonlarını değiştiriyor ve imza geçersiz oluyordu.
+        command = ["openssl", "smime", "-sign", "-binary", "-md", "sha256", "-outform", "DER",
+                   "-signer", cert_path, "-inkey", key_path]
         try:
-            result = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True)
-        except OSError as e:   # openssl CLI yok vb. — eskiden imzasız .eml /tmp'de kalıyordu
+            done = subprocess.run(command, input=inner.as_bytes(policy=SMTP_POLICY), capture_output=True)
+        except OSError as e:
             return {"msg_id": msg_id, "sent_at": None, "scenario": "smime",
                     "error": f"openssl çalıştırılamadı: {e}"}
-        finally:
-            os.unlink(tmp_path)
+        if done.returncode != 0:
+            error = done.stderr.decode("utf-8", "replace")
+            logger.error(f"S/MIME imzalama hatası: {error}")
+            return {"msg_id": msg_id, "sent_at": None, "scenario": "smime", "error": error}
 
-        if result.returncode != 0:
-            logger.error(f"S/MIME imzalama hatası: {result.stderr}")
-            return {"msg_id": msg_id, "sent_at": None, "scenario": "smime",
-                    "error": result.stderr}
-
-        with open(signed_path, "rb") as f:
-            signed_content = f.read()
-        os.unlink(signed_path)
-
-        # openssl çıktısı yalnızca MIME gövdesini içerir; zarf header'ları
-        # (From/To/Subject/Message-ID) eklenmezse alıcı mesajı eşleştiremez.
-        signed_msg = message_from_bytes(signed_content)
-        for k, v in self._base_headers(subject, to_address, msg_id).items():
-            if signed_msg.get(k) is None:
-                signed_msg[k] = v
+        signature = MIMEApplication(done.stdout, "pkcs7-signature", name="smime.p7s")
+        signature.add_header("Content-Disposition", "attachment", filename="smime.p7s")
+        signed_msg = MIMEMultipart("signed", _subparts=[inner, signature],
+                                   protocol="application/pkcs7-signature", micalg="sha-256")
+        for name, value in self._base_headers(subject, to_address, msg_id).items():
+            signed_msg[name] = value
 
         sent_at = self._send(signed_msg, to_address)
         logger.info(f"[SMIME] İmzalı mesaj gönderildi → {to_address}")

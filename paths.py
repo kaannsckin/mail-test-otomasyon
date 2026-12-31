@@ -14,6 +14,7 @@ from pathlib import Path
 
 PROGRAM_DIR = Path(__file__).parent
 FROZEN = bool(getattr(sys, "frozen", False))      # PyInstaller ile paketlenmiş exe
+WINDOWS = os.name == "nt"
 APP_NAME, DATA_FOLDER = "MailTestOtomasyon", "mail-test-veri"
 # Kullanıcıya gösterilen komutların başı.
 COMMAND = f"{Path(sys.executable).name} test" if FROZEN else "python main.py"
@@ -61,6 +62,15 @@ def data_dir() -> Path:
     return candidates[-1]                         # hiçbiri yazılamıyorsa hatayı ilk yazım verir
 
 
+def utf8_output() -> None:
+    """Türkçe Windows'ta (cp1254) dosyaya ya da boruya yazılan emoji programı düşürmesin."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass                                  # çıktı yok ya da testte başka bir nesne
+
+
 def main_command() -> list:
     """main.py'yi ayrı süreçte çalıştıran komut (exe kendini "test" ile çağırır)."""
     return [sys.executable, "test"] if FROZEN else [sys.executable, str(PROGRAM_DIR / "main.py")]
@@ -72,7 +82,7 @@ def replace(source: Path, target: Path) -> None:
         try:
             return os.replace(source, target)
         except PermissionError:
-            if os.name != "nt":
+            if not WINDOWS:
                 raise
             time.sleep(wait)
     os.replace(source, target)

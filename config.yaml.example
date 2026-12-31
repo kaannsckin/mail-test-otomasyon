@@ -140,7 +140,7 @@ analysis:
 # analysis.provider: local — yerel ya da kurum içi OpenAI uyumlu sunucu
 # (Ollama :11434, LM Studio :1234, vLLM :8000, kurum ağ geçidi)
 local_ai:
-  base_url: "http://localhost:11434/v1"
+  base_url: "http://127.0.0.1:11434/v1"
   model: ""                           # ör. qwen3:8b — arayüzde 'Listele'
   api_key: ""                         # sunucu istiyorsa; yalnızca bu adrese gönderilir
   # timeout_seconds: 180              # model ilk istekte belleğe yüklenir

@@ -11,6 +11,7 @@ Kapsam:
 """
 
 import csv
+import errno
 import json
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -172,7 +173,7 @@ class TestDeploy:
                 m.__enter__ = MagicMock(return_value=m)
                 m.__exit__ = MagicMock(return_value=False)
                 return m
-            raise OSError(101, "Network is unreachable")  # SMTP/IMAP kapalı
+            raise OSError(errno.ENETUNREACH, "Network is unreachable")  # SMTP/IMAP kapalı
 
         monkeypatch.setattr(app_module.socket, "create_connection", fake_conn)
         data = flask_client.get("/api/diagnostics/network").get_json()
@@ -202,14 +203,14 @@ class TestDeploy:
 
     def test_network_unreachable_detection(self):
         from main import _is_network_unreachable
-        assert _is_network_unreachable(OSError(101, "Network is unreachable")) is True
-        assert _is_network_unreachable(OSError(111, "Connection refused")) is True
+        assert _is_network_unreachable(OSError(errno.ENETUNREACH, "Network is unreachable")) is True
+        assert _is_network_unreachable(OSError(errno.ECONNREFUSED, "Connection refused")) is True
         assert _is_network_unreachable(ValueError("Network is unreachable")) is True
         assert _is_network_unreachable(OSError(2, "No such file")) is False
         # Zincirlenmiş istisna
         try:
             try:
-                raise OSError(101, "Network is unreachable")
+                raise OSError(errno.ENETUNREACH, "Network is unreachable")
             except OSError as inner:
                 raise RuntimeError("wrapper") from inner
         except RuntimeError as e:

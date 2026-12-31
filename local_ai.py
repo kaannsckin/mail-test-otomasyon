@@ -27,7 +27,7 @@ import httpx
 
 from mail_transport import resolve_path
 
-DEFAULT_ADDRESS = "http://localhost:11434/v1"
+DEFAULT_ADDRESS = "http://127.0.0.1:11434/v1"
 DEFAULT_TIMEOUT = 180.0                     # sn — model ilk istekte belleğe yüklenir
 DEFAULT_MAX_TOKENS = 4096
 _THINKING = re.compile(r"<think(?:ing)?>.*?</think(?:ing)?>", re.S | re.I)

@@ -433,7 +433,8 @@ class TestScripts:
         # Eski: FileNotFoundError traceback
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / "e2e_smoke.py"),
                             "--config", str(tmp_path / "yok.yaml"), "--to", "a@b.c"],
-                           capture_output=True, text=True, cwd=tmp_path, timeout=60)
+                           capture_output=True, encoding="utf-8", cwd=tmp_path, timeout=60,
+                           env={**os.environ, "PYTHONUTF8": "1"})
         assert r.returncode != 0
         assert "bulunamadı" in r.stderr + r.stdout
         assert "Traceback" not in r.stderr

@@ -401,7 +401,7 @@ class TestSmimeSigning:
         # openssl CLI ile); kurulu değilse geçerli sertifikayla bile atlanıyordu.
         monkeypatch.setitem(sys.modules, "OpenSSL", None)
         monkeypatch.setattr("sender.shutil.which", lambda name: "/usr/bin/openssl")
-        with patch("subprocess.run", return_value=MagicMock(returncode=1, stderr="bad key")):
+        with patch("subprocess.run", return_value=MagicMock(returncode=1, stderr=b"bad key")):
             result = MailSender(server_cfg).send_smime_signed(
                 "to@t.com", "Konu", "Gövde", "/yok/c.pem", "/yok/k.pem")
         assert not result.get("skipped")
@@ -431,14 +431,3 @@ class TestSmimeSigning:
         assert b"To: to@t.com" in raw
         assert result["msg_id"].encode() in raw
         assert b"pkcs7-signature" in raw.lower() or b"signed-data" in raw.lower()
-
-    @pytest.mark.skipif(not _openssl_available(), reason="openssl CLI yok")
-    def test_temp_files_cleaned_up(self, server_cfg, mock_smtp, self_signed_cert,
-                                   fake_pyopenssl, tmp_path, monkeypatch):
-        monkeypatch.setenv("TMPDIR", str(tmp_path))
-        cert, key = self_signed_cert
-        before = set(tmp_path.iterdir())
-        MailSender(server_cfg).send_smime_signed(
-            "to@t.com", "Konu", "Gövde", str(cert), str(key))
-        leftovers = set(tmp_path.iterdir()) - before
-        assert not [p for p in leftovers if p.suffix in (".eml", ".signed")]

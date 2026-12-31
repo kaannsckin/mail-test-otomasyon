@@ -12,6 +12,8 @@ Gemini) sonucu yorumlar. Web arayüzü, hesapsız deneme ortamı ve 1167 mesajl�
 mail_automation/
 ├── app.py                # Flask web arayüzü — buradan başlat
 ├── main.py               # CLI orkestratör (arayüz veya doğrudan çalıştırılabilir)
+├── exe.py                # Tek dosyalık Windows sürümünün girişi: arayüz ya da "test" komutu
+├── paths.py              # Dosyaların yeri (kaynak kod, exe, Docker)
 ├── sender.py             # SMTP gönderim (11 temel senaryo + katalog mesajları)
 ├── scenario_catalog.py   # 15 katalog senaryosu: mesaj + beklenti + manuel adımlar
 ├── verifier.py           # Deterministik (bayt düzeyi) doğrulama
@@ -47,8 +49,11 @@ mail_automation/
 ├── config.yaml.example   # Güvenli şablon — bunu kopyala
 ├── requirements.txt
 ├── .gitignore
+├── CHANGELOG.md          # Sürüm notları (GitHub Releases'a da bunlar yazılır)
 ├── github_setup.sh       # GitHub repo kurulum scripti
 ├── scripts/
+│   ├── build_exe.py      # Windows exe'sini ve zip dosyasını üretir
+│   ├── exe_check.py      # Üretilen exe'yi kullanıcı gibi baştan sona dener
 │   ├── e2e_smoke.py      # Gerçek sunucuya duman testi
 │   ├── extend_checklist.py  # Checklist CSV'sini senaryolarla genişletir
 │   └── zpush_check.py    # Z-Push bağlantısını adım adım sınar
@@ -63,6 +68,21 @@ mail_automation/
 ---
 
 ## ⚙️ Kurulum
+
+### Windows: tek dosya, kurulum gerekmez
+
+1. [Son sürümün](https://github.com/kaannsckin/mail-test-otomasyon/releases/latest) sayfasından
+   `MailTestOtomasyon-win-x64.zip` dosyasını indirip bir klasöre çıkarın.
+2. `MailTestOtomasyon.exe` dosyasına çift tıklayın; arayüz tarayıcınızda açılır.
+
+Dosya imzasız olduğu için Windows ilk açılışta "kişisel bilgisayarınızı korudu" uyarısı
+gösterebilir: *Ek bilgi* → *Yine de çalıştır*. Ayarlar ve raporlar exe'nin yanındaki
+`mail-test-veri` klasöründe durur; yeni sürüme geçerken yalnızca exe'yi değiştirin.
+Oraya yazılamıyorsa `%LOCALAPPDATA%\MailTestOtomasyon` kullanılır.
+
+Bu belgedeki `python main.py …` komutları exe'de `MailTestOtomasyon.exe test …` olur.
+
+### Kaynak koddan
 
 ```bash
 # 1. (Önerilen) İzole sanal ortam oluştur
@@ -680,7 +700,7 @@ analysis:
   provider: "none"                # none | local | claude | gemini
 
 local_ai:                         # provider: local (Ollama, LM Studio, vLLM, kurum ağ geçidi)
-  base_url: "http://localhost:11434/v1"
+  base_url: "http://127.0.0.1:11434/v1"
   model: "qwen3:8b"
   api_key: ""                     # sunucu istiyorsa
 
@@ -723,8 +743,8 @@ test et** ayarları kaydetmeden kısa bir istek gönderir. Mesaj havuzu yapay ze
 
 | Sunucu | Adres | Not |
 | --- | --- | --- |
-| Ollama | `http://localhost:11434/v1` | `ollama pull qwen3:8b`; bağlam için `OLLAMA_CONTEXT_LENGTH=8192` |
-| LM Studio | `http://localhost:1234/v1` | *Developer* sekmesinden sunucuyu başlatın |
+| Ollama | `http://127.0.0.1:11434/v1` | `ollama pull qwen3:8b`; bağlam için `OLLAMA_CONTEXT_LENGTH=8192` |
+| LM Studio | `http://127.0.0.1:1234/v1` | *Developer* sekmesinden sunucuyu başlatın |
 | vLLM | `http://localhost:8000/v1` | `vllm serve <model>` |
 | Kurum ağ geçidi | BT ekibinin verdiği adres | API anahtarı ve gerekirse kurum CA sertifikası |
 
@@ -850,6 +870,16 @@ bash github_setup.sh
 
 Script; `.gitignore`'u uygular, ilk commit'i oluşturur ve `mail-test-otomasyon` adıyla public repo açar.
 
+### Yeni Windows sürümü yayımlama
+
+Her push'ta exe derlenir ve temiz bir Windows makinesinde baştan sona denenir
+(`.github/workflows/exe.yml`); denenen zip, koşunun sayfasındaki *Artifacts* bölümünden indirilebilir.
+
+1. `run_history.py` içindeki `TOOL_VERSION` değerini artırın.
+2. `CHANGELOG.md` dosyasına `## vX.Y.Z` bölümünü ekleyin.
+3. `master`'a birleştirin. Deneme geçerse sürüm GitHub Releases'a kendiliğinden eklenir;
+   geçmezse hiçbir şey yayımlanmaz.
+
 ---
 
 ## 🧪 Testler
@@ -864,9 +894,9 @@ python -m pytest
 python -m pytest --cov=. --cov-report=term-missing
 ```
 
-1186 test (+ 31 tarayıcı testi), **%94 satır kapsamı** (tarayıcı testleri hariç). GitHub Actions üzerinde her push/PR
-için Python 3.10/3.11/3.12 matrisinde otomatik çalışır
-(`.github/workflows/tests.yml`).
+1863 test (+ 50 tarayıcı testi). GitHub Actions üzerinde her push/PR için Linux'ta Python
+3.10/3.11/3.12 ile, Windows'ta 3.12 ile otomatik çalışır (`.github/workflows/tests.yml`).
+Hızlı koşu: `python -m pytest -n auto`.
 
 | Dosya | Kapsam |
 | --- | --- |
@@ -886,6 +916,10 @@ için Python 3.10/3.11/3.12 matrisinde otomatik çalışır
 | `test_activesync.py` | Z-Push istemcisi: WBXML kodlama, cihaz ilkesi, eşitleme, mesaj çekme/gönderme (sahte sunucu), görünüm kontrolleri |
 | `test_plan_model.py` | Test planı (kademe, etki, hatalı plan), POP3 kanalı, kanallar arası karşılaştırma, istemci başına manuel kayıt |
 | `test_scenario_checks.py` | Temel 11 senaryo deneme sunucusunda: sağlam mesaj PASS, bozulan içerik FAIL, zararsız değişiklik PASS; imzanın geçerliliği, örnek dosyalar |
+| `test_sandbox.py` | Deneme ortamı: SMTP/IMAP/POP3 sunucusu, 26 hata düğmesi, "Aracı sına" |
+| `test_pool.py`, `test_pool_run.py` | Mesaj havuzu: 1167 mesajın üretimi, toplu koşu, sürdürme, güvenlik kuralları, arayüz uçları |
+| `test_mail_compare.py`, `test_malformed.py` | Alan alan karşılaştırma; bozuk mesajlarda okuma ve raporun çökmemesi |
+| `test_exe.py` | Tek dosyalık sürüm: dosyaların yeri, ikinci kopya, koşuyu durdurma, sürüm notları |
 | `test_catalog_scenarios.py` | 15 katalog senaryosu: sağlam mesajda PASS, benzetilmiş sunucu hasarında FAIL, meşru dönüşümde (8bit→QP, eklenen yasal uyarı) PASS; karar birleştirme, manuel doğrulama, LLM'siz kip |
 
 > S/MIME imzalama testleri sistemde `openssl` CLI yoksa otomatik atlanır.
@@ -899,7 +933,7 @@ için arayüz gerçek bir tarayıcıda test edilir. Playwright kurulu değilse
 ```bash
 pip install playwright
 playwright install chromium
-python -m pytest tests/test_ui.py        # 30 test, ~30 sn
+python -m pytest tests/test_ui.py        # 50 test, ~1 dk
 ```
 
 Kapsanan kritik davranışlar:

@@ -34,7 +34,7 @@ import paths
 
 logger = logging.getLogger(__name__)
 
-TOOL_VERSION = "0.9.0"
+TOOL_VERSION = "1.0.0"
 RUN_ID_RE = re.compile(r"^\d{8}-\d{6}-[0-9a-f]{6}$")
 EVIDENCE_NAME_RE = re.compile(r"^[0-9a-f]{8}\.[a-z0-9]+\.eml$")
 DEFAULT_EVIDENCE_MAX_MB = 2.0

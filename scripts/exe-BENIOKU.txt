@@ -1,0 +1,47 @@
+Mail Test Otomasyon {SURUM} — Windows sürümü
+=========================================
+
+BAŞLATMA
+  1. Zip dosyasının içindekileri bir klasöre çıkarın (ör. Belgeler\MailTest).
+  2. MailTestOtomasyon.exe dosyasına çift tıklayın. Bir komut penceresi açılır
+     ve arayüz tarayıcınızda kendiliğinden açılır (http://127.0.0.1:5000).
+  Kapatmak için komut penceresini kapatın.
+
+  Kurulum ya da Python gerekmez. Windows ilk açılışta "Windows kişisel
+  bilgisayarınızı korudu" uyarısı gösterebilir (dosya imzasız):
+  "Ek bilgi" → "Yine de çalıştır".
+
+HESAP GİRMEDEN DENEYİN
+  Deneme Ortamı sayfasında "Ortamı aç"a, sonra "Bu ortamda test koş"a basın.
+  Posta sunucusu bilgisayarınızda açılır, hiçbir mesaj dışarı çıkmaz.
+  Mesaj Havuzu sayfasından 1167 hazır mesajın tamamını da orada koşabilirsiniz.
+
+AYARLAR VE RAPORLAR NEREDE?
+  Exe'nin yanındaki mail-test-veri klasöründe:
+    config.yaml        ayarlar (posta şifreleri ve yapay zekâ anahtarı düz
+                       metindir: bu dosyayı kimseyle paylaşmayın)
+    reports            raporlar ve geçmiş koşular
+    kendi_mesajlarim   havuza eklediğiniz .eml dosyaları
+    logs               kayıtlar
+  Yeni sürüme geçerken yalnızca exe'yi değiştirin; klasör yerinde kalır.
+  Exe'nin yanına yazılamıyorsa (ör. Program Files) klasör
+  %LOCALAPPDATA%\MailTestOtomasyon olur. Kullanılan yer pencerede yazar.
+
+YEREL YAPAY ZEKÂ (isteğe bağlı)
+  Ollama ya da LM Studio'yu açın. Konfigürasyon sayfasında yapay zekâ olarak
+  "Yerel ya da kurum içi sunucu"yu, sonra modeli seçin. Mesajlar dışarı
+  çıkmaz. Yapay zekâ seçmeden de bütün testler koşar.
+
+KOMUT SATIRI
+  MailTestOtomasyon.exe test --sandbox          bütün senaryolar, deneme ortamında
+  MailTestOtomasyon.exe test --sandbox --pool   bütün mesaj havuzu
+  MailTestOtomasyon.exe test --help             bütün seçenekler
+  Dosya yolları mail-test-veri klasörüne göre okunur.
+
+SORUN GİDERME
+  - 5000 numaralı port doluysa program sıradaki boş portu kullanır; adres
+    pencerede yazar.
+  - Arayüze yalnızca bu bilgisayardan erişilir. Ağa açmak için programı
+    başlatmadan önce HOST=0.0.0.0 ve UI_PASSWORD ortam değişkenlerini tanımlayın.
+  - Kurum sertifikası hatasında kurumunuzun PEM dosyasını mail-test-veri
+    klasörüne koyup adını "Kurum CA Sertifikası" alanına yazın.

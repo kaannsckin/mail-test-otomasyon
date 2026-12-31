@@ -393,9 +393,8 @@ class TestSendErrorDict:
         assert res["analysis"]["passed"] is False
         assert "signing key" in res["analysis"]["summary"]
 
-    def test_missing_openssl_returns_error_and_cleans_temp(self, tmp_path, monkeypatch):
-        # Eski: FileNotFoundError fırlıyor, imzasız geçici .eml dosyası kalıyordu
-        monkeypatch.setattr("tempfile.tempdir", str(tmp_path))
+    def test_openssl_that_cannot_start_returns_error(self, monkeypatch):
+        # Eski: FileNotFoundError fırlıyordu
         sender = MailSender({"smtp_host": "h", "smtp_port": 587, "username": "u",
                              "password": "p", "test_address": "a@b.c"})
         monkeypatch.setattr("sender.shutil.which", lambda name: "/usr/bin/openssl")
@@ -403,4 +402,3 @@ class TestSendErrorDict:
             meta = sender.send_smime_signed("d@e.f", "s", "body", "c.pem", "k.pem")
         assert "openssl" in meta["error"]
         assert meta["sent_at"] is None
-        assert not list(tmp_path.glob("*.eml"))

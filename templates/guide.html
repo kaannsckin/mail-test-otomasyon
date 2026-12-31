@@ -142,13 +142,13 @@
 
         <div class="guide-section" id="g-cli">
           <h3>⌨ Komut satırı</h3>
-          <div class="guide-cmd">python main.py --sandbox                     # bütün senaryolar, deneme ortamında
-python main.py --combo 0 --scenario plain_text   # tek kombinasyon, tek senaryo
-python main.py --dry-run                     # yalnızca bağlantıları dene
-python main.py --sandbox --pool              # bütün havuz, deneme ortamında
-python main.py --pool yapi,yuksek            # bozuk yapıdaki yüksek önemliler
-python main.py --pool-failed                 # son koşuda kalanları yeniden dene
-python main.py --help                        # bütün seçenekler</div>
+          <div class="guide-cmd">{{ command }} --sandbox                     # bütün senaryolar, deneme ortamında
+{{ command }} --combo 0 --scenario plain_text   # tek kombinasyon, tek senaryo
+{{ command }} --dry-run                     # yalnızca bağlantıları dene
+{{ command }} --sandbox --pool              # bütün havuz, deneme ortamında
+{{ command }} --pool yapi,yuksek            # bozuk yapıdaki yüksek önemliler
+{{ command }} --pool-failed                 # son koşuda kalanları yeniden dene
+{{ command }} --help                        # bütün seçenekler</div>
           <p>Çıkış kodu: <code>0</code> kalan yok · <code>2</code> kalan var · <code>130</code> durduruldu · <code>1</code> koşulamadı.</p>
         </div>
 

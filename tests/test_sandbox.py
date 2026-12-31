@@ -335,8 +335,7 @@ class TestCommandLine:
 
     def _run(self, tmp_path, *args):
         return subprocess.run([sys.executable, str(ROOT / "main.py"), *args], cwd=tmp_path,
-                              capture_output=True, text=True, encoding="utf-8", timeout=90,
-                              env={**__import__("os").environ, "PYTHONUTF8": "1"})
+                              capture_output=True, text=True, encoding="utf-8", timeout=90)
 
     def test_run_without_config(self, tmp_path):
         out = self._run(tmp_path, "--sandbox", "--fault", "strip_attachment", "--combo", "0",

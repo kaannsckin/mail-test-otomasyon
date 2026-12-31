@@ -39,7 +39,7 @@ from receiver import MailReceiver, receiver_for
 from plan_model import PlanError, TIERS, load_plan, resolve_plan_path
 from ai_provider import PROVIDER_LABELS, provider_of
 from analyzer import MailAnalyzer, NullAnalyzer, check_connection, make_analyzer
-from paths import COMMAND
+from paths import COMMAND, utf8_output
 from run_output import EXIT_ERROR, EXIT_INTERRUPTED, EXIT_OK, EXIT_TEST_FAILURES, STOP_ENV, RunOutput
 from scenario_catalog import (
     SPEC_SCENARIOS, GROUP_SHORT, BuildContext, expand_scenario_filter,
@@ -1068,6 +1068,7 @@ def _combo_list(value: str) -> list[int]:
 
 
 def main():
+    utf8_output()
     parser = argparse.ArgumentParser(description="Mail Otomasyon Testi")
     parser.add_argument("--config", default="config.yaml", help="Config dosyası yolu")
     parser.add_argument("--csv", default=None, help="Test CSV dosyası yolu")

@@ -11,15 +11,9 @@ from urllib.parse import urlsplit
 import yaml
 from flask import Flask, Response, jsonify, render_template, request, send_file, send_from_directory
 
-# Türkçe Windows konsolu (cp1254) emoji içeren print'lerde çökmesin.
-for _stream in (sys.stdout, sys.stderr):
-    try:
-        _stream.reconfigure(errors="replace")
-    except (AttributeError, ValueError):
-        pass
+import paths
 
-import paths  # noqa: E402
-
+paths.utf8_output()
 app = Flask(__name__, template_folder=str(paths.PROGRAM_DIR / "templates"))
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0  # tarayıcı bayat JS/CSS önbelleklemesin
 # Config içe aktarma ve JSON gövdeleri için üst sınır (aşılırsa 413).
