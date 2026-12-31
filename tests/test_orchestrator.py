@@ -599,7 +599,7 @@ class TestGetServerConfig:
     def test_blank_fields_get_the_values_the_form_shows(self):
         ems = {"smtp_host": "h", "smtp_port": "", "imap_host": "h", "imap_port": None, "username": "a@b.test", "test_address": ""}
         account = main_mod.get_server_config({"ems": ems}, "EMS")
-        assert (account["smtp_port"], account["imap_port"], account["test_address"]) == (587, 993, "a@b.test")
+        assert (account["smtp_port"], account["imap_port"], account["test_address"], account["label"]) == (587, 993, "a@b.test", "EMS")
         assert ems["smtp_port"] == ems["test_address"] == ""             # kayıtlı ayar değişmez
         account = main_mod.get_server_config({"ems": {**ems, "smtp_use_ssl": True, "imap_use_ssl": False}}, "EMS")
         assert (account["smtp_port"], account["imap_port"]) == (465, 143)

@@ -302,6 +302,22 @@ class TestConfigForm:
         finally:
             context.close()
 
+    def test_saving_the_untouched_form_changes_nothing(self, browser, live_server, tmp_path, monkeypatch):
+        """Her "Hızlı Başlat" önce formu kaydeder; elle yazılmış ayarlar bozulmamalı."""
+        monkeypatch.setattr(app_mod, "CONFIG_PATH", tmp_path / "config.yaml")
+        written = yaml.safe_load((PROJECT_ROOT / "config.yaml.example").read_text(encoding="utf-8"))
+        written["gmail"] |= {"label": "G Posta", "smtp_use_tls": False}
+        written["test"] |= {"wait_seconds": 0, "pause_seconds": 0.5, "test_attachment_paths": ["a.pdf", "b.docx"]}
+        _write_config(tmp_path, written)
+        context, page = _open(browser, live_server)
+        try:
+            page.wait_for_function("document.getElementById('test_wait_seconds').value === '0'")
+            assert page.evaluate("saveConfig(true)")
+            saved = yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))
+            assert {name: {key: saved[name].get(key) for key in section} for name, section in written.items()} == written
+        finally:
+            context.close()
+
     def test_save_shows_success_toast(self, ui):
         ui.click('.nav-item[data-page="config"]')
         ui.fill("#ems_smtp_host", "yeni.host.local")

@@ -1364,9 +1364,9 @@ function buildConfig() {
   for (const s of ['ems','gmail','outlook']) {
     cfg[s] = {
       smtp_host: g(`${s}_smtp_host`), smtp_port: numVal(`${s}_smtp_port`),
-      // Gmail/Outlook için TLS bayrakları formda yok: gönderilmez ki config'te
+      // Gmail/Outlook'un etiketi ve TLS bayrakları formda yok: gönderilmez ki config'te
       // elle ayarlanmış değerler her kayıtta ezilmesin (varsayılanlar zaten açık).
-      ...(s === 'ems' ? { smtp_use_tls: gb('ems_smtp_use_tls'), imap_use_ssl: gb('ems_imap_use_ssl'),
+      ...(s === 'ems' ? { label: g('ems_label') || 'EMS', smtp_use_tls: gb('ems_smtp_use_tls'), imap_use_ssl: gb('ems_imap_use_ssl'),
                           smtp_use_ssl: gb('ems_smtp_use_ssl'), tls_verify: gb('ems_tls_verify'),
                           tls_ca_file: g('ems_tls_ca_file').trim(), pop_host: g('ems_pop_host').trim(),
                           pop_port: numVal('ems_pop_port'), pop_use_ssl: gb('ems_pop_use_ssl') } : {}),
@@ -1374,7 +1374,6 @@ function buildConfig() {
       username: g(`${s}_username`),
       password: sec(`${s}_password`),
       test_address: g(`${s}_test_address`),
-      label: g(`${s}_label`) || s.toUpperCase(),
       auth_method: authMethods[s] || 'password',
       mfa_method: g(`${s}_mfa_method`) || 'totp',
       totp_secret: sec(`${s}_totp_secret`),

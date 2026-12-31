@@ -895,7 +895,7 @@ python -m pytest
 python -m pytest --cov=. --cov-report=term-missing
 ```
 
-1881 test (+ 54 tarayıcı testi). GitHub Actions üzerinde her push/PR için Linux'ta Python
+1881 test (+ 55 tarayıcı testi). GitHub Actions üzerinde her push/PR için Linux'ta Python
 3.10/3.11/3.12 ile, Windows'ta 3.12 ile otomatik çalışır (`.github/workflows/tests.yml`).
 Hızlı koşu: `python -m pytest -n auto`.
 
@@ -934,7 +934,7 @@ için arayüz gerçek bir tarayıcıda test edilir. Playwright kurulu değilse
 ```bash
 pip install playwright
 playwright install chromium
-python -m pytest tests/test_ui.py        # 54 test, ~1 dk
+python -m pytest tests/test_ui.py        # 55 test, ~1 dk
 ```
 
 Kapsanan kritik davranışlar:

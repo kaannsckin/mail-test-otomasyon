@@ -468,6 +468,7 @@ def complete_account(server_config: Optional[dict], name: str = "Sunucu") -> dic
     username, address = (str(sc.get(key) or "").strip() for key in ("username", "test_address"))
     if not username and not address:
         raise NoAccount(f"{name} hesabı girilmemiş")
+    sc["label"] = sc.get("label") or name
     sc["test_address"] = address or (username if "@" in username else "")
     sc["smtp_port"] = sc.get("smtp_port") or (465 if _as_bool(sc.get("smtp_use_ssl"), False) else 587)
     sc["imap_port"] = sc.get("imap_port") or (993 if _as_bool(sc.get("imap_use_ssl"), True) else 143)
