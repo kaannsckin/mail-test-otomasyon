@@ -94,7 +94,10 @@ def _json_default(value):
 
 
 def _dumps(value) -> str:
-    return json.dumps(value, ensure_ascii=False, indent=2, default=_json_default)
+    text = json.dumps(value, ensure_ascii=False, indent=2, default=_json_default)
+    # Bozuk mesajdan gelen eşsiz vekil (surrogate) karakter istek gövdesi
+    # UTF-8'e çevrilirken UnicodeEncodeError verirdi.
+    return text.encode("utf-8", "replace").decode("utf-8")
 
 
 class _GeminiEmpty(ValueError):

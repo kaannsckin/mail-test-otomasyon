@@ -139,6 +139,23 @@ def _mime_filename(name: str):
 LOGIN_RETRY_DELAY = 2.0     # girişte kopan bağlantıyı yeniden denemeden önce (sn)
 
 
+def dot_stuff(raw: bytes) -> bytes:
+    """RFC 5321 §4.5.2 — CRLF'den sonra gelen baştaki nokta ikilenir; sona CRLF eklenir.
+
+    smtplib'in kendi işlevi yalın LF'den sonraki noktayı da ikiler. Bozuk satır
+    sonu denenirken bu, içeriği bir bayt değiştirir; burada yalnızca standardın
+    zorunlu kıldığı dönüşüm yapılır.
+    """
+    data = raw if raw.endswith(b"\r\n") else raw + b"\r\n"
+    data = data.replace(b"\r\n.", b"\r\n..")
+    return b"." + data if data.startswith(b".") else data
+
+
+def _smtp_text(resp) -> str:
+    text = resp.decode("utf-8", "replace") if isinstance(resp, bytes) else str(resp)
+    return " ".join(text.split())[:300]
+
+
 def _close_quietly(smtp) -> None:
     try:
         smtp.close()
@@ -644,6 +661,97 @@ class MailSender:
         logger.info(f"[{scenario.upper()}] Gönderildi → {to_address} | msg_id={msg_id}")
         return {"msg_id": msg_id, "sent_at": sent_at, "scenario": scenario,
                 **built.meta, "expect": built.expect}
+
+    # ------------------------------------------------------------------ #
+    #  Ham gönderim (mesaj havuzu): baytlar olduğu gibi çıkar
+    # ------------------------------------------------------------------ #
+    def send_raw(self, raw: bytes, recipients: list, mail_from: Optional[str] = None,
+                 smtp: Optional[smtplib.SMTP] = None, smtputf8: bool = False) -> dict:
+        """Ham mesajı DEĞİŞTİRMEDEN gönderir ve sunucunun yanıtını döndürür.
+
+        ``_send`` mesajı ``email`` paketiyle yeniden yazar; bozuk bir iletinin
+        bozukluğu daha yola çıkmadan düzelirdi. Burada yalnızca SMTP'nin zorunlu
+        nokta ikilemesi uygulanır.
+
+        SMTP reddi exception DEĞİL sonuçtur (``accepted=False``): bozuk iletiyi
+        açık bir hata koduyla reddetmek geçerli bir sunucu davranışıdır. Bağlantı
+        koparsa ``connection_lost=True`` döner; çağıran yeni bağlantı açmalıdır.
+        ``smtp`` verilirse o bağlantı kullanılır ve açık bırakılır.
+        """
+        own = smtp is None
+        conn = self._connect() if own else smtp
+        self.last_raw = raw
+        sender = self.from_address if mail_from is None else mail_from
+        started = time.time()
+
+        def outcome(accepted: bool, stage: str, code, resp, lost: bool = False) -> dict:
+            return {"accepted": accepted, "stage": stage, "code": code,
+                    "response": _smtp_text(resp), "connection_lost": lost,
+                    "sent_at": time.time(), "seconds": round(time.time() - started, 3)}
+
+        def reject(stage: str, code: int, resp) -> dict:
+            # 421: sunucu oturumu kapatıyor; aynı bağlantıyla devam edilemez.
+            if code != 421:
+                try:
+                    conn.rset()
+                except (OSError, smtplib.SMTPException):
+                    return outcome(False, stage, code, resp, lost=True)
+            return outcome(False, stage, code, resp, lost=code == 421)
+
+        stage = "MAIL FROM"
+        try:
+            for attempt in (1, 2):
+                options = []
+                if conn.has_extn("size") and not self._omit_size:
+                    options.append(f"size={len(raw)}")
+                if not raw.isascii() and conn.has_extn("8bitmime"):
+                    options.append("BODY=8BITMIME")
+                if smtputf8 and conn.has_extn("smtputf8"):
+                    options.append("SMTPUTF8")
+                code, resp = conn.mail(sender, options)
+                if (attempt == 1 and not self._omit_size and code in (501, 555)
+                        and "size" in _smtp_text(resp).lower()):
+                    self._omit_size = True      # bkz. _sendmail: SIZE'ı ilan edip reddeden sunucu
+                    conn.rset()
+                    continue
+                break
+            if code != 250:
+                return reject(stage, code, resp)
+            stage = "RCPT TO"
+            refused = {}
+            for rcpt in recipients:
+                code, resp = conn.rcpt(rcpt)
+                if code == 421:
+                    return reject(stage, code, resp)
+                if code not in (250, 251):
+                    refused[rcpt] = (code, resp)
+            if len(refused) == len(recipients):
+                code, resp = next(iter(refused.values()), (0, b"alici yok"))
+                return reject(stage, code, resp)
+            stage = "DATA"
+            conn.putcmd("data")
+            code, resp = conn.getreply()
+            if code != 354:
+                return reject(stage, code, resp)
+            conn.send(dot_stuff(raw) + b".\r\n")
+            code, resp = conn.getreply()
+            if code != 250:
+                return reject(stage, code, resp)
+            result = outcome(True, stage, code, resp)
+            if refused:
+                result["refused"] = {r: f"{c} {_smtp_text(t)}" for r, (c, t) in refused.items()}
+            return result
+        except UnicodeEncodeError:
+            # Türkçe karakterli adres (RFC 6531) SMTPUTF8 bildirmeyen sunucuya
+            # yazılamaz; komut hiç gönderilmediği için bağlantı sağlamdır.
+            result = reject(stage, None, "Adres ASCII dışı karakter içeriyor, sunucu SMTPUTF8 desteklemiyor")
+            result["unsupported"] = "smtputf8"
+            return result
+        except (OSError, smtplib.SMTPException) as e:
+            return outcome(False, stage, None, f"{type(e).__name__}: {e}", lost=True)
+        finally:
+            if own:
+                _close_quietly(conn)
 
     # ------------------------------------------------------------------ #
     #  İç yardımcılar

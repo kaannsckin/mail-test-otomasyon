@@ -18,7 +18,6 @@ kalıcı olarak yok ederdi); yalnızca UID MOVE ya da UIDPLUS ile UID EXPUNGE.
 """
 from __future__ import annotations
 
-import email
 import re
 import time
 from dataclasses import dataclass, field
@@ -27,6 +26,7 @@ from email.utils import formatdate, make_msgid
 from typing import Callable, Optional
 
 import imap_folders
+import mime_safe
 from scenario_catalog import mailbox_tokens
 from verifier import _check, fingerprint
 
@@ -394,7 +394,7 @@ def _draft(box: ImapBox, ctx: MailboxContext) -> list:
         return [_check("Taslak: Taslaklar klasörü", False,
                        "Taslaklar klasörü bulunamadı — istemciler taslağı sunucuya kaydedemez")]
     raw = draft_message(ctx.run_id, ctx.from_address)
-    draft_id = " ".join(str(email.message_from_bytes(raw)["Message-ID"]).split())
+    draft_id = " ".join(str(mime_safe.parse(raw)["Message-ID"]).split())
     box.append(drafts, raw, "(\\Draft \\Seen)")
     uid = box.uid(drafts, draft_id)
     checks = [_check("Taslak: Taslaklar klasörü", True, f"'{drafts}'"),

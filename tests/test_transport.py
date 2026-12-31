@@ -320,12 +320,14 @@ class TestFoldedHeaders:
 
 class TestWalkPartsRobustness:
 
-    def test_undecodable_payload_yields_empty_preview(self, server_cfg):
+    def test_undecodable_payload_falls_back_to_raw(self, server_cfg):
+        """email paketi parçayı çözemezse çökmez; metin elle çözülüp gösterilir
+        (eskiden önizleme boş kalıyor, içerik kaybolmuş gibi görünüyordu)."""
         msg = MIMEText("gövde", "plain", "utf-8")
         result = {"parts": [], "attachments": [], "inline_images": []}
         with patch.object(type(msg), "get_payload", side_effect=LookupError("bilinmeyen charset")):
             MailReceiver(server_cfg)._walk_parts(msg, result)
-        assert result["parts"][0]["text_preview"] == ""
+        assert result["parts"][0]["text_preview"] == "gövde"
 
     def test_wrong_charset_replaced_not_raised(self, server_cfg):
         msg = MIMEText("ğüşıöç", "plain", "utf-8")

@@ -13,17 +13,16 @@ Kontrol adları iki önek taşır:
 """
 from __future__ import annotations
 
-import email
 import hashlib
 import html as html_lib
 import re
 from email.utils import getaddresses
 from typing import Optional
 
-from receiver import MailReceiver
+import mime_safe
 
-_decode = MailReceiver._decode_header
-_unfold = MailReceiver._unfold
+_decode = mime_safe.decode_header_value
+_unfold = mime_safe.unfold
 
 HARD = "[Kesin] "
 INFO = "[Bilgi] "
@@ -48,29 +47,21 @@ def _disp_type(part) -> str:
     return _unfold(part.get("Content-Disposition", "")).split(";", 1)[0].strip().lower()
 
 
-def _part_text(part) -> str:
-    payload = part.get_payload(decode=True) or b""
-    charset = part.get_content_charset() or "utf-8"
-    try:
-        return payload.decode(charset, errors="replace")
-    except LookupError:
-        return payload.decode("utf-8", errors="replace")
+_part_text = mime_safe.part_text
+_type = mime_safe.content_type
 
 
 def _first_text(msg, subtype: str):
     """Ek olmayan ilk text/<subtype> parçası (iletilmiş mesajın içi hariç)."""
     for part in _walk_top(msg):
-        if part.get_content_type() == f"text/{subtype}" and _disp_type(part) != "attachment":
+        if _type(part) == f"text/{subtype}" and _disp_type(part) != "attachment":
             return part
     return None
 
 
 def _walk_top(msg):
     """msg.walk() gibi ama message/rfc822 kapsülünün içine girmez."""
-    yield msg
-    if msg.is_multipart() and msg.get_content_type() != "message/rfc822":
-        for sub in msg.get_payload():
-            yield from _walk_top(sub)
+    return mime_safe.walk(msg, into_rfc822=False)
 
 
 def _first_diff(expected: str, got: str) -> str:
@@ -110,7 +101,7 @@ def _check_declared(msg, declared: dict) -> dict:
     part = _first_text(msg, "plain")
     if part is None:
         return _check("Kodlama beyanı", True, "text/plain parçası yok", hard=False)
-    got_cs = (part.get_content_charset() or "belirtilmemiş").lower()
+    got_cs = (mime_safe.charset(part) or "belirtilmemiş").lower()
     got_cte = (_unfold(part.get("Content-Transfer-Encoding", "")) or "belirtilmemiş").lower()
     sent = f"charset={declared.get('charset')}, CTE={declared.get('cte')}"
     got = f"charset={got_cs}, CTE={got_cte}"
@@ -174,8 +165,12 @@ def _check_headers_equal(msg, expected: dict) -> list:
 
 def _addresses(msg, name: str) -> list:
     values = [str(v) for v in (msg.get_all(name) or [])]
+    try:
+        pairs = getaddresses(values)
+    except Exception:  # noqa: BLE001 — bozuk adres listesi: adres yok sayılır
+        return []
     return [(" ".join(_decode(display).split()), addr.lower())
-            for display, addr in getaddresses(values) if addr]
+            for display, addr in pairs if addr]
 
 
 def _check_addresses(msg, expected: dict) -> list:
@@ -205,9 +200,10 @@ def _attachment_parts(msg) -> list:
     for part in _walk_top(msg):
         if part.is_multipart():
             continue
-        if _disp_type(part) == "attachment" or (part.get_filename() and not part.get("Content-ID")):
-            data = part.get_payload(decode=True) or b""
-            found.append({"filename": _decode(part.get_filename() or ""),
+        name = mime_safe.filename(part)
+        if _disp_type(part) == "attachment" or (name and not part.get("Content-ID")):
+            data = mime_safe.payload(part)
+            found.append({"filename": name,
                           "sha256": hashlib.sha256(data).hexdigest(), "size": len(data)})
     return found
 
@@ -241,7 +237,7 @@ def _check_inline(msg, expected: list) -> list:
     for part in _walk_top(msg):
         cid = _unfold(part.get("Content-ID", "")).strip("<>")
         if cid and not part.is_multipart():
-            parts[cid] = hashlib.sha256(part.get_payload(decode=True) or b"").hexdigest()
+            parts[cid] = hashlib.sha256(mime_safe.payload(part)).hexdigest()
     checks = []
     for want in expected:
         cid = want["cid"]
@@ -286,9 +282,9 @@ def _check_html(msg, expect: dict) -> list:
 
 
 def _check_leaf_types(msg, expected: list) -> dict:
-    got = [p.get_content_type() for p in _walk_top(msg) if not p.is_multipart()]
+    got = [_type(p) for p in _walk_top(msg) if not p.is_multipart()]
     missing = [t for t in expected if t not in got]
-    tree = " › ".join(p.get_content_type() for p in _walk_top(msg) if p.is_multipart())
+    tree = " › ".join(_type(p) for p in _walk_top(msg) if p.is_multipart())
     return _check("MIME parçaları", not missing,
                   (f"Tüm parçalar mevcut ({', '.join(got)}); kapsayıcılar: {tree or 'yok'}")
                   if not missing else
@@ -302,8 +298,11 @@ def verify(expect: dict, raw: bytes) -> list:
     """Beklentiyi ham mesajla karşılaştırır; kontrol listesi döndürür."""
     if not raw:
         return [_check("Ham mesaj", False, "Alınan mesajın ham içeriği yok")]
-    msg = email.message_from_bytes(raw)
+    msg = mime_safe.parse(raw)
     checks: list = []
+    if msg.unreadable_reason:
+        checks.append(_check("Mesaj yapısı", True, msg.unreadable_reason
+                             + " — yalnızca başlıklar karşılaştırılabildi", hard=False))
     if "subject" in expect:
         checks.append(_check_subject(msg, expect["subject"]))
     if "body_text" in expect:
@@ -390,15 +389,15 @@ def fingerprint(raw: bytes) -> list:
     Başlık sırası, katlama ve satır sonu gibi protokole göre meşru biçimde
     değişen ayrıntılardan bağımsızdır; içerik değiştiyse değişir.
     """
-    msg = email.message_from_bytes(raw or b"")
+    msg = mime_safe.parse(raw)
     out = []
     for part in _walk_top(msg):
         if part.is_multipart():
             continue
-        data = part.get_payload(decode=True) or b""
-        if part.get_content_maintype() == "text":
+        data = mime_safe.payload(part)
+        if _type(part).startswith("text/"):
             data = data.replace(b"\r\n", b"\n").strip(b"\n")
-        out.append((part.get_content_type(), hashlib.sha256(data).hexdigest()))
+        out.append((_type(part), hashlib.sha256(data).hexdigest()))
     return out
 
 
@@ -460,7 +459,7 @@ def eas_view_checks(view: dict, primary_raw: bytes, expect: Optional[dict]) -> l
     bozulan bir alan IMAP ve POP3 kontrollerinden geçip yalnızca burada görünür.
     """
     tag = "ACTIVESYNC görünümü"
-    msg = email.message_from_bytes(primary_raw or b"")
+    msg = mime_safe.parse(primary_raw)
     checks = []
 
     want_subject = _header(msg, "Subject")

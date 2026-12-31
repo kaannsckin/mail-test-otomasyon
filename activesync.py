@@ -28,7 +28,6 @@ Kaynak: MS-ASWBXML (kod sayfaları), MS-ASCMD (komutlar), MS-ASPROV.
 from __future__ import annotations
 
 import base64
-import email
 import hashlib
 import logging
 import time
@@ -38,6 +37,7 @@ from urllib.parse import urlencode
 
 import httpx
 
+import mime_safe
 from mail_transport import normalize_eas_url, ssl_context_for
 from receiver import MailReceiver
 from sender import SMTP_POLICY, MailSender
@@ -646,7 +646,7 @@ class EasReceiver(MailReceiver):
                 self.client.sync_inbox()
                 for server_id in self._candidates(subject_hint):
                     raw = self.client.fetch_mime(server_id)
-                    parsed = email.message_from_bytes(raw)
+                    parsed = mime_safe.parse(raw)
                     if self._unfold(parsed.get("Message-ID", "")) != expected:
                         self._misses.add(server_id)
                         continue

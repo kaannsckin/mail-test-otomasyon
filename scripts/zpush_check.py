@@ -21,7 +21,6 @@ Betik posta kutusunda hiçbir şeyi silmez veya okundu işaretlemez. Sunucuda
 "MailTestOtomasyon" türünde bir cihaz kaydı oluşur (Z-Push yönetiminde görünür).
 """
 import argparse
-import email
 import getpass
 import logging
 import sys
@@ -32,6 +31,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
+import mime_safe  # noqa: E402
 from activesync import EasAuthError, EasClient, EasError, WbxmlError  # noqa: E402
 from sender import SMTP_POLICY  # noqa: E402
 from verifier import eas_view_checks, fingerprint, visible_text  # noqa: E402
@@ -141,7 +141,7 @@ def main() -> None:
             sid = matches[-1]
             raw = client.fetch_mime(sid)
             view = {**client.items[sid], **client.fetch_view(sid)}
-            msg = email.message_from_bytes(raw)
+            msg = mime_safe.parse(raw)
             print(f"    ✅ MIME: {len(raw)} bayt | Message-ID: {msg.get('Message-ID')}")
             print("       Parçalar: " + ", ".join(t for t, _ in fingerprint(raw)))
             kind = {"1": "düz metin", "2": "HTML"}.get(view["body_type"], view["body_type"])

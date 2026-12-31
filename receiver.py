@@ -5,14 +5,14 @@ receiver.py — IMAP üzerinden mesajı polling ile bekler ve ham içeriği dön
 import imaplib
 import os
 import poplib
-import email
 import time
 import logging
 from datetime import datetime, timedelta
-from email.header import decode_header
+from email.message import Message
 from email.parser import BytesHeaderParser
 from typing import Optional
 
+import mime_safe
 from auth_manager import generate_totp, mfa_manager
 from imap_folders import find_in_junk
 from mail_transport import imap_connect, pop3_connect
@@ -173,7 +173,7 @@ class MailReceiver:
                     raw = self._fetch_full(imap, mail_id)
                     if not raw:
                         continue
-                    parsed = email.message_from_bytes(raw)
+                    parsed = mime_safe.parse(raw)
                     if self._unfold(parsed.get("Message-ID", "")) == expected:
                         logger.info(f"✅ Mesaj bulundu (deneme {attempt}/{max_retries})")
                         self.last_error = None
@@ -228,8 +228,12 @@ class MailReceiver:
             logger.warning(f"⚠️ Mesaj gelen kutusunda değil, '{folder}' klasöründe bulundu (spam filtresi)")
         return folder
 
-    def _extract_details(self, msg: email.message.Message, raw: bytes, imap_id: str) -> dict:
-        """Mesajdan tüm test için gerekli bilgileri çıkarır."""
+    def _extract_details(self, msg: Message, raw: bytes, imap_id: str) -> dict:
+        """Mesajdan tüm test için gerekli bilgileri çıkarır.
+
+        Bozuk iletide de çökmez: mesaj teslim edilmiştir; okunamayan alan boş
+        kalır ve ``parse_warning`` nedeni taşır.
+        """
         get = lambda name: self._unfold(msg.get(name, ""))  # noqa: E731
         result = {
             "imap_id": imap_id,
@@ -253,14 +257,18 @@ class MailReceiver:
             "inline_images": [],
             "is_multipart": msg.is_multipart(),
         }
+        reason = getattr(msg, "unreadable_reason", "")
+        if reason:
+            result["parse_warning"] = reason
+            logger.warning(f"Mesaj teslim edildi ama yapısı okunamadı: {reason}")
 
         self._walk_parts(msg, result)
         return result
 
     def _walk_parts(self, msg, result: dict):
         """MIME ağacını dolaşarak part'ları kategorize eder."""
-        for part in msg.walk():
-            content_type = part.get_content_type()
+        for part in mime_safe.walk(msg):
+            content_type = mime_safe.content_type(part)
             # Ham 8-bit değerlerde .get() Header nesnesi döndürebilir — metne çevir.
             disposition = self._unfold(part.get("Content-Disposition", ""))
             content_id = self._unfold(part.get("Content-ID", ""))
@@ -271,7 +279,7 @@ class MailReceiver:
 
             part_info = {
                 "content_type": content_type,
-                "charset": part.get_content_charset(),
+                "charset": mime_safe.charset(part),
                 "content_id": content_id,
                 "disposition": disposition,
                 "transfer_encoding": self._unfold(part.get("Content-Transfer-Encoding", "")),
@@ -288,81 +296,38 @@ class MailReceiver:
                                      for k in ("From", "To", "Subject", "Date", "Message-ID")}
                 result["attachments"].append({
                     **part_info,
-                    "filename": self._decode_header(part.get_filename() or ""),
-                    "size": len(inner_msg.as_bytes()) if inner_msg is not None else 0,
+                    "filename": mime_safe.filename(part),
+                    "size": mime_safe.serialized_size(inner_msg) if inner_msg is not None else 0,
                     "encapsulated_headers": inner_headers,
                 })
                 continue
 
             if disp_type == "attachment":
-                filename = part.get_filename() or ""
-                payload = part.get_payload(decode=True)
+                payload = mime_safe.payload(part)
                 result["attachments"].append({
                     **part_info,
-                    "filename": self._decode_header(filename),
-                    "size": len(payload) if payload else 0,
+                    "filename": mime_safe.filename(part),
+                    "size": len(payload),
                     # İlk baytlar (dosya imzası, ör. %PDF) — JSON'a uygun hex metin
-                    "payload_head_hex": payload[:16].hex() if payload else "",
+                    "payload_head_hex": payload[:16].hex(),
                 })
             elif content_id and disp_type == "inline":
-                payload = part.get_payload(decode=True)
                 result["inline_images"].append({
                     **part_info,
                     "cid": content_id.strip("<>"),
-                    "size": len(payload) if payload else 0,
+                    "size": len(mime_safe.payload(part)),
                 })
             else:
-                try:
-                    payload = part.get_payload(decode=True)
-                    charset = part.get_content_charset() or "utf-8"
-                    text = payload.decode(charset, errors="replace") if payload else ""
-                except Exception:
-                    text = ""
-                result["parts"].append({**part_info, "text_preview": text[:500]})
+                result["parts"].append({**part_info,
+                                        "text_preview": mime_safe.part_text(part)[:500]})
 
-    @staticmethod
-    def _unfold(value: str) -> str:
-        """RFC 5322 §2.2.3 — katlanmış header değerini tek satıra indirger.
-
-        78 oktetten uzun header'lar CRLF + boşluk ile katlanır; uzun bir
-        Message-ID (uzun host adı) ya da uzun bir thread'in References'ı bunu
-        rutin olarak tetikler. Ham değer saklanırsa hem eşleştirme bozulur hem
-        de analiz promptuna satır başlarıyla gider ve LLM bunu 'header bozulmuş'
-        diye raporlayabilir.
-        """
-        if not value:
-            return ""
-        if not isinstance(value, str):
-            # Ham 8-bit header'larda compat32 str yerine email.header.Header
-            # döndürür; .split() AttributeError verip mesajı kaybettiriyordu.
-            value = MailReceiver._decode_header(value)
-        return " ".join(value.split())
-
-    @staticmethod
-    def _decode_header(value: str) -> str:
-        """RFC 2047 header'ını metne çevirir; hiçbir girdide exception atmaz.
-
-        Gerçek sunucularda görülen ama geçerli/yarı geçerli değerler eskiden
-        mesaj ayrıştırmayı çökertip teslim edilmiş mesajı "IMAP kontrol
-        edilemedi" diye FAIL'e çeviriyordu: ham 8-bit UTF-8 (charset
-        'unknown-8bit'), bilinmeyen charset (=?foo?q?x?=), Header nesnesi.
-        """
-        if not value:
-            return ""
-        try:
-            decoded_parts = decode_header(value)
-        except Exception:  # noqa: BLE001 — bozuk encoded-word: ham metni koru
-            return str(value)
-        parts = []
-        for text, charset in decoded_parts:
-            if isinstance(text, bytes):
-                try:
-                    parts.append(text.decode(charset or "utf-8", errors="replace"))
-                except LookupError:  # bilinmeyen / unknown-8bit charset
-                    parts.append(text.decode("utf-8", errors="replace"))
-            else:
-                parts.append(text)
-        return "".join(parts)
+    # Başlık yardımcıları ortak modülde (bozuk değerlerde exception atmaz):
+    #  _unfold        katlanmış başlığı tek satıra indirger (RFC 5322 §2.2.3) —
+    #                 uzun Message-ID/References eşleştirmeyi bozmasın;
+    #  _decode_header RFC 2047 değerini metne çevirir (ham 8-bit, bilinmeyen ya da
+    #                 bozuk charset dahil).
+    _unfold = staticmethod(mime_safe.unfold)
+    _decode_header = staticmethod(mime_safe.decode_header_value)
 
 
 class Pop3Receiver(MailReceiver):
@@ -435,7 +400,7 @@ class Pop3Receiver(MailReceiver):
                 self.last_error = None
                 if raw is not None:
                     logger.info(f"✅ Mesaj POP3'te bulundu (deneme {attempt}/{max_retries})")
-                    return self._extract_details(email.message_from_bytes(raw), raw, "pop3")
+                    return self._extract_details(mime_safe.parse(raw), raw, "pop3")
             except Exception as e:  # noqa: BLE001 — her deneme bağımsız
                 self.last_error = e
                 logger.error(f"POP3 hatası (deneme {attempt}): {e}")
