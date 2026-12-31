@@ -101,9 +101,14 @@ def _open(browser, url):
         else route.continue_(),
     )
     page = context.new_page()
-    page.goto(url)
-    page.wait_for_selector("#page-dashboard", timeout=15000)
+    # Form önce tarayıcıdaki kopyadan, sonra sunucudan dolar: bütün istekler bitsin.
+    page.goto(url, wait_until="networkidle")
     return context, page
+
+
+def _save(page):
+    with page.expect_response(lambda r: r.url.endswith("/api/config") and r.request.method == "POST"):
+        page.click("text=💾 Kaydet")
 
 
 @pytest.fixture
@@ -116,7 +121,6 @@ def ui(browser, live_server, tmp_path, monkeypatch):
     app_mod.run_state.update({"running": False, "process": None,
                               "log_file": None, "exit_code": None})
     context, page = _open(browser, live_server)
-    page.wait_for_timeout(300)   # ilk loadConfig/loadDashboard tamamlansın
     yield page
     context.close()
 
@@ -143,9 +147,7 @@ class TestNavigation:
         )
         page = context.new_page()
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(live_server)
-        page.wait_for_selector("#page-dashboard", timeout=15000)
-        page.wait_for_timeout(800)
+        page.goto(live_server, wait_until="networkidle")
         context.close()
         assert errors == [], f"Arayüzde JS hatası: {errors}"
 
@@ -198,7 +200,6 @@ class TestSecretHandling:
         })
         monkeypatch.setattr(app_mod, "CONFIG_PATH", tmp_path / "config.yaml")
         context, page = _open(browser, live_server)
-        page.wait_for_timeout(400)
         html = page.content()
         pwd = page.input_value("#ems_password")
         api = page.input_value("#anthropic_api_key")
@@ -216,8 +217,7 @@ class TestSecretHandling:
         # TOTP alanı Güvenlik sekmesinde ve koşullu görünür — değeri doğrudan
         # atıyoruz; test edilen şey lsSave'in secret'ı ayıklaması.
         ui.evaluate("document.getElementById('ems_totp_secret').value = 'JBSWY3DPEHPK3PXP'")
-        ui.click("text=💾 Kaydet")
-        ui.wait_for_timeout(400)
+        _save(ui)
 
         stored = ui.evaluate("localStorage.getItem('mail_otomasyon_config')")
         assert stored, "localStorage'a config yazılmalı"
@@ -241,11 +241,9 @@ class TestSecretHandling:
         })
         monkeypatch.setattr(app_mod, "CONFIG_PATH", cfg_path)
         context, page = _open(browser, live_server)
-        page.wait_for_timeout(400)
         page.click('.nav-item[data-page="config"]')
         page.fill("#ems_username", "yeni@t.local")     # secret'a dokunmadan başka alan
-        page.click("text=💾 Kaydet")
-        page.wait_for_timeout(500)
+        _save(page)
         context.close()
 
         saved = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
@@ -256,8 +254,7 @@ class TestSecretHandling:
     def test_typed_password_reaches_server(self, ui, tmp_path):
         ui.click('.nav-item[data-page="config"]')
         ui.fill("#ems_password", "gercekten-yeni")
-        ui.click("text=💾 Kaydet")
-        ui.wait_for_timeout(500)
+        _save(ui)
         saved = yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))
         assert saved["ems"]["password"] == "gercekten-yeni"
 
@@ -276,7 +273,6 @@ class TestConfigForm:
         })
         monkeypatch.setattr(app_mod, "CONFIG_PATH", tmp_path / "config.yaml")
         context, page = _open(browser, live_server)
-        page.wait_for_timeout(400)
         page.click('.nav-item[data-page="config"]')
         assert page.input_value("#ems_smtp_host") == "ems.kurum.local"
         assert page.input_value("#ems_smtp_port") == "2525"
@@ -327,8 +323,7 @@ class TestConfigForm:
     def test_numeric_ports_saved_as_numbers(self, ui, tmp_path):
         ui.click('.nav-item[data-page="config"]')
         ui.fill("#ems_smtp_port", "465")
-        ui.click("text=💾 Kaydet")
-        ui.wait_for_timeout(500)
+        _save(ui)
         saved = yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))
         assert saved["ems"]["smtp_port"] == 465
         assert isinstance(saved["ems"]["smtp_port"], int)
@@ -336,12 +331,10 @@ class TestConfigForm:
     def test_reload_restores_from_server(self, ui, tmp_path):
         ui.click('.nav-item[data-page="config"]')
         ui.fill("#ems_smtp_host", "kalici.host")
-        ui.click("text=💾 Kaydet")
-        ui.wait_for_timeout(400)
+        _save(ui)
         ui.fill("#ems_smtp_host", "gecici-degisiklik")
         ui.click("text=↺ Yenile")
-        ui.wait_for_timeout(400)
-        assert ui.input_value("#ems_smtp_host") == "kalici.host"
+        ui.wait_for_function("document.getElementById('ems_smtp_host').value === 'kalici.host'")
 
 
 class TestAnalysisProviderUi:
@@ -354,8 +347,7 @@ class TestAnalysisProviderUi:
         assert ui.is_visible("#gemini_api_key") and ui.is_visible("#gemini_model")
         assert ui.input_value("#gemini_model") == "gemini-flash-latest"
         ui.fill("#gemini_api_key", "AIza-UI-TEST")
-        ui.click("text=💾 Kaydet")
-        ui.wait_for_timeout(500)
+        _save(ui)
         saved = yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))
         assert saved["analysis"]["provider"] == "gemini"
         assert saved["gemini"] == {"api_key": "AIza-UI-TEST", "model": "gemini-flash-latest"}
@@ -367,7 +359,6 @@ class TestAnalysisProviderUi:
                                  "gemini": {"api_key": "AIza-COK-GIZLI", "model": "gemini-3.5-flash"}})
         monkeypatch.setattr(app_mod, "CONFIG_PATH", tmp_path / "config.yaml")
         context, page = _open(browser, live_server)
-        page.wait_for_timeout(400)
         page.click('.nav-item[data-page="config"]')
         assert page.input_value("#analysis_provider") == "gemini"
         assert page.input_value("#gemini_model") == "gemini-3.5-flash"
@@ -409,10 +400,8 @@ class TestAnalysisProviderUi:
         assert (saved["local_ai"]["temperature"], saved["local_ai"]["max_tokens"]) == ("0,2", 900)
         assert "gizli-anahtar" not in (ui.evaluate("localStorage.getItem('mail_otomasyon_config')") or "")
 
-        ui.reload()
-        ui.click('.nav-item[data-page="config"]')
-        ui.wait_for_function("document.getElementById('local_ai_model').value === 'qwen3:8b'")
-        assert ui.input_value("#analysis_provider") == "local"
+        ui.reload(wait_until="networkidle")
+        assert ui.input_value("#local_ai_model") == "qwen3:8b" and ui.input_value("#analysis_provider") == "local"
         assert set(ui.input_value("#local_ai_api_key")) == {"•"}
 
     def test_local_ai_error_is_shown_in_the_card(self, ui, local_ai_server):
@@ -508,8 +497,8 @@ class TestSandboxUi:
         ui.fill(f"{row} .fault-value", "45")
         ui.press(f"{row} .fault-value", "Tab")
         ui.fill(f"{row} .fault-every", "3")
-        ui.press(f"{row} .fault-every", "Tab")
-        ui.wait_for_timeout(300)
+        with ui.expect_response(lambda r: r.url.endswith("/faults") and r.request.post_data_json.get("every") == "3"):
+            ui.press(f"{row} .fault-every", "Tab")
         assert app_mod.sandbox_manager.sandbox.faults.active() == {"delay": {"value": 45, "every": 3}}
         ui.click("text=Hepsini kapat")
         ui.wait_for_selector(".fault-row.on", state="detached")
@@ -643,8 +632,8 @@ class TestPoolUi:
         saved = yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))["pool"]
         assert saved["route"] == "ems:gmail" and saved["wait_seconds"] == 45 and saved["second_password"] == "gizli-iki"
         assert "gizli-iki" not in ui.evaluate("JSON.stringify(localStorage)")
-        ui.reload()
-        ui.wait_for_function("document.getElementById('pool_second_address').value === 'iki@kurum.local'")
+        ui.reload(wait_until="networkidle")
+        assert ui.input_value("#pool_second_address") == "iki@kurum.local"
         assert ui.input_value("#pool_to") == "gmail" and set(ui.input_value("#pool_second_password")) == {"•"}
         ui.select_option("#runEnv", "deneme")                              # deneme ortamında bunlar hazırdır
         ui.click('.nav-item[data-page="pool"]')
@@ -771,8 +760,7 @@ class TestResultsAndReports:
     def test_report_list_shows_html_file(self, ui, tmp_path):
         (tmp_path / "reports" / "rapor.html").write_text("<h1>Rapor</h1>", encoding="utf-8")
         ui.click('.nav-item[data-page="reports"]')
-        ui.wait_for_timeout(800)
-        assert "rapor.html" in ui.locator("#reportList").inner_text()
+        ui.wait_for_selector("#reportList >> text=rapor.html")
 
     def test_empty_state_does_not_crash(self, ui):
         errors = []
