@@ -1,0 +1,1168 @@
+﻿Kod;Kategori;Önem;Sınanan;Beklenen;Etiketler
+YAPI-001;Bozuk yapı;Yüksek;Kapanış sınırı yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin ve ek görünmeli.";
+YAPI-002;Bozuk yapı;Yüksek;Sınır tanımlı ama gövdede hiç sınır satırı yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin kaybolmamalı.";
+YAPI-003;Bozuk yapı;Yüksek;boundary parametresi yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin kaybolmamalı.";
+YAPI-004;Bozuk yapı;Orta;boundary parametresi boş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin kaybolmamalı.";
+YAPI-005;Bozuk yapı;Yüksek;Başlıktaki sınır gövdedekinden farklı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin kaybolmamalı.";
+YAPI-006;Bozuk yapı;Orta;Sınırda büyük/küçük harf farkı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin kaybolmamalı.";
+YAPI-007;Bozuk yapı;Orta;Sınır 70 karakter (izin verilen en uzun);"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-008;Bozuk yapı;Orta;Sınır 200 karakter (izin verilenden uzun);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin ve ek görünmeli.";
+YAPI-009;Bozuk yapı;Orta;Sınırın içinde boşluk var;"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-010;Bozuk yapı;Orta;Sınırda izin verilen bütün özel karakterler;"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-011;Bozuk yapı;Yüksek;Sınır tırnaksız yazılmış ve = içeriyor;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin ve ek görünmeli.";
+YAPI-012;Bozuk yapı;Orta;Sınır tırnaksız yazılmış ve iki nokta içeriyor;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin ve ek görünmeli.";
+YAPI-013;Bozuk yapı;Düşük;Sınır boşlukla bitiyor;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin ve ek görünmeli.";
+YAPI-014;Bozuk yapı;Orta;Sınır satırlarının sonunda boşluk var;"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-015;Bozuk yapı;Düşük;Sınır satırlarının sonunda sekme var;"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-016;Bozuk yapı;Yüksek;İç sınır dış sınırın devamı (abc / abcd);"Teslim edilmeli; içerik aynı kalmalı. Metin, HTML hâli ve ek görünmeli.";
+YAPI-017;Bozuk yapı;Yüksek;İç ve dış sınır aynı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin kaybolmamalı.";
+YAPI-018;Bozuk yapı;Yüksek;Sınır tirelerle başlıyor (Java Mail biçimi);"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-019;Bozuk yapı;Orta;Metinde sınırla başlayan ama devamı farklı satır;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin ve ek görünmeli.";
+YAPI-020;Bozuk yapı;Orta;Metinde -- ile başlayan satırlar;"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-021;Bozuk yapı;Orta;Sınır, metnin son satırına yapışık;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin kaybolmamalı.";
+YAPI-022;Bozuk yapı;Düşük;Kapanış sınırı iki kez yazılmış;"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-023;Bozuk yapı;Orta;Kapanış sınırından sonra bir parça daha;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin ve ek görünmeli.";
+YAPI-024;Bozuk yapı;Orta;Çok parçalı ileti ama hiç parça yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Konu görünmeli, gövde boş olmalı.";
+YAPI-025;Bozuk yapı;Orta;Tek parçalı multipart/mixed;"Teslim edilmeli; içerik aynı kalmalı.";
+YAPI-026;Bozuk yapı;Yüksek;Parçanın başlıkları yok (boş satırla başlıyor);"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-027;Bozuk yapı;Yüksek;Parça başlığı ile metin arasında boş satır yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin kaybolmamalı.";
+YAPI-028;Bozuk yapı;Orta;İlk sınırdan önce uzun açıklama metni;"Teslim edilmeli; içerik aynı kalmalı. Açıklama metni gösterilmemeli.";
+YAPI-029;Bozuk yapı;Orta;Son sınırdan sonra metin;"Teslim edilmeli; içerik aynı kalmalı. Sondaki metin gösterilmeyebilir.";
+YAPI-030;Bozuk yapı;Düşük;İlk sınırdan önce Türkçe ham metin;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin ve ek görünmeli.";
+YAPI-031;Bozuk yapı;Orta;Sınır RFC 2231 ile iki parçaya bölünmüş;"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-032;Bozuk yapı;Düşük;Sınır karakter seti etiketli (boundary*=);"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-033;Bozuk yapı;Yüksek;İki farklı boundary parametresi;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin ve ek görünmeli.";
+YAPI-034;Bozuk yapı;Orta;Sınırda Türkçe harf;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin kaybolmamalı.";
+YAPI-035;Bozuk yapı;Orta;Sınır tek tırnak içinde;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin kaybolmamalı.";
+YAPI-036;Bozuk yapı;Düşük;Sınırda kaçışlı tırnak;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin kaybolmamalı.";
+YAPI-037;Bozuk yapı;Orta;boundary satırı katlanmış;"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-038;Bozuk yapı;Yüksek;Content-Type başlığı yok;"Teslim edilmeli; içerik aynı kalmalı.";
+YAPI-039;Bozuk yapı;Orta;Content-Type boş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-040;Bozuk yapı;Orta;"Content-Type yalnızca ""text"" (alt tür yok)";"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-041;Bozuk yapı;Orta;Content-Type sonunda fazladan noktalı virgül;"Teslim edilmeli; içerik aynı kalmalı.";
+YAPI-042;Bozuk yapı;Yüksek;Content-Type iki kez yazılmış (metin ve HTML);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin kaybolmamalı.";
+YAPI-043;Bozuk yapı;Orta;Bilinmeyen içerik türü (x-ozel/x-veri);"Teslim edilmeli; içerik aynı kalmalı. Bilinmeyen dosya ek olarak görünmeli.";
+YAPI-044;Bozuk yapı;Orta;Düz metin, HTML diye etiketlenmiş;"Teslim edilmeli; içerik aynı kalmalı. Metin tek paragraf gibi görünebilir ama okunmalı.";
+YAPI-045;Bozuk yapı;Orta;HTML içerik, düz metin diye etiketlenmiş;"Teslim edilmeli; içerik aynı kalmalı. HTML etiketleri metin olarak görünmeli.";
+YAPI-046;Bozuk yapı;Orta;Bilinmeyen çok parçalı tür (multipart/x-ozel);"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-047;Bozuk yapı;Yüksek;Çok parçalı iletinin tamamı base64 diye etiketli ama değil;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin ve ek görünmeli.";
+YAPI-048;Bozuk yapı;Yüksek;Çok parçalı iletinin tamamı gerçekten base64 kodlu;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+YAPI-049;Bozuk yapı;Orta;Çok parçalı ileti quoted-printable diye etiketli;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin ve ek görünmeli.";
+YAPI-050;Bozuk yapı;Yüksek;MIME-Version yok ama ileti çok parçalı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin ve ek görünmeli.";
+YAPI-051;Bozuk yapı;Düşük;MIME-Version 2.0 yazılmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin ve ek görünmeli.";
+YAPI-052;Bozuk yapı;Düşük;MIME-Version satırında açıklama var;"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-053;Bozuk yapı;Düşük;Content-Type içinde açıklama (parantez);"Teslim edilmeli; içerik aynı kalmalı.";
+YAPI-054;Bozuk yapı;Orta;Content-Type tamamen büyük harf;"Teslim edilmeli; içerik aynı kalmalı.";
+YAPI-055;Bozuk yapı;Orta;Content-Type parametreleri arasında noktalı virgül yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-056;Bozuk yapı;Orta;Content-Type değeri sekme ile katlanmış;"Teslim edilmeli; içerik aynı kalmalı.";
+YAPI-057;Bozuk yapı;Orta;Content-Type parametresinde eşittir çevresinde boşluk;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-058;Bozuk yapı;Orta;alternative: önce HTML sonra düz metin (ters sıra);"Teslim edilmeli; içerik aynı kalmalı. HTML ya da düz metin hâli okunmalı.";
+YAPI-059;Bozuk yapı;Orta;alternative: düz metin, zengin metin ve HTML;"Teslim edilmeli; içerik aynı kalmalı. HTML hâli görünmeli.";
+YAPI-060;Bozuk yapı;Orta;alternative içinde yalnızca HTML;"Teslim edilmeli; içerik aynı kalmalı.";
+YAPI-061;Bozuk yapı;Yüksek;alternative: düz metin hâli boş, HTML dolu;"Teslim edilmeli; içerik aynı kalmalı. Mesaj boş görünmemeli.";
+YAPI-062;Bozuk yapı;Yüksek;alternative: HTML hâli boş, düz metin dolu;"Teslim edilmeli; içerik aynı kalmalı. Mesaj boş görünebilir; düz metin hâli kaybolmamalı.";
+YAPI-063;Bozuk yapı;Yüksek;Ek, alternative bölümünün içinde;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli.";
+YAPI-064;Bozuk yapı;Yüksek;Metin, ek, metin sırası;"Teslim edilmeli; içerik aynı kalmalı. Ekten sonraki metin de görünmeli.";
+YAPI-065;Bozuk yapı;Yüksek;Ek en başta, metin en sonda;"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-066;Bozuk yapı;Orta;Arka arkaya beş metin parçası;"Teslim edilmeli; içerik aynı kalmalı. Beş metnin hepsi görünmeli.";
+YAPI-067;Bozuk yapı;Orta;Düz metinden sonra HTML parça (mixed);"Teslim edilmeli; içerik aynı kalmalı. İki bölüm de görünmeli.";
+YAPI-068;Bozuk yapı;Orta;related: asıl gövde start ile ikinci parça gösterilmiş;"Teslim edilmeli; içerik aynı kalmalı. Metin ve resim görünmeli.";
+YAPI-069;Bozuk yapı;Orta;related içinde HTML yok, yalnızca metin ve resim;"Teslim edilmeli; içerik aynı kalmalı. Metin ve resim (ek olarak da olabilir) görünmeli.";
+YAPI-070;Bozuk yapı;Orta;multipart/digest (parçalar türsüz mesaj);"Teslim edilmeli; içerik aynı kalmalı. Üç mesaj da açılabilmeli.";
+YAPI-071;Bozuk yapı;Düşük;multipart/parallel;"Teslim edilmeli; içerik aynı kalmalı. Metin ve ek görünmeli.";
+YAPI-072;Bozuk yapı;Orta;5 kat iç içe çok parçalı yapı;"Teslim edilmeli; içerik aynı kalmalı. Sunucu ve istemci donmamalı.";
+YAPI-073;Bozuk yapı;Orta;20 kat iç içe çok parçalı yapı;"Teslim edilmeli; içerik aynı kalmalı. Sunucu ve istemci donmamalı.";
+YAPI-074;Bozuk yapı;Yüksek;60 kat iç içe çok parçalı yapı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu ve istemci donmamalı.";
+YAPI-075;Bozuk yapı;Yüksek;200 kat iç içe çok parçalı yapı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu ve istemci donmamalı.";
+YAPI-076;Bozuk yapı;Orta;100 küçük metin parçası;"Teslim edilmeli; içerik aynı kalmalı. Sunucu ve istemci donmamalı.";
+YAPI-077;Bozuk yapı;Orta;500 küçük metin parçası;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu ve istemci donmamalı.";
+YAPI-078;Bozuk yapı;Orta;Mesaj içinde mesaj içinde mesaj;"Teslim edilmeli; içerik aynı kalmalı. İçteki iki mesaj da açılabilmeli.";
+YAPI-079;Bozuk yapı;Yüksek;Eklenmiş mesaj base64 ile kodlanmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ekteki mesaj açılabilmeli.";
+YAPI-080;Bozuk yapı;Düşük;Bölünmüş mesajın ilk yarısı (message/partial);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+YAPI-081;Bozuk yapı;Düşük;İçeriği dışarıda duran ek (message/external-body);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-082;Bozuk yapı;Orta;İçi boş eklenmiş mesaj;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-083;Bozuk yapı;Yüksek;Gövde yok (yalnızca başlıklar);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Konu görünmeli, gövde boş olmalı.";
+YAPI-084;Bozuk yapı;Yüksek;Başlıklar bitince boş satır yok, metin hemen başlıyor;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin kaybolmamalı.";
+YAPI-085;Bozuk yapı;Yüksek;Mesaj boş satırla başlıyor, başlıklar gövdeye düşüyor;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+YAPI-086;Bozuk yapı;Orta;İlk parça sıfır bayt, asıl metin ikinci parçada;"Teslim edilmeli; içerik aynı kalmalı. Mesaj boş görünmemeli.";
+YAPI-087;Bozuk yapı;Orta;Bilinmeyen aktarım kodlaması (x-ozel);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin olduğu gibi görünebilir.";
+YAPI-088;Bozuk yapı;Yüksek;Aktarım kodlaması yazılmamış, metin 8 bit;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-089;Bozuk yapı;Yüksek;7bit yazılmış ama metin 8 bit;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-090;Bozuk yapı;Yüksek;base64 yazılmış ama metin düz;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin anlamsız karakterlere dönüşmemeli.";
+YAPI-091;Bozuk yapı;Orta;quoted-printable yazılmış ama metin base64;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+YAPI-092;Bozuk yapı;Orta;Kodlama adı yanlış yazılmış (base-64);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+YAPI-093;Bozuk yapı;Orta;Kodlama adı büyük harf (BASE64);"Teslim edilmeli; içerik aynı kalmalı.";
+YAPI-094;Bozuk yapı;Orta;"Kodlama adından sonra noktalı virgül (base64;)";"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-095;Bozuk yapı;Yüksek;base64 tek uzun satır;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-096;Bozuk yapı;Düşük;base64 satırları 4 karakter;"Teslim edilmeli; içerik aynı kalmalı.";
+YAPI-097;Bozuk yapı;Orta;base64 satırları arasında boş satırlar;"Teslim edilmeli; içerik aynı kalmalı.";
+YAPI-098;Bozuk yapı;Yüksek;base64 sonundaki = işaretleri eksik;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-099;Bozuk yapı;Orta;base64 sonunda fazladan = işaretleri;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-100;Bozuk yapı;Yüksek;İki base64 blok art arda (ortada = var);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. İkinci blok da okunmalı.";
+YAPI-101;Bozuk yapı;Orta;base64 içinde geçersiz karakterler;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-102;Bozuk yapı;Yüksek;base64 metnin ardına düz metin altbilgi eklenmiş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Asıl metin okunmalı; altbilgi bozuk görünebilir.";
+YAPI-103;Bozuk yapı;Düşük;base64 yerine URL'ye uygun alfabe (- ve _);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-104;Bozuk yapı;Orta;quoted-printable küçük harfli kodlar (=c3=bc);"Teslim edilmeli; içerik aynı kalmalı.";
+YAPI-105;Bozuk yapı;Orta;quoted-printable geçersiz kaçışlar (=XY, yalnız =);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-106;Bozuk yapı;Düşük;quoted-printable, mesajın sonunda tek =;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-107;Bozuk yapı;Orta;quoted-printable, 76 karakterden uzun satır;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-108;Bozuk yapı;Orta;quoted-printable, satır sonu boşlukları kodlanmamış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-109;Bozuk yapı;Yüksek;quoted-printable, Türkçe harf iki satıra bölünmüş;"Teslim edilmeli; içerik aynı kalmalı. Son satırda ""bölünmüş"" yazmalı.";
+YAPI-110;Bozuk yapı;Yüksek;quoted-printable içinde ham Türkçe harfler;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-111;Bozuk yapı;Orta;binary aktarım kodlaması;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+YAPI-112;Bozuk yapı;Orta;Gövde uuencode ile kodlanmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-113;Bozuk yapı;Orta;Metnin içine uuencode dosya gömülmüş (eski sistem);"Teslim edilmeli; içerik aynı kalmalı. Dosya ek olarak ya da kodlu metin olarak görünmeli.";
+YAPI-114;Bozuk yapı;Yüksek;Bütün satır sonları yalnızca LF;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";ayri-baglanti
+YAPI-115;Bozuk yapı;Orta;Gövdedeki satır sonları yalnızca CR;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";ayri-baglanti
+YAPI-116;Bozuk yapı;Yüksek;CRLF ve LF satır sonları karışık;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";ayri-baglanti
+YAPI-117;Bozuk yapı;Orta;Satır sonları CR CR LF;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";ayri-baglanti
+YAPI-118;Bozuk yapı;Kritik;Tek noktadan oluşan satır;"Teslim edilmeli; içerik aynı kalmalı. Noktadan sonraki satır kaybolmamalı.";gecmis-hata
+YAPI-119;Bozuk yapı;Yüksek;Nokta ile başlayan satırlar;"Teslim edilmeli; içerik aynı kalmalı. Baştaki noktalar korunmalı.";
+YAPI-120;Bozuk yapı;Yüksek;İki ve üç noktadan oluşan satırlar;"Teslim edilmeli; içerik aynı kalmalı. Nokta sayıları değişmemeli.";
+YAPI-121;Bozuk yapı;Kritik;Mesaj tek nokta satırıyla bitiyor;"Teslim edilmeli; içerik aynı kalmalı. Son satırda nokta görünmeli.";gecmis-hata
+YAPI-122;Bozuk yapı;Yüksek;"Gövdede ""From "" ile başlayan satır";"Teslim edilmeli; içerik aynı kalmalı. Satırın başına > eklenmemeli.";
+YAPI-123;Bozuk yapı;Orta;Gövdede sıfır (NUL) baytı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+YAPI-124;Bozuk yapı;Orta;Gövdede kontrol karakterleri;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+YAPI-125;Bozuk yapı;Orta;Mesajın son satırı satır sonu ile bitmiyor;"Teslim edilmeli; içerik aynı kalmalı.";
+YAPI-126;Bozuk yapı;Düşük;Gövde 200 boş satırla bitiyor;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+YAPI-127;Bozuk yapı;Düşük;Gövde 20 boş satırla başlıyor;"Teslim edilmeli; içerik aynı kalmalı. Metin aşağıda görünmeli.";
+YAPI-128;Bozuk yapı;Düşük;Satır sonlarında boşluklar;"Teslim edilmeli; içerik aynı kalmalı.";
+YAPI-129;Bozuk yapı;Düşük;Sayfa sonu ve dikey sekme karakterleri;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-001;Bozuk başlık;Kritik;To başlığı yok;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı; alıcı alanı boş olabilir.";gecmis-hata
+BASLIK-002;Bozuk başlık;Kritik;From başlığı yok;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+BASLIK-003;Bozuk başlık;Yüksek;Konu başlığı yok;"Teslim edilmeli; içerik aynı kalmalı. ""(Konu yok)"" gibi bir ifade görünmeli.";
+BASLIK-004;Bozuk başlık;Yüksek;Date başlığı yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Tarih olarak alınma zamanı görünmeli.";
+BASLIK-005;Bozuk başlık;Yüksek;Message-ID başlığı yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-006;Bozuk başlık;Orta;MIME-Version yok, metin Türkçe;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-007;Bozuk başlık;Orta;Yalnızca From ve konu var, başka başlık yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-008;Bozuk başlık;Orta;To başlığı var ama boş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-009;Bozuk başlık;Yüksek;From başlığı var ama boş;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+BASLIK-010;Bozuk başlık;Orta;Subject başlığı var ama boş;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-011;Bozuk başlık;Düşük;Cc başlığı var ama boş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-012;Bozuk başlık;Orta;Date başlığı var ama boş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-013;Bozuk başlık;Orta;Message-ID başlığı var ama boş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-014;Bozuk başlık;Orta;Reply-To başlığı var ama boş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-015;Bozuk başlık;Yüksek;İki farklı konu satırı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Listede ve açılan mesajda aynı konu görünmeli.";gecmis-hata
+BASLIK-016;Bozuk başlık;Kritik;İki farklı From satırı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Listede ve açılan mesajda aynı gönderen görünmeli.";gecmis-hata
+BASLIK-017;Bozuk başlık;Orta;İki To satırı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-018;Bozuk başlık;Orta;İki Cc satırı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-019;Bozuk başlık;Orta;İki farklı tarih satırı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-020;Bozuk başlık;Yüksek;İki farklı Message-ID;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-021;Bozuk başlık;Düşük;İki MIME-Version satırı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-022;Bozuk başlık;Yüksek;İki Content-Transfer-Encoding satırı (çelişkili);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-023;Bozuk başlık;Orta;Aynı özel başlık 100 kez;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-024;Bozuk başlık;Orta;30 Received satırı;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-025;Bozuk başlık;Orta;120 Received satırı (posta döngüsü koruması);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu döngü sanıp reddedebilir.";
+BASLIK-026;Bozuk başlık;Orta;Tarih 1 Ocak 1970;"Teslim edilmeli; içerik aynı kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-027;Bozuk başlık;Düşük;Tarih 1970'ten önce (1900);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-028;Bozuk başlık;Orta;Tarih 2038 sonrası (2040);"Teslim edilmeli; içerik aynı kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-029;Bozuk başlık;Düşük;Yıl beş haneli (10000);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-030;Bozuk başlık;Orta;Yıl iki haneli (26);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-031;Bozuk başlık;Orta;Saat dilimi adla yazılmış (EST);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-032;Bozuk başlık;Orta;Saat dilimi GMT;"Teslim edilmeli; içerik aynı kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-033;Bozuk başlık;Orta;Saat dilimi bilinmeyen ad (TRT);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-034;Bozuk başlık;Orta;Saat diliminden sonra açıklama;"Teslim edilmeli; içerik aynı kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-035;Bozuk başlık;Orta;Saat dilimi yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-036;Bozuk başlık;Orta;Yarım saatlik dilim (+0530);"Teslim edilmeli; içerik aynı kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-037;Bozuk başlık;Düşük;En ileri saat dilimi (+1400);"Teslim edilmeli; içerik aynı kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-038;Bozuk başlık;Düşük;Geçersiz saat dilimi (+9999);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-039;Bozuk başlık;Yüksek;Türkçe gün ve ay adı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-040;Bozuk başlık;Orta;ISO biçiminde tarih;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-041;Bozuk başlık;Düşük;Artık saniye (23:59:60);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-042;Bozuk başlık;Orta;Olmayan gün (30 Şubat);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-043;Bozuk başlık;Düşük;Haftanın günü yanlış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-044;Bozuk başlık;Orta;Haftanın günü yazılmamış;"Teslim edilmeli; içerik aynı kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-045;Bozuk başlık;Orta;Gün tek haneli;"Teslim edilmeli; içerik aynı kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-046;Bozuk başlık;Orta;Saniye yazılmamış;"Teslim edilmeli; içerik aynı kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-047;Bozuk başlık;Düşük;Saat tek haneli (9:5:3);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-048;Bozuk başlık;Orta;Tarih yerine anlamsız metin;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-049;Bozuk başlık;Orta;Tarih gelecekte (10 yıl sonra);"Teslim edilmeli; içerik aynı kalmalı. Mesaj listede kaybolmamalı.";
+BASLIK-050;Bozuk başlık;Kritik;Aynı kimlikli iki mesaj: birinci;"Teslim edilmeli; içerik aynı kalmalı. İki mesaj da kutuda olmalı.";gecmis-hata
+BASLIK-051;Bozuk başlık;Kritik;Aynı kimlikli iki mesaj: ikinci;"Teslim edilmeli; içerik aynı kalmalı. İki mesaj da kutuda olmalı.";gecmis-hata
+BASLIK-052;Bozuk başlık;Orta;Message-ID açılı ayraçsız;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-053;Bozuk başlık;Orta;Message-ID içinde boşluk;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-054;Bozuk başlık;Orta;Message-ID içinde @ yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-055;Bozuk başlık;Orta;Message-ID 400 karakter;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-056;Bozuk başlık;Orta;Message-ID içinde Türkçe harf;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-057;Bozuk başlık;Yüksek;Message-ID alt satıra katlanmış;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-058;Bozuk başlık;Düşük;Message-ID alan adı yerine IP;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-059;Bozuk başlık;Düşük;Message-ID tırnaklı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-060;Bozuk başlık;Orta;Message-ID büyük/küçük harf karışık;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-061;Bozuk başlık;Yüksek;Konu üç satıra katlanmış;"Teslim edilmeli; içerik aynı kalmalı. Konu tek satır ve boşlukları doğru görünmeli.";
+BASLIK-062;Bozuk başlık;Orta;Konu sekme ile katlanmış;"Teslim edilmeli; içerik aynı kalmalı. Konuda sekme görünmemeli.";
+BASLIK-063;Bozuk başlık;Orta;ASCII konu kelime ortasından katlanmış;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-064;Bozuk başlık;Orta;Katlama satırlarından biri yalnızca boşluk;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-065;Bozuk başlık;Yüksek;Başlık adından sonra boşluk (Subject :);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-066;Bozuk başlık;Orta;İki noktadan sonra boşluk yok;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-067;Bozuk başlık;Yüksek;Başlıkların arasında iki noktasız satır;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-068;Bozuk başlık;Orta;İlk başlık satırı boşlukla başlıyor;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-069;Bozuk başlık;Orta;Başlık adının içinde boşluk;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-070;Bozuk başlık;Orta;Başlık adında Türkçe harf;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+BASLIK-071;Bozuk başlık;Orta;Başlık adları tamamen küçük harf;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-072;Bozuk başlık;Orta;Başlık adları tamamen büyük harf;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-073;Bozuk başlık;Düşük;Başlıklar ters sırada;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-074;Bozuk başlık;Orta;998 karakterlik başlık satırı (üst sınır);"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-075;Bozuk başlık;Orta;999 karakterlik başlık satırı (sınırın üstü);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+BASLIK-076;Bozuk başlık;Orta;Konu 1.500 karakter, tek satır;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+BASLIK-077;Bozuk başlık;Orta;Konu 1.000 karakter, düzgün katlanmış;"Teslim edilmeli; içerik aynı kalmalı. Konu listede kısaltılabilir; açılan mesajda tamamı görünmeli.";
+BASLIK-078;Bozuk başlık;Orta;Konu 255 karakter;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-079;Bozuk başlık;Orta;30 KB'lık tek başlık;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu reddedebilir ya da başlığı atabilir.";
+BASLIK-080;Bozuk başlık;Orta;Toplam 100 KB başlık;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+BASLIK-081;Bozuk başlık;Orta;1.000 başlık satırı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+BASLIK-082;Bozuk başlık;Düşük;Değeri boş özel başlık;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-083;Bozuk başlık;Orta;Başlıkta sıfır (NUL) baytı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+BASLIK-084;Bozuk başlık;Yüksek;Konuda tek başına CR karakteri;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";ayri-baglanti
+BASLIK-085;Bozuk başlık;Düşük;Konuda kontrol karakteri;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+BASLIK-086;Bozuk başlık;Yüksek;"Mesaj ""From "" satırıyla başlıyor (mbox artığı)";"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Gönderen ve konu doğru görünmeli.";
+BASLIK-087;Bozuk başlık;Orta;"Mesaj "">From "" satırıyla başlıyor";"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Gönderen ve konu doğru görünmeli.";
+BASLIK-088;Bozuk başlık;Orta;Konu yalnızca boşluktan oluşuyor;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-089;Bozuk başlık;Düşük;Konuda sekme karakteri;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-090;Bozuk başlık;Düşük;Konuda art arda boşluklar;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-091;Bozuk başlık;Orta;Konuda programcı karakterleri;"Teslim edilmeli; içerik aynı kalmalı. Karakterler olduğu gibi görünmeli.";
+BASLIK-092;Bozuk başlık;Düşük;Konuda yüzde kodlu metin;"Teslim edilmeli; içerik aynı kalmalı. Metin olduğu gibi görünmeli.";
+BASLIK-093;Bozuk başlık;Düşük;Konu yalnızca bir noktalama işareti;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-094;Bozuk başlık;Düşük;Konu çok uzun tek kelime;"Teslim edilmeli; içerik aynı kalmalı. Ekran düzeni bozulmamalı.";
+BASLIK-095;Bozuk başlık;Yüksek;Sender, From'dan farklı (adına gönderim);"Teslim edilmeli; içerik aynı kalmalı. ""… adına"" bilgisi görünebilir.";
+BASLIK-096;Bozuk başlık;Orta;From satırında iki yazar;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı.";
+BASLIK-097;Bozuk başlık;Yüksek;Reply-To farklı bir adres;"Teslim edilmeli; içerik aynı kalmalı. Yanıtla deyince destek@ornek.test gelmeli.";
+BASLIK-098;Bozuk başlık;Orta;Reply-To iki adres;"Teslim edilmeli; içerik aynı kalmalı. Yanıtla deyince iki adres de gelmeli.";
+BASLIK-099;Bozuk başlık;Orta;Reply-To geçersiz adres;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-100;Bozuk başlık;Orta;Elle eklenmiş Return-Path;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-101;Bozuk başlık;Orta;Yeniden yönlendirilmiş mesaj (Resent-*);"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-102;Bozuk başlık;Düşük;Bozuk Received satırı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-103;Bozuk başlık;Orta;Yalnızca X-Priority: 1;"Teslim edilmeli; içerik aynı kalmalı. Yüksek önem simgesi görünmeli.";
+BASLIK-104;Bozuk başlık;Orta;Yalnızca Importance: High;"Teslim edilmeli; içerik aynı kalmalı. Yüksek önem simgesi görünmeli.";
+BASLIK-105;Bozuk başlık;Düşük;Yalnızca X-MSMail-Priority: Low;"Teslim edilmeli; içerik aynı kalmalı. Düşük önem simgesi görünebilir.";
+BASLIK-106;Bozuk başlık;Düşük;Çelişen öncelik (X-Priority 1, Importance low);"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-107;Bozuk başlık;Düşük;Geçersiz öncelik (X-Priority: 99);"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal görünmeli.";
+BASLIK-108;Bozuk başlık;Orta;Gizlilik düzeyi Personal;"Teslim edilmeli; içerik aynı kalmalı. Gizlilik bilgisi görünebilir.";
+BASLIK-109;Bozuk başlık;Orta;Gizlilik düzeyi Private;"Teslim edilmeli; içerik aynı kalmalı. Gizlilik bilgisi görünebilir.";
+BASLIK-110;Bozuk başlık;Orta;Gizlilik düzeyi Company-Confidential;"Teslim edilmeli; içerik aynı kalmalı. Gizlilik bilgisi görünebilir.";
+BASLIK-111;Bozuk başlık;Düşük;Anahtar kelime ve açıklama başlıkları;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-112;Bozuk başlık;Düşük;Son geçerlilik tarihi (Expires);"Teslim edilmeli; içerik aynı kalmalı. Mesaj silinmiş ya da üstü çizili görünebilir.";
+BASLIK-113;Bozuk başlık;Düşük;Dil başlığı (Content-Language: tr);"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-114;Bozuk başlık;Orta;Uzun özel başlık değeri korunmalı;"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-115;Bozuk başlık;Orta;Özel başlıkta Türkçe (kodlu);"Teslim edilmeli; içerik aynı kalmalı.";
+BASLIK-116;Bozuk başlık;Orta;Özel başlıkta ham Türkçe;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-117;Bozuk başlık;Düşük;X-Mailer değerinde kodlanmış ad;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+BASLIK-118;Bozuk başlık;Yüksek;Parçanın içinde zarf başlıkları (Subject, From);"Teslim edilmeli; içerik aynı kalmalı. Asıl konu ve gönderen görünmeli.";
+KODLAMA-001;Türkçe karakter ve kodlama;Kritik;Türkçe gövde: utf-8, base64;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-002;Türkçe karakter ve kodlama;Yüksek;Türkçe HTML gövde: utf-8, base64;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-003;Türkçe karakter ve kodlama;Kritik;Türkçe gövde: utf-8, quoted-printable;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-004;Türkçe karakter ve kodlama;Yüksek;Türkçe HTML gövde: utf-8, quoted-printable;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-005;Türkçe karakter ve kodlama;Kritik;Türkçe gövde: utf-8, 8bit;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-006;Türkçe karakter ve kodlama;Yüksek;Türkçe HTML gövde: utf-8, 8bit;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-007;Türkçe karakter ve kodlama;Yüksek;Türkçe gövde: iso-8859-9, base64;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-008;Türkçe karakter ve kodlama;Yüksek;Türkçe HTML gövde: iso-8859-9, base64;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-009;Türkçe karakter ve kodlama;Yüksek;Türkçe gövde: iso-8859-9, quoted-printable;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-010;Türkçe karakter ve kodlama;Yüksek;Türkçe HTML gövde: iso-8859-9, quoted-printable;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-011;Türkçe karakter ve kodlama;Yüksek;Türkçe gövde: iso-8859-9, 8bit;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-012;Türkçe karakter ve kodlama;Yüksek;Türkçe HTML gövde: iso-8859-9, 8bit;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-013;Türkçe karakter ve kodlama;Yüksek;Türkçe gövde: windows-1254, base64;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-014;Türkçe karakter ve kodlama;Yüksek;Türkçe HTML gövde: windows-1254, base64;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-015;Türkçe karakter ve kodlama;Yüksek;Türkçe gövde: windows-1254, quoted-printable;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-016;Türkçe karakter ve kodlama;Yüksek;Türkçe HTML gövde: windows-1254, quoted-printable;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-017;Türkçe karakter ve kodlama;Yüksek;Türkçe gövde: windows-1254, 8bit;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-018;Türkçe karakter ve kodlama;Yüksek;Türkçe HTML gövde: windows-1254, 8bit;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-019;Türkçe karakter ve kodlama;Orta;Gövde us-ascii karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: The quick brown fox jumps over the lazy dog.";
+KODLAMA-020;Türkçe karakter ve kodlama;Orta;Gövde iso-8859-1 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Déjà vu, señor Müller, façade, Ærø, £100";
+KODLAMA-021;Türkçe karakter ve kodlama;Düşük;Gövde iso-8859-2 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Zażółć gęślą jaźń, Příliš žluťoučký kůň";
+KODLAMA-022;Türkçe karakter ve kodlama;Düşük;Gövde iso-8859-3 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Ħobż, ġnien, ċavetta, ĵaŭdo";
+KODLAMA-023;Türkçe karakter ve kodlama;Düşük;Gövde iso-8859-4 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Ķēniņš, šķūnis, ģērbt, ūdens";
+KODLAMA-024;Türkçe karakter ve kodlama;Düşük;Gövde iso-8859-5 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Съешь ещё этих мягких булок";
+KODLAMA-025;Türkçe karakter ve kodlama;Düşük;Gövde iso-8859-6 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: مرحبا بالعالم";
+KODLAMA-026;Türkçe karakter ve kodlama;Düşük;Gövde iso-8859-7 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Καλημέρα κόσμε";
+KODLAMA-027;Türkçe karakter ve kodlama;Düşük;Gövde iso-8859-8 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: שלום עולם";
+KODLAMA-028;Türkçe karakter ve kodlama;Düşük;Gövde iso-8859-10 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Þórður, Ŧ, ŋ, sámi: čáhci";
+KODLAMA-029;Türkçe karakter ve kodlama;Düşük;Gövde iso-8859-13 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Įlinkdama fechtuotojo špaga";
+KODLAMA-030;Türkçe karakter ve kodlama;Düşük;Gövde iso-8859-14 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Ẁẃ ŵŷ Ḃḋ, llongyfarchiadau";
+KODLAMA-031;Türkçe karakter ve kodlama;Orta;Gövde iso-8859-15 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Prix: 100 €, œuvre, Šimon, Žižka";
+KODLAMA-032;Türkçe karakter ve kodlama;Düşük;Gövde iso-8859-16 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Țară, școală, București";
+KODLAMA-033;Türkçe karakter ve kodlama;Düşük;Gövde windows-1250 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Zażółć gęślą jaźń – „cytat”";
+KODLAMA-034;Türkçe karakter ve kodlama;Orta;Gövde windows-1251 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Привет, мир — «кавычки» №5";
+KODLAMA-035;Türkçe karakter ve kodlama;Orta;Gövde windows-1252 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: “Smart quotes” – dash — €100 ™";
+KODLAMA-036;Türkçe karakter ve kodlama;Düşük;Gövde windows-1253 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Καλημέρα – €100";
+KODLAMA-037;Türkçe karakter ve kodlama;Düşük;Gövde windows-1255 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: שלום עולם – €100";
+KODLAMA-038;Türkçe karakter ve kodlama;Düşük;Gövde windows-1256 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: مرحبا بالعالم – ،";
+KODLAMA-039;Türkçe karakter ve kodlama;Düşük;Gövde windows-1257 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Įlinkdama špaga – €100";
+KODLAMA-040;Türkçe karakter ve kodlama;Düşük;Gövde windows-1258 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Đà Năng";
+KODLAMA-041;Türkçe karakter ve kodlama;Düşük;Gövde koi8-r karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Съешь ещё этих булок";
+KODLAMA-042;Türkçe karakter ve kodlama;Düşük;Gövde koi8-u karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: Щастя, їжак, ґанок, єдність";
+KODLAMA-043;Türkçe karakter ve kodlama;Düşük;Gövde gb2312 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: 你好,世界";
+KODLAMA-044;Türkçe karakter ve kodlama;Düşük;Gövde gbk karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: 你好,世界:繁體";
+KODLAMA-045;Türkçe karakter ve kodlama;Orta;Gövde gb18030 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: 你好,世界 € 𠀀";
+KODLAMA-046;Türkçe karakter ve kodlama;Orta;Gövde big5 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: 你好,世界";
+KODLAMA-047;Türkçe karakter ve kodlama;Orta;Gövde shift_jis karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: こんにちは世界、テスト";
+KODLAMA-048;Türkçe karakter ve kodlama;Düşük;Gövde euc-jp karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: こんにちは世界、テスト";
+KODLAMA-049;Türkçe karakter ve kodlama;Orta;Gövde iso-2022-jp karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: こんにちは世界、テスト";
+KODLAMA-050;Türkçe karakter ve kodlama;Orta;Gövde euc-kr karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: 안녕하세요 세계";
+KODLAMA-051;Türkçe karakter ve kodlama;Düşük;Gövde iso-2022-kr karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: 안녕하세요 세계";
+KODLAMA-052;Türkçe karakter ve kodlama;Düşük;Gövde tis-620 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: สวัสดีชาวโลก";
+KODLAMA-053;Türkçe karakter ve kodlama;Düşük;Gövde utf-7 karakter setinde;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin: UTF-7: ğüşıöç ĞÜŞİÖÇ";
+KODLAMA-054;Türkçe karakter ve kodlama;Düşük;Gövde utf-16 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: UTF-16: ğüşıöç ĞÜŞİÖÇ 你好";
+KODLAMA-055;Türkçe karakter ve kodlama;Düşük;Gövde utf-32 karakter setinde;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Metin: UTF-32: ğüşıöç ĞÜŞİÖÇ 你好";
+KODLAMA-056;Türkçe karakter ve kodlama;Düşük;Gövde cp857 karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Metin: DOS Türkçe (857): ğüşıöç ĞÜŞİÖÇ";
+KODLAMA-057;Türkçe karakter ve kodlama;Yüksek;UTF-8 metin, iso-8859-9 diye etiketli;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Türkçe harfler bozuk görünebilir; mesaj açılmalı.";
+KODLAMA-058;Türkçe karakter ve kodlama;Yüksek;UTF-8 metin, us-ascii diye etiketli;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Türkçe harfler bozuk görünebilir; mesaj açılmalı.";
+KODLAMA-059;Türkçe karakter ve kodlama;Yüksek;windows-1254 metin, utf-8 diye etiketli;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Türkçe harfler bozuk görünebilir; mesaj açılmalı.";
+KODLAMA-060;Türkçe karakter ve kodlama;Yüksek;windows-1254 metin, iso-8859-1 diye etiketli;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Türkçe harfler bozuk görünebilir; mesaj açılmalı.";
+KODLAMA-061;Türkçe karakter ve kodlama;Orta;windows-1254 metin, us-ascii diye etiketli;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Türkçe harfler bozuk görünebilir; mesaj açılmalı.";
+KODLAMA-062;Türkçe karakter ve kodlama;Orta;Akıllı tırnaklı windows-1254 metin, iso-8859-9 diye etiketli;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Türkçe harfler bozuk görünebilir; mesaj açılmalı.";
+KODLAMA-063;Türkçe karakter ve kodlama;Yüksek;Karakter seti utf8 (tiresiz) yazılmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-064;Türkçe karakter ve kodlama;Orta;Karakter seti UTF_8 yazılmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-065;Türkçe karakter ve kodlama;Orta;Karakter seti tırnak içinde;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-066;Türkçe karakter ve kodlama;Orta;Karakter seti tek tırnak içinde;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-067;Türkçe karakter ve kodlama;Yüksek;Karakter seti boş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-068;Türkçe karakter ve kodlama;Yüksek;Karakter seti bilinmeyen ad (x-unknown);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-069;Türkçe karakter ve kodlama;Orta;"Karakter seti ""default""";"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-070;Türkçe karakter ve kodlama;Orta;"Karakter seti ""binary""";"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-071;Türkçe karakter ve kodlama;Orta;Karakter seti dil kodu (tr);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-072;Türkçe karakter ve kodlama;Orta;"Karakter seti ""unicode""";"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-073;Türkçe karakter ve kodlama;Düşük;Karakter seti adında boşluk;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-074;Türkçe karakter ve kodlama;Düşük;Karakter seti adı 500 karakter;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-075;Türkçe karakter ve kodlama;Orta;Karakter seti latin5 yazılmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-076;Türkçe karakter ve kodlama;Orta;Karakter seti cp1254 yazılmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-077;Türkçe karakter ve kodlama;Orta;Karakter seti x-mac-turkish;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-078;Türkçe karakter ve kodlama;Yüksek;Karakter seti yazılmamış, metin UTF-8;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-079;Türkçe karakter ve kodlama;Yüksek;Karakter seti yazılmamış, metin windows-1254;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Türkçe harfler bozuk görünebilir; mesaj açılmalı.";
+KODLAMA-080;Türkçe karakter ve kodlama;Orta;İki farklı karakter seti yazılmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+KODLAMA-081;Türkçe karakter ve kodlama;Yüksek;Düz metin ve HTML farklı karakter setlerinde;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-082;Türkçe karakter ve kodlama;Yüksek;HTML: başlıkta utf-8, meta etiketinde iso-8859-9;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-083;Türkçe karakter ve kodlama;Yüksek;HTML: başlıkta iso-8859-9, meta etiketinde utf-8;"Teslim edilmeli; içerik aynı kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-084;Türkçe karakter ve kodlama;Yüksek;HTML: karakter seti yalnızca meta etiketinde;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bütün Türkçe harfler doğru görünmeli.";
+KODLAMA-085;Türkçe karakter ve kodlama;Orta;UTF-8 metin harfin ortasında kesilmiş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bozuk kısım dışında metin okunmalı.";
+KODLAMA-086;Türkçe karakter ve kodlama;Orta;UTF-8: gereğinden uzun kodlama;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bozuk kısım dışında metin okunmalı.";
+KODLAMA-087;Türkçe karakter ve kodlama;Orta;UTF-8: tek başına devam baytı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bozuk kısım dışında metin okunmalı.";
+KODLAMA-088;Türkçe karakter ve kodlama;Orta;UTF-8: vekil çiftle yazılmış emoji (CESU-8);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bozuk kısım dışında metin okunmalı.";
+KODLAMA-089;Türkçe karakter ve kodlama;Orta;UTF-8: hiç geçmemesi gereken baytlar (FE FF);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bozuk kısım dışında metin okunmalı.";
+KODLAMA-090;Türkçe karakter ve kodlama;Yüksek;UTF-8 ve windows-1254 aynı gövdede;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bozuk kısım dışında metin okunmalı.";
+KODLAMA-091;Türkçe karakter ve kodlama;Orta;UTF-8 metin BOM ile başlıyor;"Teslim edilmeli; içerik aynı kalmalı. Başta garip karakter görünmemeli.";
+KODLAMA-092;Türkçe karakter ve kodlama;Orta;İki kez UTF-8'e çevrilmiş metin;"Teslim edilmeli; içerik aynı kalmalı. Son satır bozuk görünür; kaynağı da öyledir.";
+KODLAMA-093;Türkçe karakter ve kodlama;Orta;Emoji: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: 👍 🎉 🚀 ❤️";
+KODLAMA-094;Türkçe karakter ve kodlama;Orta;Emoji: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: 👍 🎉 🚀 ❤️";
+KODLAMA-095;Türkçe karakter ve kodlama;Orta;Birleşik emoji (aile, ten rengi, bayrak): gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: 👨‍👩‍👧‍👦 👩🏽‍💻 🇹🇷 🏳️‍🌈";
+KODLAMA-096;Türkçe karakter ve kodlama;Orta;Birleşik emoji (aile, ten rengi, bayrak): konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: 👨‍👩‍👧‍👦 👩🏽‍💻 🇹🇷 🏳️‍🌈";
+KODLAMA-097;Türkçe karakter ve kodlama;Yüksek;Ayrık yazılmış Türkçe harfler (NFD): gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: ğ ü ş ö ç İ";
+KODLAMA-098;Türkçe karakter ve kodlama;Yüksek;Ayrık yazılmış Türkçe harfler (NFD): konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: ğ ü ş ö ç İ";
+KODLAMA-099;Türkçe karakter ve kodlama;Yüksek;Noktalı/noktasız i çiftleri: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: ISPARTA ısparta İZMİR izmir Iğdır iğdir";
+KODLAMA-100;Türkçe karakter ve kodlama;Yüksek;Noktalı/noktasız i çiftleri: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: ISPARTA ısparta İZMİR izmir Iğdır iğdir";
+KODLAMA-101;Türkçe karakter ve kodlama;Orta;Şapkalı harfler: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: kâğıt, hâlâ, resmî, sükûnet, millî";
+KODLAMA-102;Türkçe karakter ve kodlama;Orta;Şapkalı harfler: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: kâğıt, hâlâ, resmî, sükûnet, millî";
+KODLAMA-103;Türkçe karakter ve kodlama;Yüksek;Türk lirası simgesi: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: 1.250,50 ₺ ve ₺99,90";
+KODLAMA-104;Türkçe karakter ve kodlama;Yüksek;Türk lirası simgesi: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: 1.250,50 ₺ ve ₺99,90";
+KODLAMA-105;Türkçe karakter ve kodlama;Orta;Arapça ve Türkçe aynı satırda: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: Merhaba مرحبا dünya بالعالم son";
+KODLAMA-106;Türkçe karakter ve kodlama;Orta;Arapça ve Türkçe aynı satırda: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: Merhaba مرحبا dünya بالعالم son";
+KODLAMA-107;Türkçe karakter ve kodlama;Düşük;İbranice metin: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: שלום עולם, bu Türkçe devamı";
+KODLAMA-108;Türkçe karakter ve kodlama;Düşük;İbranice metin: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: שלום עולם, bu Türkçe devamı";
+KODLAMA-109;Türkçe karakter ve kodlama;Orta;Yön değiştiren gizli karakterler: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: başla ‮ters‬ düz ‏sağ‎ sol";
+KODLAMA-110;Türkçe karakter ve kodlama;Orta;Yön değiştiren gizli karakterler: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: başla ‮ters‬ düz ‏sağ‎ sol";
+KODLAMA-111;Türkçe karakter ve kodlama;Orta;Sıfır genişlikli karakterler: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: sı​fır‌ ge‍niş﻿li";
+KODLAMA-112;Türkçe karakter ve kodlama;Orta;Sıfır genişlikli karakterler: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: sı​fır‌ ge‍niş﻿li";
+KODLAMA-113;Türkçe karakter ve kodlama;Orta;Bölünemez boşluk ve yumuşak tire: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: 10 000 TL, uzun­kelime";
+KODLAMA-114;Türkçe karakter ve kodlama;Orta;Bölünemez boşluk ve yumuşak tire: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: 10 000 TL, uzun­kelime";
+KODLAMA-115;Türkçe karakter ve kodlama;Yüksek;Akıllı tırnak ve uzun tire: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: “çift” ‘tek’ – kısa — uzun … ·";
+KODLAMA-116;Türkçe karakter ve kodlama;Yüksek;Akıllı tırnak ve uzun tire: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: “çift” ‘tek’ – kısa — uzun … ·";
+KODLAMA-117;Türkçe karakter ve kodlama;Orta;Çince, Japonca, Korece: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: 你好 こんにちは 안녕하세요";
+KODLAMA-118;Türkçe karakter ve kodlama;Orta;Çince, Japonca, Korece: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: 你好 こんにちは 안녕하세요";
+KODLAMA-119;Türkçe karakter ve kodlama;Düşük;Nadir Çince harfler (4 baytlık): gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: 𠀀 𠮷 𪚥";
+KODLAMA-120;Türkçe karakter ve kodlama;Düşük;Nadir Çince harfler (4 baytlık): konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: 𠀀 𠮷 𪚥";
+KODLAMA-121;Türkçe karakter ve kodlama;Düşük;Matematik harfleri (4 baytlık): gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: 𝐌𝐞𝐫𝐡𝐚𝐛𝐚 𝟙𝟚𝟛 ∑ ∞ ≠";
+KODLAMA-122;Türkçe karakter ve kodlama;Düşük;Matematik harfleri (4 baytlık): konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: 𝐌𝐞𝐫𝐡𝐚𝐛𝐚 𝟙𝟚𝟛 ∑ ∞ ≠";
+KODLAMA-123;Türkçe karakter ve kodlama;Orta;Azerbaycan ve Kazak harfleri: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: Gəncə, Әлем, Қазақстан, Өзбекистон";
+KODLAMA-124;Türkçe karakter ve kodlama;Orta;Azerbaycan ve Kazak harfleri: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: Gəncə, Әлем, Қазақстан, Өзбекистон";
+KODLAMA-125;Türkçe karakter ve kodlama;Orta;Unicode satır ayırıcıları: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: bir iki üçdört";
+KODLAMA-126;Türkçe karakter ve kodlama;Orta;Unicode satır ayırıcıları: konuda;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Konunun sonu: bir iki üçdört";
+KODLAMA-127;Türkçe karakter ve kodlama;Düşük;Özel kullanım alanı karakterleri: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır:  ";
+KODLAMA-128;Türkçe karakter ve kodlama;Düşük;Özel kullanım alanı karakterleri: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu:  ";
+KODLAMA-129;Türkçe karakter ve kodlama;Düşük;Üst üste birleşen işaretler: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: Z̸̢̛a̷̧l̵̨g̶o̴ metni";
+KODLAMA-130;Türkçe karakter ve kodlama;Düşük;Üst üste birleşen işaretler: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: Z̸̢̛a̷̧l̵̨g̶o̴ metni";
+KODLAMA-131;Türkçe karakter ve kodlama;Düşük;Tay, Hint, Gürcü, Ermeni yazıları: gövdede;"Teslim edilmeli; içerik aynı kalmalı. Son satır: สวัสดี नमस्ते გამარჯობა Բարեւ";
+KODLAMA-132;Türkçe karakter ve kodlama;Düşük;Tay, Hint, Gürcü, Ermeni yazıları: konuda;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: สวัสดี नमस्ते გამარჯობა Բարեւ";
+KODLAMA-133;Türkçe karakter ve kodlama;Kritik;Türkçe konu: utf-8, B kodlaması;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: Şifre güncelleme: İçişleri çağrısı";gecmis-hata
+KODLAMA-134;Türkçe karakter ve kodlama;Kritik;Türkçe konu: utf-8, Q kodlaması;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: Şifre güncelleme: İçişleri çağrısı";gecmis-hata
+KODLAMA-135;Türkçe karakter ve kodlama;Yüksek;Türkçe konu: iso-8859-9, B kodlaması;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: Şifre güncelleme: İçişleri çağrısı";gecmis-hata
+KODLAMA-136;Türkçe karakter ve kodlama;Yüksek;Türkçe konu: iso-8859-9, Q kodlaması;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: Şifre güncelleme: İçişleri çağrısı";gecmis-hata
+KODLAMA-137;Türkçe karakter ve kodlama;Yüksek;Türkçe konu: windows-1254, B kodlaması;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: Şifre güncelleme: İçişleri çağrısı";gecmis-hata
+KODLAMA-138;Türkçe karakter ve kodlama;Yüksek;Türkçe konu: windows-1254, Q kodlaması;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: Şifre güncelleme: İçişleri çağrısı";gecmis-hata
+KODLAMA-139;Türkçe karakter ve kodlama;Yüksek;Türkçe konu ham UTF-8 (kodlanmamış);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Konunun sonu: Şifre güncelleme: İçişleri çağrısı";gecmis-hata
+KODLAMA-140;Türkçe karakter ve kodlama;Yüksek;Türkçe konu ham windows-1254 (kodlanmamış);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı.";gecmis-hata
+KODLAMA-141;Türkçe karakter ve kodlama;Yüksek;Konu iki kez kodlanmış (web formu hatası);"Teslim edilmeli; içerik aynı kalmalı. Konuda =?utf-8?B?…?= görünmesi kaynaktaki hatadır; mesaj açılmalı.";gecmis-hata
+KODLAMA-142;Türkçe karakter ve kodlama;Yüksek;Konu sözcükleri Türkçe harfin ortasından bölünmüş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Konunun sonu: Şifre güncelleme: İçişleri çağrısı";
+KODLAMA-143;Türkçe karakter ve kodlama;Orta;Konu sözcükleri arasında boşluk yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Konu okunur olmalı.";
+KODLAMA-144;Türkçe karakter ve kodlama;Yüksek;Konuda düz metin, kodlu sözcük, düz metin;"Teslim edilmeli; içerik aynı kalmalı. Boşluklar korunmalı.";
+KODLAMA-145;Türkçe karakter ve kodlama;Orta;Konuda iki farklı karakter seti;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: Şifre güncelleme";
+KODLAMA-146;Türkçe karakter ve kodlama;Orta;Konu 75 karakterden uzun tek kodlu sözcük;"Teslim edilmeli; içerik aynı kalmalı.";
+KODLAMA-147;Türkçe karakter ve kodlama;Düşük;Konu kodlamasında dil etiketi (utf-8*tr);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+KODLAMA-148;Türkçe karakter ve kodlama;Orta;Konu kodlama harfi küçük (b);"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: Şifre güncelleme";
+KODLAMA-149;Türkçe karakter ve kodlama;Orta;Konu kodlaması kapanmamış (?= eksik);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+KODLAMA-150;Türkçe karakter ve kodlama;Orta;Konu base64'ünde = işaretleri eksik;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+KODLAMA-151;Türkçe karakter ve kodlama;Orta;Konu Q kodlamasında ham boşluk;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+KODLAMA-152;Türkçe karakter ve kodlama;Orta;Konu Q kodlamasında alt çizgi ve soru işareti;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: dosya_adı? tamam";
+KODLAMA-153;Türkçe karakter ve kodlama;Orta;Konuda bilinmeyen karakter seti;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+KODLAMA-154;Türkçe karakter ve kodlama;Orta;Konuda karakter seti utf8 (tiresiz);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+KODLAMA-155;Türkçe karakter ve kodlama;Düşük;Konuda boş kodlu sözcük;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+KODLAMA-156;Türkçe karakter ve kodlama;Orta;Konu kodlu sözcüğün ortasında kesilmiş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+KODLAMA-157;Türkçe karakter ve kodlama;Düşük;Konuda HTML karakter kodu;"Teslim edilmeli; içerik aynı kalmalı. Kodlar olduğu gibi görünmeli.";
+KODLAMA-158;Türkçe karakter ve kodlama;Düşük;Konu UTF-16 ile kodlanmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+KODLAMA-159;Türkçe karakter ve kodlama;Düşük;Konu iso-2022-jp ile kodlanmış;"Teslim edilmeli; içerik aynı kalmalı. Konunun sonu: テスト";
+KODLAMA-160;Türkçe karakter ve kodlama;Yüksek;Türkçe gönderen adı: utf-8, B kodlaması;"Teslim edilmeli; içerik aynı kalmalı. Gönderen: Ayşe Gül Çalışkan";gecmis-hata
+KODLAMA-161;Türkçe karakter ve kodlama;Yüksek;Türkçe gönderen adı: utf-8, Q kodlaması;"Teslim edilmeli; içerik aynı kalmalı. Gönderen: Ayşe Gül Çalışkan";gecmis-hata
+KODLAMA-162;Türkçe karakter ve kodlama;Yüksek;Türkçe gönderen adı: iso-8859-9, Q kodlaması;"Teslim edilmeli; içerik aynı kalmalı. Gönderen: Ayşe Gül Çalışkan";gecmis-hata
+KODLAMA-163;Türkçe karakter ve kodlama;Yüksek;Türkçe gönderen adı: windows-1254, B kodlaması;"Teslim edilmeli; içerik aynı kalmalı. Gönderen: Ayşe Gül Çalışkan";gecmis-hata
+KODLAMA-164;Türkçe karakter ve kodlama;Yüksek;Türkçe gönderen adı ham UTF-8;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Gönderen: Ayşe Gül Çalışkan";gecmis-hata
+KODLAMA-165;Türkçe karakter ve kodlama;Yüksek;Türkçe gönderen adı ham windows-1254;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı.";gecmis-hata
+KODLAMA-166;Türkçe karakter ve kodlama;Yüksek;Kodlu gönderen adı tırnak içinde;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Gönderen: Ayşe Gül Çalışkan (kodlu hâli görünmemeli)";
+KODLAMA-167;Türkçe karakter ve kodlama;Orta;Gönderen adı iki kez kodlanmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+KODLAMA-168;Türkçe karakter ve kodlama;Yüksek;Gönderen adı ve adresi birlikte kodlanmış;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Adres kaybolmamalı.";
+KODLAMA-169;Türkçe karakter ve kodlama;Yüksek;Kodlu gönderen adında virgül;"Teslim edilmeli; içerik aynı kalmalı. Tek gönderen görünmeli.";
+KODLAMA-170;Türkçe karakter ve kodlama;Orta;Gönderen adında emoji;"Teslim edilmeli; içerik aynı kalmalı. Gönderen: Destek 🎧";
+KODLAMA-171;Türkçe karakter ve kodlama;Düşük;Gönderen adı Arapça;"Teslim edilmeli; içerik aynı kalmalı. Gönderen: محمد";
+KODLAMA-172;Türkçe karakter ve kodlama;Orta;Gönderen adı çok uzun, dört kodlu sözcük;"Teslim edilmeli; içerik aynı kalmalı.";
+KODLAMA-173;Türkçe karakter ve kodlama;Yüksek;Alıcı adı Türkçe ve kodlu;"Teslim edilmeli; içerik aynı kalmalı.";
+KODLAMA-174;Türkçe karakter ve kodlama;Orta;Akan metin (format=flowed);"Teslim edilmeli; içerik aynı kalmalı. Paragraf tek parça görünmeli.";
+KODLAMA-175;Türkçe karakter ve kodlama;Düşük;Akan metin, boşluk silinerek (delsp=yes);"Teslim edilmeli; içerik aynı kalmalı. ""birleşik"" bitişik görünmeli.";
+KODLAMA-176;Türkçe karakter ve kodlama;Orta;Akan metinde alıntı satırları;"Teslim edilmeli; içerik aynı kalmalı.";
+KODLAMA-177;Türkçe karakter ve kodlama;Orta;Türkçe metin tamamen HTML karakter koduyla;"Teslim edilmeli; içerik aynı kalmalı. Pijamalı hasta yağız şoföre çabucak güvendi.";
+KODLAMA-178;Türkçe karakter ve kodlama;Yüksek;Dosya adı, konu ve gövde üç ayrı karakter setinde;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: çağrı.txt";
+KODLAMA-179;Türkçe karakter ve kodlama;Orta;quoted-printable Türkçe metin, satırlar tam 76 karakter;"Teslim edilmeli; içerik aynı kalmalı. Son satırda 120 adet ş olmalı.";
+EK-001;Ekler;Kritik;Ek türü: PDF;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-002;Ekler;Kritik;Ek türü: Word (docx);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-003;Ekler;Kritik;Ek türü: Excel (xlsx);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-004;Ekler;Yüksek;Ek türü: Eski Word (doc);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-005;Ekler;Yüksek;Ek türü: Eski Excel (xls);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-006;Ekler;Orta;Ek türü: Eski PowerPoint (ppt);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-007;Ekler;Orta;Ek türü: Outlook iletisi (msg);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-008;Ekler;Orta;Ek türü: LibreOffice (odt);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-009;Ekler;Orta;Ek türü: RTF;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-010;Ekler;Yüksek;Ek türü: CSV, UTF-8;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-011;Ekler;Yüksek;Ek türü: CSV, windows-1254;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-012;Ekler;Orta;Ek türü: CSV, karakter seti yazılmamış;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-013;Ekler;Orta;Ek türü: Metin, UTF-8;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-014;Ekler;Orta;Ek türü: Metin, windows-1254;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-015;Ekler;Orta;Ek türü: Metin, UTF-16;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-016;Ekler;Orta;Ek türü: Metin, yalnızca LF satır sonlu;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-017;Ekler;Yüksek;Ek türü: HTML dosyası;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-018;Ekler;Orta;Ek türü: XML;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-019;Ekler;Düşük;Ek türü: JSON;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-020;Ekler;Yüksek;Ek türü: ZIP;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-021;Ekler;Yüksek;Ek türü: Parolalı ZIP;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-022;Ekler;Düşük;Ek türü: GZIP;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-023;Ekler;Düşük;Ek türü: TAR;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-024;Ekler;Düşük;Ek türü: TAR.GZ;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-025;Ekler;Yüksek;Ek türü: PNG resim;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-026;Ekler;Yüksek;Ek türü: JPEG resim;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-027;Ekler;Orta;Ek türü: GIF resim;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-028;Ekler;Düşük;Ek türü: BMP resim;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-029;Ekler;Orta;Ek türü: TIFF resim (faks, tarama);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-030;Ekler;Orta;Ek türü: WebP resim;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-031;Ekler;Orta;Ek türü: SVG resim;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-032;Ekler;Düşük;Ek türü: Simge (ico);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-033;Ekler;Orta;Ek türü: Ses kaydı (wav);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-034;Ekler;Orta;Ek türü: Kartvizit (vcf);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-035;Ekler;Düşük;Ek türü: SQL betiği;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-036;Ekler;Düşük;Ek türü: Markdown;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-037;Ekler;Düşük;Ek türü: PEM sertifika metni;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-038;Ekler;Kritik;Ek türü: Bütün bayt değerleri (0-255);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-039;Ekler;Yüksek;Ek türü: eklenmiş e-posta (eml);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-040;Ekler;Orta;Ek türü: e-posta, sıradan dosya olarak;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-041;Ekler;Yüksek;Ek türü: winmail.dat (Outlook zengin metin);"Teslim edilmeli; içerik aynı kalmalı. İçindeki rapor.txt dosyasına ulaşılabilmeli.";
+EK-042;Ekler;Orta;Ek türü: AppleDouble (macOS);"Teslim edilmeli; içerik aynı kalmalı. Yalnızca bir rapor.pdf görünmeli ve açılmalı.";
+EK-043;Ekler;Yüksek;PDF quoted-printable ile gönderilmiş;"Teslim edilmeli; içerik aynı kalmalı. PDF açılmalı.";gecmis-hata
+EK-044;Ekler;Yüksek;PDF 8bit olarak gönderilmiş;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. PDF açılmalı.";gecmis-hata
+EK-045;Ekler;Orta;PDF binary olarak gönderilmiş;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. PDF açılmalı.";gecmis-hata
+EK-046;Ekler;Yüksek;PDF, türü text/plain yazılmış;"Teslim edilmeli; içerik aynı kalmalı. PDF açılmalı.";gecmis-hata
+EK-047;Ekler;Yüksek;PDF, türü application/octet-stream yazılmış;"Teslim edilmeli; içerik aynı kalmalı. PDF açılmalı.";gecmis-hata
+EK-048;Ekler;Orta;PDF, türü application/x-pdf yazılmış;"Teslim edilmeli; içerik aynı kalmalı. PDF açılmalı.";gecmis-hata
+EK-049;Ekler;Orta;PDF, türü application/download yazılmış;"Teslim edilmeli; içerik aynı kalmalı. PDF açılmalı.";gecmis-hata
+EK-050;Ekler;Düşük;PDF, türü image/pdf yazılmış;"Teslim edilmeli; içerik aynı kalmalı. PDF açılmalı.";gecmis-hata
+EK-051;Ekler;Yüksek;PDF base64'ü tek uzun satır;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. PDF açılmalı.";gecmis-hata
+EK-052;Ekler;Yüksek;PDF base64'ünün sonunda = eksik;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. PDF açılmalı.";gecmis-hata
+EK-053;Ekler;Yüksek;PDF base64'ünün ardında düz metin var;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. PDF açılmalı.";gecmis-hata
+EK-054;Ekler;Orta;PDF base64'ünde satır içi boşluklar;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. PDF açılmalı.";gecmis-hata
+EK-055;Ekler;Orta;PDF yarıda kesilmiş (kaynağında bozuk);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli; açılmaması normaldir.";gecmis-hata
+EK-056;Ekler;Orta;Üç sayfalık PDF ve aynı PDF'in kopyası;"Teslim edilmeli; içerik aynı kalmalı. İki ek de görünmeli.";
+EK-057;Ekler;Kritik;Ek adı: Türkçe harfler;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: Öğrenci İşleri Çağrı Şablonu ığüşöç.pdf";
+EK-058;Ekler;Yüksek;Ek adı: büyük Türkçe harfler;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: İSTANBUL IĞDIR ŞIRNAK ÇORUM.PDF";
+EK-059;Ekler;Yüksek;Ek adı: ayrık yazılmış Türkçe harfler (macOS);"Teslim edilmeli; içerik aynı kalmalı. Ek adı: ğüşiöç dosyası.pdf";
+EK-060;Ekler;Yüksek;Ek adı: boşluklar;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: yıl sonu raporu son hali.pdf";
+EK-061;Ekler;Düşük;Ek adı: başında ve sonunda boşluk;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek adı:  basta ve sonda bosluk .pdf";
+EK-062;Ekler;Düşük;Ek adı: art arda boşluklar;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: iki  bosluk   uc.pdf";
+EK-063;Ekler;Yüksek;Ek adı: noktalı virgül;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: a;b;c.pdf";
+EK-064;Ekler;Orta;Ek adı: virgül ve eşittir;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: a,b=c.pdf";
+EK-065;Ekler;Yüksek;Ek adı: tırnak işareti;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: ad ""tirnakli"".pdf";
+EK-066;Ekler;Orta;Ek adı: kesme işareti;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: Ali'nin raporu.pdf";
+EK-067;Ekler;Yüksek;Ek adı: eğik çizgi;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek adı: 2026/01/rapor.pdf";
+EK-068;Ekler;Orta;Ek adı: iki nokta (saat);"Teslim edilmeli; içerik aynı kalmalı. Ek adı: toplanti 14:30.pdf";
+EK-069;Ekler;Yüksek;Ek adı: Windows'ta yasak karakterler;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: a?b*c|d<e>f.pdf";
+EK-070;Ekler;Orta;Ek adı: Windows'ta ayrılmış ad (CON);"Teslim edilmeli; içerik aynı kalmalı. Ek adı: CON.pdf";
+EK-071;Ekler;Orta;Ek adı: noktayla bitiyor;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: rapor.";
+EK-072;Ekler;Orta;Ek adı: yalnızca uzantı;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: .pdf";
+EK-073;Ekler;Orta;Ek adı: uzantı yok;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: RAPOR";
+EK-074;Ekler;Orta;Ek adı: iki uzantı;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: rapor.pdf.txt";
+EK-075;Ekler;Düşük;Ek adı: çok noktalı;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: rapor.v1.2.son.pdf";
+EK-076;Ekler;Orta;Ek adı: & + # @ ! karakterleri;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: a&b+c#d@e!.pdf";
+EK-077;Ekler;Orta;Ek adı: yüzde işareti ve kodu;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: %20indirim%C3%A7.pdf";
+EK-078;Ekler;Düşük;Ek adı: köşeli ve süslü ayraç;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: rapor [1] {son} (2).pdf";
+EK-079;Ekler;Orta;Ek adı: emoji;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: rapor 📎✅.pdf";
+EK-080;Ekler;Düşük;Ek adı: Çince;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: 报告.pdf";
+EK-081;Ekler;Düşük;Ek adı: Arapça;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: تقرير.pdf";
+EK-082;Ekler;Düşük;Ek adı: Rusça;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: Отчёт за январь.pdf";
+EK-083;Ekler;Orta;Ek adı: 128 karakter;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu…";
+EK-084;Ekler;Yüksek;Ek adı: 255 karakter;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu…";
+EK-085;Ekler;Orta;Ek adı: 300 karakter;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek adı: uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu…";
+EK-086;Ekler;Yüksek;Ek adı: 200 Türkçe harf;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek adı: şşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşşş…";
+EK-087;Ekler;Düşük;Ek adı: tek harf;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: a";
+EK-088;Ekler;Düşük;Ek adı: yalnızca rakam;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: 2026";
+EK-089;Ekler;Kritik;Ek adı RFC 2047 ile, tırnak içinde (Outlook biçimi);"Teslim edilmeli; içerik aynı kalmalı. Ek adı: Çağrı Şablonu.pdf";gecmis-hata
+EK-090;Ekler;Yüksek;Ek adı RFC 2047 Q kodlamasıyla;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: Çağrı Şablonu.pdf";gecmis-hata
+EK-091;Ekler;Yüksek;Ek adı RFC 2047 ile, iso-8859-9;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: Çağrı Şablonu.pdf";gecmis-hata
+EK-092;Ekler;Yüksek;Ek adı iki kodlu sözcüğe bölünmüş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-093;Ekler;Yüksek;Ek adı ham UTF-8;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek adı: Çağrı Şablonu.pdf";gecmis-hata
+EK-094;Ekler;Yüksek;Ek adı ham windows-1254;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-095;Ekler;Yüksek;Ek adı RFC 2231 ile, iso-8859-9;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: Çağrı Şablonu.pdf";gecmis-hata
+EK-096;Ekler;Orta;Ek adı RFC 2231 ile, dil etiketli;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: Çağrı Şablonu.pdf";gecmis-hata
+EK-097;Ekler;Yüksek;Ek adı RFC 2231 ile parçalara bölünmüş;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: Çağrı Şablonu.pdf";gecmis-hata
+EK-098;Ekler;Orta;Ek adı RFC 2231 parçaları karışık sırada;"Teslim edilmeli; içerik aynı kalmalı. Ek adı: Çağrı Şablonu.pdf";gecmis-hata
+EK-099;Ekler;Orta;Ek adı RFC 2231 ile, karakter seti boş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-100;Ekler;Orta;Ek adı RFC 2231 ile, bozuk yüzde kodu;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-101;Ekler;Yüksek;Ek adı iki biçimde birden (filename ve filename*);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-102;Ekler;Yüksek;Ek adı yalnızca Content-Type'ta;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-103;Ekler;Yüksek;Ek adı iki başlıkta farklı;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-104;Ekler;Yüksek;Ekin adı hiçbir yerde yok;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-105;Ekler;Orta;Ekin adı boş;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-106;Ekler;Yüksek;Ek adı tırnaksız ve boşluklu;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-107;Ekler;Yüksek;Ek adında kapanmayan tırnak;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-108;Ekler;Yüksek;Ek adında kaçışsız iç tırnak;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-109;Ekler;Orta;Ek adı satıra katlanmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-110;Ekler;Düşük;Ek adında sekme;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-111;Ekler;Düşük;Ek adı HTML karakter koduyla;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-112;Ekler;Orta;Ek adı iki kez kodlanmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-113;Ekler;Yüksek;filename parametresi iki kez;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-114;Ekler;Düşük;Ek adı parametresi büyük harf (FILENAME);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-115;Ekler;Yüksek;Content-Disposition yok;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-116;Ekler;Yüksek;Content-Disposition inline yazılmış PDF;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-117;Ekler;Orta;Content-Disposition değeri bilinmiyor (ek);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-118;Ekler;Orta;Content-Disposition büyük harf (ATTACHMENT);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-119;Ekler;Yüksek;Content-Disposition yalnızca dosya adı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";
+EK-120;Ekler;Orta;Content-Disposition boş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";
+EK-121;Ekler;Orta;Boyut ve tarih bilgisi olan ek;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-122;Ekler;Orta;Aynı ekte iki Content-Disposition;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";
+EK-123;Ekler;Yüksek;2 ek;"Teslim edilmeli; içerik aynı kalmalı. 2 ekin hepsi bir kez görünmeli.";
+EK-124;Ekler;Yüksek;10 ek;"Teslim edilmeli; içerik aynı kalmalı. 10 ekin hepsi bir kez görünmeli.";gecmis-hata
+EK-125;Ekler;Orta;50 ek;"Teslim edilmeli; içerik aynı kalmalı. 50 ekin hepsi bir kez görünmeli.";
+EK-126;Ekler;Orta;100 ek;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. 100 ekin hepsi bir kez görünmeli.";
+EK-127;Ekler;Düşük;300 ek;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. 300 ekin hepsi bir kez görünmeli.";
+EK-128;Ekler;Yüksek;Metin yok, yalnızca PDF;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-129;Ekler;Orta;Metin yok, yalnızca resim;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-130;Ekler;Yüksek;Sıfır baytlık ek;"Teslim edilmeli; içerik aynı kalmalı. Boş ek görünmeli; mesaj açılmalı.";
+EK-131;Ekler;Düşük;Bir baytlık ek;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-132;Ekler;Yüksek;Aynı adlı iki ek, içerikleri farklı;"Teslim edilmeli; içerik aynı kalmalı. İki ek de açılmalı.";gecmis-hata
+EK-133;Ekler;Orta;Adları yalnızca harf büyüklüğünde ayrılan iki ek;"Teslim edilmeli; içerik aynı kalmalı. İki ek de açılmalı.";
+EK-134;Ekler;Yüksek;Gövdede çağrılmayan Content-ID taşıyan ekler;"Teslim edilmeli; içerik aynı kalmalı. İki ek de görünmeli.";gecmis-hata
+EK-135;Ekler;Orta;Aynı Content-ID'yi taşıyan iki ek;"Teslim edilmeli; içerik aynı kalmalı. İki ek de görünmeli.";
+EK-136;Ekler;Yüksek;Gömülü resim ve üç ek bir arada;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede, üç dosya ek olarak görünmeli.";
+EK-137;Ekler;Yüksek;Ek, related bölümünün içinde kalmış;"Teslim edilmeli; içerik aynı kalmalı. PDF ek olarak görünmeli.";gecmis-hata
+EK-138;Ekler;Orta;ZIP içinde ZIP içinde ZIP;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";
+EK-139;Ekler;Orta;Dosya türü ile uzantısı çelişiyor (png adlı PDF);"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli.";
+EK-140;Ekler;Yüksek;Eski sistemden taşınmış ek: uuencode;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-141;Ekler;Yüksek;Eski sistemden taşınmış ek: tür ve ad yok;"Teslim edilmeli; içerik aynı kalmalı. İçerik kaybolmamalı.";gecmis-hata
+EK-142;Ekler;Yüksek;"Eski sistemden taşınmış ek: tür ""application"" (yarım)";"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-143;Ekler;Yüksek;Eski sistemden taşınmış ek: ad kodsuz DOS karakterleriyle;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-144;Ekler;Düşük;Eski sistemden taşınmış ek: BinHex dosya;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli.";gecmis-hata
+EK-145;Ekler;Yüksek;Eski sistemden taşınmış ek: ad satırı sekmeyle katlanmış ve kodsuz Türkçe;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+EK-146;Ekler;Yüksek;Eski sistemden taşınmış ek: quoted-printable Word dosyası;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli ve açılmalı.";gecmis-hata
+HTML-001;HTML gövde;Yüksek;HTML: Basit tablo;"Teslim edilmeli; içerik aynı kalmalı. 5 satırlık tablo düzgün görünmeli.";
+HTML-002;HTML gövde;Orta;HTML: İç içe üç tablo;"Teslim edilmeli; içerik aynı kalmalı. Üç tablo da görünmeli.";
+HTML-003;HTML gövde;Orta;HTML: Birleştirilmiş hücreler;"Teslim edilmeli; içerik aynı kalmalı. Başlık iki sütunu kaplamalı.";
+HTML-004;HTML gövde;Yüksek;HTML: Excel'den yapıştırılmış tablo;"Teslim edilmeli; içerik aynı kalmalı. Tablo kenarlıkları ve sarı hücreler görünmeli.";gecmis-hata
+HTML-005;HTML gövde;Yüksek;HTML: Word'den yapıştırılmış metin;"Teslim edilmeli; içerik aynı kalmalı. Madde işareti ve boşluklar doğru görünmeli.";
+HTML-006;HTML gövde;Yüksek;HTML: Bülten: iki sütun, mobil uyumlu;"Teslim edilmeli; içerik aynı kalmalı. Telefonda sütunlar alt alta gelmeli, yatay kaydırma olmamalı.";gecmis-hata
+HTML-007;HTML gövde;Yüksek;HTML: Outlook'a özel düğme (VML);"Teslim edilmeli; içerik aynı kalmalı. Yalnızca bir ""Onayla"" düğmesi görünmeli.";
+HTML-008;HTML gövde;Orta;HTML: Madde ve numara listeleri;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-009;HTML gövde;Düşük;HTML: Başlık düzeyleri;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-010;HTML gövde;Orta;HTML: Yazı biçimleri;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-011;HTML gövde;Düşük;HTML: Yazı tipi etiketi (font);"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-012;HTML gövde;Düşük;HTML: Hizalama ve ortalama;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-013;HTML gövde;Orta;HTML: Hazır biçimli metin (pre);"Teslim edilmeli; içerik aynı kalmalı. Boşluklar korunmalı.";
+HTML-014;HTML gövde;Düşük;HTML: Yatay çizgi ve satır sonu;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-015;HTML gövde;Düşük;HTML: Bölünemez boşluklarla hizalama;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-016;HTML gövde;Orta;HTML: Sağdan sola bölüm;"Teslim edilmeli; içerik aynı kalmalı. Arapça satır sağa yaslı olmalı.";
+HTML-017;HTML gövde;Orta;HTML: Türkçe büyük harf dönüşümü;"Teslim edilmeli; içerik aynı kalmalı. ""İSTANBUL IĞDIR"" görünmeli.";
+HTML-018;HTML gövde;Düşük;HTML: Çok küçük ve çok büyük yazı;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-019;HTML gövde;Orta;HTML: Koyu arka plan, açık yazı;"Teslim edilmeli; içerik aynı kalmalı. Koyu ve açık temada okunmalı.";
+HTML-020;HTML gövde;Orta;HTML: Koyu tema desteği (prefers-color-scheme);"Teslim edilmeli; içerik aynı kalmalı. İki temada da okunmalı.";
+HTML-021;HTML gövde;Orta;HTML: Stil bölümü gövdenin içinde;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-022;HTML gövde;Düşük;HTML: Stil dosyasına bağlantı;"Teslim edilmeli; içerik aynı kalmalı. Dış dosya kendiliğinden yüklenmemeli.";
+HTML-023;HTML gövde;Düşük;HTML: Esnek kutu ve ızgara düzeni;"Teslim edilmeli; içerik aynı kalmalı. Dört sözcük de okunmalı.";
+HTML-024;HTML gövde;Yüksek;HTML: Konumlandırılmış öğe;"Teslim edilmeli; içerik aynı kalmalı. Kutu, posta programının düğmelerini örtmemeli.";
+HTML-025;HTML gövde;Yüksek;HTML: Sabit konumlu tam ekran katman;"Teslim edilmeli; içerik aynı kalmalı. Katman, posta programının ekranını kaplamamalı.";
+HTML-026;HTML gövde;Düşük;HTML: Yüzen kutu (float);"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-027;HTML gövde;Düşük;HTML: Hareketli stil (animation);"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-028;HTML gövde;Orta;HTML: Gizli ön izleme metni;"Teslim edilmeli; içerik aynı kalmalı. Gizli metin yalnızca listede görünebilir.";
+HTML-029;HTML gövde;Düşük;HTML: CSS değişkenleri;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-030;HTML gövde;Orta;HTML: Çok geniş tablo (2000 piksel);"Teslim edilmeli; içerik aynı kalmalı. Telefonda metin okunur kalmalı.";
+HTML-031;HTML gövde;Orta;HTML: 1.000 satırlık tablo;"Teslim edilmeli; içerik aynı kalmalı. Son satır (999) görünmeli.";
+HTML-032;HTML gövde;Orta;HTML: 50 kat iç içe tablo;"Teslim edilmeli; içerik aynı kalmalı. ""En iç"" yazısı görünmeli.";
+HTML-033;HTML gövde;Düşük;HTML: 500 kat iç içe div;"Teslim edilmeli; içerik aynı kalmalı. Program donmamalı.";
+HTML-034;HTML gövde;Yüksek;HTML: Web bağlantısı;"Teslim edilmeli; içerik aynı kalmalı. Tıklanabilir olmalı.";
+HTML-035;HTML gövde;Yüksek;HTML: Bağlantıda parametreler;"Teslim edilmeli; içerik aynı kalmalı. Adresin tamamı korunmalı.";
+HTML-036;HTML gövde;Orta;HTML: Bağlantıda kaçışsız & işareti;"Teslim edilmeli; içerik aynı kalmalı. Adres ©/® işaretine dönüşmemeli.";
+HTML-037;HTML gövde;Orta;HTML: Bağlantıda Türkçe harf;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-038;HTML gövde;Orta;HTML: Türkçe alan adı;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-039;HTML gövde;Yüksek;HTML: 2.000 karakterlik bağlantı;"Teslim edilmeli; içerik aynı kalmalı. Adres kesilmemeli.";
+HTML-040;HTML gövde;Orta;HTML: E-posta bağlantısı (mailto);"Teslim edilmeli; içerik aynı kalmalı. Yeni mesaj ""Şifre"" konusuyla açılmalı.";
+HTML-041;HTML gövde;Düşük;HTML: Telefon bağlantısı;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-042;HTML gövde;Düşük;HTML: Sayfa içi bağlantı;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-043;HTML gövde;Orta;HTML: Bağlantıda satır sonu;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-044;HTML gövde;Düşük;HTML: Tırnaksız bağlantı adresi;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-045;HTML gövde;Düşük;HTML: Düz yazılmış web adresi;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-046;HTML gövde;Orta;HTML: base etiketi ile göreli bağlantı;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-047;HTML gövde;Yüksek;HTML: Kapanmamış etiketler;"Teslim edilmeli; içerik aynı kalmalı. Dört sözcük de okunmalı.";
+HTML-048;HTML gövde;Orta;HTML: Yanlış sırada kapanan etiketler;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-049;HTML gövde;Yüksek;HTML: Kapanmamış yorum;"Teslim edilmeli; içerik aynı kalmalı. Sonraki metin kaybolabilir; program donmamalı.";
+HTML-050;HTML gövde;Yüksek;HTML: Kapanmamış özellik tırnağı;"Teslim edilmeli; içerik aynı kalmalı. Program donmamalı.";
+HTML-051;HTML gövde;Yüksek;HTML: Kapanmamış style etiketi;"Teslim edilmeli; içerik aynı kalmalı. Üstteki metin okunmalı.";
+HTML-052;HTML gövde;Düşük;HTML: Tırnaksız ve tekrarlı özellikler;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-053;HTML gövde;Düşük;HTML: Büyük harfli etiketler;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-054;HTML gövde;Orta;HTML: Geçersiz karakter kodları;"Teslim edilmeli; içerik aynı kalmalı. 😀 görünmeli, gerisi metin kalmalı.";
+HTML-055;HTML gövde;Orta;HTML: Bilinmeyen etiketler;"Teslim edilmeli; içerik aynı kalmalı. İçerik okunmalı.";
+HTML-056;HTML gövde;Orta;HTML: Fazladan kapanış etiketleri;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-057;HTML gövde;Düşük;HTML: Tablo dışında kalan satır;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-058;HTML gövde;Orta;HTML: Küçüktür işareti metinde;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-059;HTML gövde;Orta;HTML: Koşullu yorumlar iç içe;"Teslim edilmeli; içerik aynı kalmalı. ""Herkes"" okunmalı.";
+HTML-060;HTML gövde;Düşük;HTML: CDATA bölümü;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-061;HTML gövde;Düşük;HTML: Çerçeve sayfası (frameset);"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-062;HTML gövde;Orta;HTML: Gövde içi SVG çizimi;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-063;HTML gövde;Düşük;HTML: MathML formülü;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-064;HTML gövde;Düşük;HTML: Video ve ses etiketi;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-065;HTML gövde;Düşük;HTML: Açılır bölüm (details);"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-066;HTML gövde;Yüksek;HTML: Uzak resim;"Teslim edilmeli; içerik aynı kalmalı. Resim izinsiz yüklenmemeli; ""Logo metni"" görünmeli.";
+HTML-067;HTML gövde;Orta;HTML: Arka plan resmi;"Teslim edilmeli; içerik aynı kalmalı. Resim izinsiz yüklenmemeli.";
+HTML-068;HTML gövde;Orta;HTML: Banka bildirimi kalıbı;"Teslim edilmeli; içerik aynı kalmalı. Tutar ve tarih doğru görünmeli.";
+HTML-069;HTML gövde;Orta;HTML: Doğrulama kodu kalıbı;"Teslim edilmeli; içerik aynı kalmalı. Kod tek parça kopyalanabilmeli.";
+HTML-070;HTML gövde;Orta;HTML: Kargo takip kalıbı;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-071;HTML gövde;Orta;HTML: Fatura kalıbı;"Teslim edilmeli; içerik aynı kalmalı. Tutarlar sağa yaslı olmalı.";
+HTML-072;HTML gövde;Orta;HTML: satır sonları yalnızca LF (base64 içinde);"Teslim edilmeli; içerik aynı kalmalı. İki satır alt alta görünmeli.";
+HTML-073;HTML gövde;Orta;HTML: tamamen boş;"Teslim edilmeli; içerik aynı kalmalı. Konu görünmeli.";
+HTML-074;HTML gövde;Orta;HTML: yalnızca bir resimden oluşuyor;"Teslim edilmeli; içerik aynı kalmalı. Resim görünmeli.";
+HTML-075;HTML gövde;Orta;HTML: iki html ve iki body etiketi;"Teslim edilmeli; içerik aynı kalmalı. ""İkinci sayfa"" da okunmalı.";
+HTML-076;HTML gövde;Düşük;HTML: HTML5 belge türü;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-077;HTML gövde;Düşük;HTML: XHTML belge türü;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-078;HTML gövde;Düşük;HTML: Word'ün belge başlığı;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-079;HTML gövde;Yüksek;HTML: düz metin hâli yok;"Teslim edilmeli; içerik aynı kalmalı. Metin okunmalı.";
+HTML-080;HTML gövde;Orta;HTML: düz metin hâli bambaşka;"Teslim edilmeli; içerik aynı kalmalı. HTML hâli görünmeli.";
+HTML-081;HTML gövde;Düşük;HTML: etkileşimli sürüm de var (AMP);"Teslim edilmeli; içerik aynı kalmalı. HTML hâli görünmeli.";
+HTML-082;HTML gövde;Yüksek;HTML: 102 KB'tan büyük (Gmail kısaltma sınırı);"Teslim edilmeli; içerik aynı kalmalı. ""SON PARAGRAF"" görünmeli ya da ""tamamını göster"" denmeli.";
+HTML-083;HTML gövde;Yüksek;HTML: tek satırda 20 KB;"Teslim edilmeli; içerik aynı kalmalı. Araya boşluk ya da ünlem girmemeli.";
+HTML-084;HTML gövde;Yüksek;HTML: 8 bit ve 5.000 karakterlik satır;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu satırı bölerse araya ünlem ya da boşluk girmemeli.";
+HTML-085;HTML gövde;Yüksek;HTML: quoted-printable, bağlantı satır ortasından bölünmüş;"Teslim edilmeli; içerik aynı kalmalı. Bağlantı tam olarak çalışmalı.";
+HTML-086;HTML gövde;Orta;HTML: içerikte = işaretleri, quoted-printable;"Teslim edilmeli; içerik aynı kalmalı.";
+HTML-087;HTML gövde;Orta;HTML: tablo ve aynı tablonun Excel eki;"Teslim edilmeli; içerik aynı kalmalı. Tablo gövdede, Excel ek olarak görünmeli.";
+RESIM-001;Gömülü resim;Kritik;Gömülü PNG resim;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-002;Gömülü resim;Yüksek;Gömülü JPEG resim;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-003;Gömülü resim;Orta;Gömülü GIF resim;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-004;Gömülü resim;Orta;Gömülü hareketli GIF resim;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-005;Gömülü resim;Orta;Gömülü WebP resim;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-006;Gömülü resim;Orta;Gömülü SVG resim;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-007;Gömülü resim;Düşük;Gömülü BMP resim;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-008;Gömülü resim;Düşük;Gömülü TIFF resim;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-009;Gömülü resim;Orta;Aynı resim gövdede iki kez;"Teslim edilmeli; içerik aynı kalmalı. Resim iki yerde görünmeli.";
+RESIM-010;Gömülü resim;Orta;On gömülü resim;"Teslim edilmeli; içerik aynı kalmalı. On resim de görünmeli.";
+RESIM-011;Gömülü resim;Yüksek;Content-ID açılı ayraçsız;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";gecmis-hata
+RESIM-012;Gömülü resim;Yüksek;Content-ID'de @ yok;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";gecmis-hata
+RESIM-013;Gömülü resim;Orta;cid adresinde %40 kodlu @;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-014;Gömülü resim;Orta;cid ile Content-ID'nin harf büyüklüğü farklı;"Teslim edilmeli; içerik aynı kalmalı. Resim görünmeyebilir; ek olarak ulaşılabilmeli.";
+RESIM-015;Gömülü resim;Orta;Content-ID'de boşluk ve Türkçe harf;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Resim ya gövdede ya ek olarak görünmeli.";
+RESIM-016;Gömülü resim;Orta;Content-ID alt satıra katlanmış;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-017;Gömülü resim;Yüksek;Gövdedeki cid'in resmi mesajda yok;"Teslim edilmeli; içerik aynı kalmalı. Kırık resim yerine ""Resim"" yazısı, diğer resim ek olarak görünmeli.";
+RESIM-018;Gömülü resim;Yüksek;Gömülü resim gövdede hiç çağrılmıyor;"Teslim edilmeli; içerik aynı kalmalı. Resim ek olarak görünmeli.";
+RESIM-019;Gömülü resim;Orta;İki resim aynı Content-ID ile;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+RESIM-020;Gömülü resim;Kritik;İmza logosu related yerine mixed içinde;"Teslim edilmeli; içerik aynı kalmalı. Logo imzada görünmeli.";gecmis-hata
+RESIM-021;Gömülü resim;Yüksek;İmza logosu attachment diye işaretli;"Teslim edilmeli; içerik aynı kalmalı. Logo imzada görünmeli.";gecmis-hata
+RESIM-022;Gömülü resim;Yüksek;İmza logosunun türü application/octet-stream;"Teslim edilmeli; içerik aynı kalmalı. Logo imzada görünmeli.";gecmis-hata
+RESIM-023;Gömülü resim;Yüksek;İmza logosunda Content-Disposition yok;"Teslim edilmeli; içerik aynı kalmalı. Logo imzada görünmeli.";gecmis-hata
+RESIM-024;Gömülü resim;Yüksek;İmzada logo ve üç sosyal medya simgesi;"Teslim edilmeli; içerik aynı kalmalı. Dört resim de görünmeli.";gecmis-hata
+RESIM-025;Gömülü resim;Orta;Resmin türü yanlış (PNG, image/jpeg diye);"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-026;Gömülü resim;Orta;Resmin türü image/jpg yazılmış;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-027;Gömülü resim;Orta;Resmin adı yok;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-028;Gömülü resim;Düşük;Resim Content-Location ile bağlı (cid yok);"Teslim edilmeli; içerik aynı kalmalı. Resim ya gövdede ya ek olarak görünmeli.";
+RESIM-029;Gömülü resim;Yüksek;Resim gövdenin içinde (data: adresi);"Teslim edilmeli; içerik aynı kalmalı. Bazı programlar göstermeyebilir.";
+RESIM-030;Gömülü resim;Orta;60 KB'lık data: resmi;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+RESIM-031;Gömülü resim;Orta;Resim adında Türkçe harf;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-032;Gömülü resim;Yüksek;related, alternative'in içinde (doğru düzen);"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-033;Gömülü resim;Yüksek;alternative, related'ın içinde (Outlook düzeni);"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-034;Gömülü resim;Yüksek;Outlook biçimi cid (image001.png@01DC…);"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-035;Gömülü resim;Orta;Gmail biçimi cid (ii_… ve X-Attachment-Id);"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-036;Gömülü resim;Orta;Thunderbird biçimi cid (part1.…);"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-037;Gömülü resim;Yüksek;Apple Mail düzeni: metin, resim, metin;"Teslim edilmeli; içerik aynı kalmalı. Metin, resim, metin sırası korunmalı.";
+RESIM-038;Gömülü resim;Orta;iPhone düzeni: yalnızca satır içi fotoğraf;"Teslim edilmeli; içerik aynı kalmalı. Fotoğraf görünmeli.";
+RESIM-039;Gömülü resim;Orta;Satır içi PDF (inline);"Teslim edilmeli; içerik aynı kalmalı. PDF'e ulaşılabilmeli.";
+RESIM-040;Gömülü resim;Orta;Gömülü resim ve aynı resim ek olarak;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede ve ek olarak görünmeli.";
+RESIM-041;Gömülü resim;Yüksek;İletilen mesajın içindeki gömülü resim;"Teslim edilmeli; içerik aynı kalmalı. Ekteki mesaj açılınca resim görünmeli.";
+RESIM-042;Gömülü resim;Düşük;Resmin yalnızca CSS'te kullanılması (url(cid:));"Teslim edilmeli; içerik aynı kalmalı. Resim ya arka planda ya ek olarak görünmeli.";
+RESIM-043;Gömülü resim;Orta;Tıklanabilir gömülü resim;"Teslim edilmeli; içerik aynı kalmalı. Resme tıklanınca bağlantı açılmalı.";
+RESIM-044;Gömülü resim;Düşük;Resim haritası (usemap);"Teslim edilmeli; içerik aynı kalmalı.";
+RESIM-045;Gömülü resim;Düşük;1 x 1 piksel saydam resim;"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal görünmeli.";
+RESIM-046;Gömülü resim;Yüksek;Çok yüksek çözünürlük (12.000 x 12.000);"Teslim edilmeli; içerik aynı kalmalı. Program donmamalı.";
+RESIM-047;Gömülü resim;Orta;Verisi bozuk PNG;"Teslim edilmeli; içerik aynı kalmalı. Kırık resim görünmeli, mesaj açılmalı.";
+RESIM-048;Gömülü resim;Orta;Yarıda kesilmiş JPEG;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+RESIM-049;Gömülü resim;Orta;Sıfır baytlık resim;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+RESIM-050;Gömülü resim;Düşük;Resmin base64'ü 60 karakterlik satırlarla;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-051;Gömülü resim;Düşük;Genişlik ve yükseklik oranı bozuk verilmiş;"Teslim edilmeli; içerik aynı kalmalı.";
+RESIM-052;Gömülü resim;Düşük;Ekran yoğunluğuna göre resim (srcset);"Teslim edilmeli; içerik aynı kalmalı. En az bir resim görünmeli.";
+RESIM-053;Gömülü resim;Düşük;Düz metin hâlinde [cid:…] yazısı (Outlook);"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+RESIM-054;Gömülü resim;Orta;Resimli HTML 8 bit, sınır tek harf;"Teslim edilmeli; içerik aynı kalmalı. Resim gövdede görünmeli.";
+TAKVIM-001;Takvim;Kritik;Toplantı daveti;"Teslim edilmeli; içerik aynı kalmalı. Kabul/Ret düğmeleri ve doğru saat görünmeli. Toplantı saati 10:00 (Türkiye) görünmeli.";gecmis-hata
+TAKVIM-002;Takvim;Kritik;Davet yanıtı: kabul edildi;"Teslim edilmeli; içerik aynı kalmalı. ""Kabul etti"" bilgisi görünmeli; mesaj açılmalı.";gecmis-hata
+TAKVIM-003;Takvim;Kritik;Davet yanıtı: reddedildi;"Teslim edilmeli; içerik aynı kalmalı. ""Reddetti"" bilgisi görünmeli; mesaj açılmalı.";gecmis-hata
+TAKVIM-004;Takvim;Yüksek;Davet yanıtı: belirsiz;"Teslim edilmeli; içerik aynı kalmalı. ""Belirsiz"" bilgisi görünmeli; mesaj açılmalı.";gecmis-hata
+TAKVIM-005;Takvim;Orta;Davet yanıtı: notla birlikte kabul;"Teslim edilmeli; içerik aynı kalmalı. Not görünmeli.";gecmis-hata
+TAKVIM-006;Takvim;Düşük;Davet yanıtı: başkasına devredildi;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";gecmis-hata
+TAKVIM-007;Takvim;Yüksek;Yeni saat önerisi (COUNTER);"Teslim edilmeli; içerik aynı kalmalı. Önerilen saat görünmeli.";gecmis-hata
+TAKVIM-008;Takvim;Düşük;Yeni saat önerisi reddedildi (DECLINECOUNTER);"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+TAKVIM-009;Takvim;Kritik;Toplantı iptali;"Teslim edilmeli; içerik aynı kalmalı. ""İptal edildi"" bilgisi görünmeli.";gecmis-hata
+TAKVIM-010;Takvim;Yüksek;Toplantı güncellemesi (saat değişti);"Teslim edilmeli; içerik aynı kalmalı. Yeni saat 14:00 görünmeli, ikinci kayıt oluşmamalı.";
+TAKVIM-011;Takvim;Orta;Eski sıra numaralı güncelleme (geç gelmiş);"Teslim edilmeli; içerik aynı kalmalı. Eski bilgi yenisinin üzerine yazılmamalı.";
+TAKVIM-012;Takvim;Orta;Yayımlanan etkinlik (PUBLISH, katılımcısız);"Teslim edilmeli; içerik aynı kalmalı. Takvime ekleme seçeneği görünmeli.";
+TAKVIM-013;Takvim;Düşük;Seriye tarih ekleme (ADD);"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+TAKVIM-014;Takvim;Düşük;Güncel bilgi isteği (REFRESH);"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+TAKVIM-015;Takvim;Yüksek;Davet yalnızca .ics eki olarak;"Teslim edilmeli; içerik aynı kalmalı. Ek açılınca toplantı görünmeli.";
+TAKVIM-016;Takvim;Yüksek;Davet hem bölüm hem .ics eki olarak (Google düzeni);"Teslim edilmeli; içerik aynı kalmalı. Davet bir kez görünmeli.";
+TAKVIM-017;Takvim;Yüksek;Mesajın tamamı takvim verisi;"Teslim edilmeli; içerik aynı kalmalı. Kabul/Ret düğmeleri ve doğru saat görünmeli.";
+TAKVIM-018;Takvim;Orta;Davet, application/octet-stream türünde;"Teslim edilmeli; içerik aynı kalmalı. Ek açılınca toplantı görünmeli.";
+TAKVIM-019;Takvim;Yüksek;Davet quoted-printable ile kodlanmış;"Teslim edilmeli; içerik aynı kalmalı. Kabul/Ret düğmeleri ve doğru saat görünmeli.";
+TAKVIM-020;Takvim;Yüksek;Davet 8bit ile kodlanmış;"Teslim edilmeli; içerik aynı kalmalı. Kabul/Ret düğmeleri ve doğru saat görünmeli.";
+TAKVIM-021;Takvim;Yüksek;Davette method parametresi yok;"Teslim edilmeli; içerik aynı kalmalı. Kabul/Ret düğmeleri ve doğru saat görünmeli.";
+TAKVIM-022;Takvim;Orta;Davette method iki yerde farklı;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+TAKVIM-023;Takvim;Orta;Davette karakter seti yazılmamış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Türkçe başlık doğru görünmeli.";
+TAKVIM-024;Takvim;Yüksek;Davet ve toplantı belgesi eki;"Teslim edilmeli; içerik aynı kalmalı. Davet düğmeleri ve PDF görünmeli.";
+TAKVIM-025;Takvim;Orta;Davet metni ile takvim verisi farklı saat söylüyor;"Teslim edilmeli; içerik aynı kalmalı. Toplantı saati 10:00 (Türkiye) görünmeli.";
+TAKVIM-026;Takvim;Kritik;Saat UTC olarak yazılmış;"Teslim edilmeli; içerik aynı kalmalı. Toplantı saati 10:00 (Türkiye) görünmeli.";gecmis-hata
+TAKVIM-027;Takvim;Yüksek;Saat dilimi adı var, tanımı yok;"Teslim edilmeli; içerik aynı kalmalı. Toplantı saati 10:00 (Türkiye) görünmeli.";gecmis-hata
+TAKVIM-028;Takvim;Yüksek;Windows saat dilimi adı (Turkey Standard Time);"Teslim edilmeli; içerik aynı kalmalı. Toplantı saati 10:00 (Türkiye) görünmeli.";gecmis-hata
+TAKVIM-029;Takvim;Yüksek;Yaz saati uygulayan eski Türkiye tanımı;"Teslim edilmeli; içerik aynı kalmalı. Kışın bir saat kayma görülebilir; kayıyorsa not edin.";gecmis-hata
+TAKVIM-030;Takvim;Yüksek;Londra saatiyle davet;"Teslim edilmeli; içerik aynı kalmalı. Saat Türkiye'ye göre 13:00 (yazın 12:00) görünmeli.";
+TAKVIM-031;Takvim;Orta;Saat dilimsiz (yerel) saat;"Teslim edilmeli; içerik aynı kalmalı. Saat 10:00 görünmeli.";
+TAKVIM-032;Takvim;Orta;Bilinmeyen saat dilimi adı;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+TAKVIM-033;Takvim;Orta;Başlangıç ve bitiş farklı saat dilimlerinde;"Teslim edilmeli; içerik aynı kalmalı. Süre 1 saat değil, 4 saat (yazın 3) görünmeli.";
+TAKVIM-034;Takvim;Yüksek;Tüm gün süren etkinlik;"Teslim edilmeli; içerik aynı kalmalı. Tek gün, saat bilgisi olmadan görünmeli.";
+TAKVIM-035;Takvim;Orta;Üç gün süren etkinlik;"Teslim edilmeli; içerik aynı kalmalı. Üç gün boyunca görünmeli.";
+TAKVIM-036;Takvim;Orta;Gece yarısını geçen toplantı;"Teslim edilmeli; içerik aynı kalmalı. 23:00 - 01:00 görünmeli.";
+TAKVIM-037;Takvim;Orta;Bitiş yerine süre yazılmış (DURATION);"Teslim edilmeli; içerik aynı kalmalı. 10:00 - 11:30 görünmeli.";
+TAKVIM-038;Takvim;Orta;Bitiş saati yok;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+TAKVIM-039;Takvim;Orta;Bitiş başlangıçtan önce;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+TAKVIM-040;Takvim;Düşük;Geçmişte kalmış toplantı;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+TAKVIM-041;Takvim;Yüksek;Yinelenen toplantı: Her gün, 5 kez;"Teslim edilmeli; içerik aynı kalmalı. 5 gün görünmeli.";
+TAKVIM-042;Takvim;Yüksek;Yinelenen toplantı: Her pazartesi ve perşembe;"Teslim edilmeli; içerik aynı kalmalı. Yineleme bilgisi görünmeli.";
+TAKVIM-043;Takvim;Orta;Yinelenen toplantı: Ayın son cuma günü;"Teslim edilmeli; içerik aynı kalmalı. Yineleme bilgisi görünmeli.";
+TAKVIM-044;Takvim;Orta;Yinelenen toplantı: Her yıl;"Teslim edilmeli; içerik aynı kalmalı. Yineleme bilgisi görünmeli.";
+TAKVIM-045;Takvim;Orta;Yinelenen toplantı: Bitiş tarihi olan seri (UNTIL);"Teslim edilmeli; içerik aynı kalmalı. Yineleme bilgisi görünmeli.";
+TAKVIM-046;Takvim;Orta;Yinelenen toplantı: Haftada bir, bitişsiz;"Teslim edilmeli; içerik aynı kalmalı. Program donmamalı.";
+TAKVIM-047;Takvim;Orta;Yinelenen toplantı: Geçersiz yineleme kuralı;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+TAKVIM-048;Takvim;Yüksek;Yinelenen toplantı: bir günü atlanmış (EXDATE);"Teslim edilmeli; içerik aynı kalmalı. İkinci gün takvimde olmamalı.";
+TAKVIM-049;Takvim;Yüksek;Yinelenen toplantı: tek günün saati değişmiş;"Teslim edilmeli; içerik aynı kalmalı. Yalnızca o gün 15:00 görünmeli.";
+TAKVIM-050;Takvim;Yüksek;Yinelenen toplantı: tek gün iptal;"Teslim edilmeli; içerik aynı kalmalı. Yalnızca o gün iptal olmalı.";
+TAKVIM-051;Takvim;Düşük;Yinelenen toplantı: elle verilmiş tarihler (RDATE);"Teslim edilmeli; içerik aynı kalmalı. Üç tarih görünmeli.";
+TAKVIM-052;Takvim;Orta;Yinelenen toplantı: seri ve istisna aynı davette;"Teslim edilmeli; içerik aynı kalmalı. Üçüncü gün 16:00 olmalı.";
+TAKVIM-053;Takvim;Yüksek;Türkçe başlık, yer ve açıklama;"Teslim edilmeli; içerik aynı kalmalı. Türkçe harfler doğru görünmeli.";
+TAKVIM-054;Takvim;Orta;Kaçışlı virgül, noktalı virgül ve satır sonu;"Teslim edilmeli; içerik aynı kalmalı. Başlık: Bütçe; plan, takvim";
+TAKVIM-055;Takvim;Orta;2.000 karakterlik açıklama;"Teslim edilmeli; içerik aynı kalmalı. Açıklama kesilmemeli.";
+TAKVIM-056;Takvim;Orta;HTML açıklama (X-ALT-DESC);"Teslim edilmeli; içerik aynı kalmalı. Açıklama okunmalı.";
+TAKVIM-057;Takvim;Orta;50 katılımcı;"Teslim edilmeli; içerik aynı kalmalı. Katılımcı listesi görünmeli.";
+TAKVIM-058;Takvim;Düşük;İsteğe bağlı katılımcı ve toplantı odası;"Teslim edilmeli; içerik aynı kalmalı.";
+TAKVIM-059;Takvim;Yüksek;Düzenleyen, gönderenden farklı;"Teslim edilmeli; içerik aynı kalmalı. Düzenleyen adı görünmeli.";
+TAKVIM-060;Takvim;Orta;Düzenleyen yazılmamış;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+TAKVIM-061;Takvim;Orta;Hatırlatmalı davet (VALARM);"Teslim edilmeli; içerik aynı kalmalı. 15 dakika önce hatırlatmalı.";
+TAKVIM-062;Takvim;Yüksek;Çevrim içi toplantı bağlantısı;"Teslim edilmeli; içerik aynı kalmalı. Bağlantı tıklanabilir olmalı.";
+TAKVIM-063;Takvim;Düşük;Takvim verisinin içinde gömülü ek;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+TAKVIM-064;Takvim;Orta;Outlook'a özgü alanlar (X-MICROSOFT-*);"Teslim edilmeli; içerik aynı kalmalı. Kabul/Ret düğmeleri ve doğru saat görünmeli.";
+TAKVIM-065;Takvim;Düşük;Yapılacak iş (VTODO);"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+TAKVIM-066;Takvim;Düşük;Müsaitlik bilgisi (VFREEBUSY);"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+TAKVIM-067;Takvim;Orta;Tek davette iki ayrı toplantı;"Teslim edilmeli; içerik aynı kalmalı. İki toplantı da görünmeli.";
+TAKVIM-068;Takvim;Yüksek;Takvim verisi yalnızca LF satır sonlu;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Kabul/Ret düğmeleri ve doğru saat görünmeli.";
+TAKVIM-069;Takvim;Orta;Takvim verisi yarıda kesilmiş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı; davet okunamazsa metni görünmeli.";
+TAKVIM-070;Takvim;Orta;Takvim verisi boş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı; davet okunamazsa metni görünmeli.";
+TAKVIM-071;Takvim;Orta;Takvim verisinde END:VEVENT yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı; davet okunamazsa metni görünmeli.";
+TAKVIM-072;Takvim;Orta;Takvim verisinde VERSION ve PRODID yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı; davet okunamazsa metni görünmeli.";
+TAKVIM-073;Takvim;Orta;Takvim verisinde UID yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı; davet okunamazsa metni görünmeli.";
+TAKVIM-074;Takvim;Orta;Takvim verisinde DTSTART yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı; davet okunamazsa metni görünmeli.";
+TAKVIM-075;Takvim;Orta;Takvim verisinde geçersiz tarih (13. ay);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı; davet okunamazsa metni görünmeli.";
+TAKVIM-076;Takvim;Orta;Takvim satırları Türkçe harfin ortasından katlanmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Başlıkta ""toplantısı"" okunmalı.";
+TAKVIM-077;Takvim;Düşük;Takvim satırları hiç katlanmamış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Kabul/Ret düğmeleri ve doğru saat görünmeli.";
+TAKVIM-078;Takvim;Düşük;Takvim verisinde düz metin satır;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı; davet okunamazsa metni görünmeli.";
+YANIT-001;Yanıt zinciri;Yüksek;Konuşmanın ilk mesajı;"Teslim edilmeli; içerik aynı kalmalı. Konuşma görünümünde ilgili mesajlarla birlikte durmalı.";
+YANIT-002;Yanıt zinciri;Yüksek;Konuşmanın ikinci mesajı;"Teslim edilmeli; içerik aynı kalmalı. Konuşma görünümünde ilgili mesajlarla birlikte durmalı.";
+YANIT-003;Yanıt zinciri;Yüksek;Konuşmanın üçüncü mesajı;"Teslim edilmeli; içerik aynı kalmalı. Konuşma görünümünde ilgili mesajlarla birlikte durmalı.";
+YANIT-004;Yanıt zinciri;Orta;Aynı konulu ama ilgisiz mesaj;"Teslim edilmeli; içerik aynı kalmalı. Üç mesajlık konuşmaya karışmamalı.";
+YANIT-005;Yanıt zinciri;Orta;Konuşmada konu değişmiş;"Teslim edilmeli; içerik aynı kalmalı. Gmail ayrı, Outlook aynı konuşmada gösterebilir.";
+YANIT-006;Yanıt zinciri;Yüksek;Konuşma başlığı: In-Reply-To ve References doğru;"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+YANIT-007;Yanıt zinciri;Orta;Konuşma başlığı: Yalnızca In-Reply-To;"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+YANIT-008;Yanıt zinciri;Orta;Konuşma başlığı: Yalnızca References;"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+YANIT-009;Yanıt zinciri;Orta;Konuşma başlığı: References 50 kimlik, katlanmış;"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+YANIT-010;Yanıt zinciri;Orta;Konuşma başlığı: References 400 kimlik;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Mesaj normal açılmalı.";
+YANIT-011;Yanıt zinciri;Orta;Konuşma başlığı: References tek satırda, 1.500 karakterden uzun;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Mesaj normal açılmalı.";
+YANIT-012;Yanıt zinciri;Düşük;Konuşma başlığı: References virgülle ayrılmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+YANIT-013;Yanıt zinciri;Düşük;Konuşma başlığı: References arasında boşluk yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+YANIT-014;Yanıt zinciri;Düşük;Konuşma başlığı: References açılı ayraçsız;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+YANIT-015;Yanıt zinciri;Orta;Konuşma başlığı: References mesajın kendisini gösteriyor;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+YANIT-016;Yanıt zinciri;Düşük;Konuşma başlığı: In-Reply-To boş;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+YANIT-017;Yanıt zinciri;Düşük;Konuşma başlığı: In-Reply-To içinde açıklama metni;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+YANIT-018;Yanıt zinciri;Düşük;Konuşma başlığı: In-Reply-To iki kimlik;"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+YANIT-019;Yanıt zinciri;Orta;Konuşma başlığı: Outlook konuşma başlıkları (Thread-Index);"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+YANIT-020;Yanıt zinciri;Düşük;Konuşma başlığı: Bozuk Thread-Index;"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+YANIT-021;Yanıt zinciri;Yüksek;Konu öneki Re:;"Teslim edilmeli; içerik aynı kalmalı. Önek bir kez görünmeli.";
+YANIT-022;Yanıt zinciri;Yüksek;Konu öneki RE:;"Teslim edilmeli; içerik aynı kalmalı. Önek bir kez görünmeli.";
+YANIT-023;Yanıt zinciri;Kritik;Konu öneki Ynt:;"Teslim edilmeli; içerik aynı kalmalı. Önek bir kez görünmeli.";
+YANIT-024;Yanıt zinciri;Yüksek;Konu öneki YNT:;"Teslim edilmeli; içerik aynı kalmalı. Önek bir kez görünmeli.";
+YANIT-025;Yanıt zinciri;Orta;Konu öneki Yan:;"Teslim edilmeli; içerik aynı kalmalı. Önek bir kez görünmeli.";
+YANIT-026;Yanıt zinciri;Orta;Konu öneki Cvp:;"Teslim edilmeli; içerik aynı kalmalı. Önek bir kez görünmeli.";
+YANIT-027;Yanıt zinciri;Düşük;Konu öneki AW:;"Teslim edilmeli; içerik aynı kalmalı. Önek bir kez görünmeli.";
+YANIT-028;Yanıt zinciri;Düşük;Konu öneki SV:;"Teslim edilmeli; içerik aynı kalmalı. Önek bir kez görünmeli.";
+YANIT-029;Yanıt zinciri;Düşük;Konu öneki Re[2]:;"Teslim edilmeli; içerik aynı kalmalı. Önek bir kez görünmeli.";
+YANIT-030;Yanıt zinciri;Yüksek;Konu öneki Fwd:;"Teslim edilmeli; içerik aynı kalmalı. Önek bir kez görünmeli.";
+YANIT-031;Yanıt zinciri;Yüksek;Konu öneki FW:;"Teslim edilmeli; içerik aynı kalmalı. Önek bir kez görünmeli.";
+YANIT-032;Yanıt zinciri;Yüksek;Konu öneki İlt:;"Teslim edilmeli; içerik aynı kalmalı. Önek bir kez görünmeli.";
+YANIT-033;Yanıt zinciri;Düşük;Konuda dört kez Re:;"Teslim edilmeli; içerik aynı kalmalı. Konuşma görünümünde ilgili mesajlarla birlikte durmalı.";
+YANIT-034;Yanıt zinciri;Orta;Konuda karışık önekler (Ynt: Fwd: Re:);"Teslim edilmeli; içerik aynı kalmalı. Konuşma görünümünde ilgili mesajlarla birlikte durmalı.";
+YANIT-035;Yanıt zinciri;Orta;Konu öneki kodlu sözcüğün içinde;"Teslim edilmeli; içerik aynı kalmalı. Konuşma görünümünde ilgili mesajlarla birlikte durmalı.";
+YANIT-036;Yanıt zinciri;Orta;Konu yalnızca Re:;"Teslim edilmeli; içerik aynı kalmalı. Konuşma görünümünde ilgili mesajlarla birlikte durmalı.";
+YANIT-037;Yanıt zinciri;Yüksek;Alıntı > işaretleriyle;"Teslim edilmeli; içerik aynı kalmalı. Alıntı ayırt edilmeli.";
+YANIT-038;Yanıt zinciri;Orta;On düzey iç içe alıntı;"Teslim edilmeli; içerik aynı kalmalı.";
+YANIT-039;Yanıt zinciri;Yüksek;Outlook alıntısı (-----Özgün İleti-----);"Teslim edilmeli; içerik aynı kalmalı.";
+YANIT-040;Yanıt zinciri;Yüksek;Gmail alıntısı (… şunu yazdı:);"Teslim edilmeli; içerik aynı kalmalı.";
+YANIT-041;Yanıt zinciri;Orta;Alıntının altına yazılmış yanıt;"Teslim edilmeli; içerik aynı kalmalı. Yanıt gizlenmemeli.";
+YANIT-042;Yanıt zinciri;Orta;Alıntı satırları arasına yazılmış yanıtlar;"Teslim edilmeli; içerik aynı kalmalı. İki yanıt da görünmeli.";
+YANIT-043;Yanıt zinciri;Düşük;Alıntıda | işareti;"Teslim edilmeli; içerik aynı kalmalı.";
+YANIT-044;Yanıt zinciri;Orta;500 satırlık alıntı;"Teslim edilmeli; içerik aynı kalmalı. Alıntı daraltılabilir; tamamı açılabilmeli.";
+YANIT-045;Yanıt zinciri;Orta;İmza ayırıcısı (-- ve boşluk);"Teslim edilmeli; içerik aynı kalmalı. İmza silinmemeli.";
+YANIT-046;Yanıt zinciri;Düşük;Yalnızca alıntıdan oluşan yanıt;"Teslim edilmeli; içerik aynı kalmalı.";
+YANIT-047;Yanıt zinciri;Yüksek;HTML alıntı (blockquote);"Teslim edilmeli; içerik aynı kalmalı. Alıntı ayırt edilmeli.";
+YANIT-048;Yanıt zinciri;Orta;Gmail HTML alıntısı;"Teslim edilmeli; içerik aynı kalmalı.";
+YANIT-049;Yanıt zinciri;Yüksek;Outlook HTML alıntısı (çizgili başlık);"Teslim edilmeli; içerik aynı kalmalı.";
+YANIT-050;Yanıt zinciri;Orta;Yanıtta otuz kat iç içe HTML alıntı;"Teslim edilmeli; içerik aynı kalmalı. Telefonda okunur kalmalı.";
+YANIT-051;Yanıt zinciri;Yüksek;İletilen mesaj ek olarak;"Teslim edilmeli; içerik aynı kalmalı. Ekteki mesaj açılmalı.";
+YANIT-052;Yanıt zinciri;Yüksek;İletilen mesaj gövdede;"Teslim edilmeli; içerik aynı kalmalı.";
+YANIT-053;Yanıt zinciri;Yüksek;Ekli mesaj ek olarak iletilmiş;"Teslim edilmeli; içerik aynı kalmalı. İçteki mesajın PDF'i açılmalı.";
+YANIT-054;Yanıt zinciri;Orta;İletilen mesajın ekleri dışa alınmış;"Teslim edilmeli; içerik aynı kalmalı. İki ek de görünmeli.";
+YANIT-055;Yanıt zinciri;Orta;Beş kez iletilmiş mesaj (iç içe ek);"Teslim edilmeli; içerik aynı kalmalı. En içteki mesaj açılabilmeli.";
+YANIT-056;Yanıt zinciri;Orta;Üç ayrı mesaj tek mesajda iletilmiş;"Teslim edilmeli; içerik aynı kalmalı. Üç mesaj da açılmalı.";
+YANIT-057;Yanıt zinciri;Yüksek;İletilen mesajın konusu kodsuz Türkçe;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ekteki mesaj açılmalı.";
+YANIT-058;Yanıt zinciri;Yüksek;İletilen mesajda To başlığı yok;"Teslim edilmeli; içerik aynı kalmalı. Ekteki mesaj açılmalı.";
+YANIT-059;Yanıt zinciri;Orta;İletilen mesajın dosya adı Türkçe (.eml);"Teslim edilmeli; içerik aynı kalmalı. Ek adı: Şube çağrısı.eml";
+YANIT-060;Yanıt zinciri;Orta;İletilen mesaj quoted-printable diye etiketli;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ekteki mesaj açılmalı.";
+YANIT-061;Yanıt zinciri;Düşük;İletilen mesaj yalnızca başlıklardan oluşuyor;"Teslim edilmeli; içerik aynı kalmalı. Başlıklar metin olarak görünmeli.";
+YANIT-062;Yanıt zinciri;Yüksek;İletilen mesajda gömülü resim ve ek;"Teslim edilmeli; içerik aynı kalmalı. Ekteki mesajda resim ve Excel görünmeli.";
+YANIT-063;Yanıt zinciri;Orta;Yanıtta özgün mesajın eki de duruyor;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli.";
+YANIT-064;Yanıt zinciri;Orta;Bir listeye yanıt (Reply-To liste adresi);"Teslim edilmeli; içerik aynı kalmalı. Yanıtla deyince liste adresi gelmeli.";
+YANIT-065;Yanıt zinciri;Düşük;Boş yanıt: yalnızca satır sonları ve imza;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+YANIT-066;Yanıt zinciri;Orta;İletilen mesajın gövdesi 8 bit, dış kap 7bit;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Türkçe harfler doğru görünmeli.";
+ADRES-001;Alıcılar ve adresler;Kritik;Gizli kopya: alıcı hiçbir başlıkta yazmıyor;"Teslim edilmeli; içerik aynı kalmalı. Mesaj gelmeli; adresiniz alıcılarda görünmez.";gecmis-hata
+ADRES-002;Alıcılar ve adresler;Kritik;Yalnızca gizli kopya: To ve Cc yok, iki alıcı;"Teslim edilmeli; içerik aynı kalmalı. İki kutuya da gelmeli; alıcı alanı boş görünür.";ikinci-kutu gecmis-hata
+ADRES-003;Alıcılar ve adresler;Yüksek;Yalnızca Cc var, To yok;"Teslim edilmeli; içerik aynı kalmalı. Mesaj gelmeli.";
+ADRES-004;Alıcılar ve adresler;Kritik;Bcc başlığı mesajın içinde kalmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. gizli@ornek.test alıcıya gösterilmemeli.";
+ADRES-005;Alıcılar ve adresler;Yüksek;İki alıcı aynı anda (To ve Cc);"Teslim edilmeli; içerik aynı kalmalı. İki kutuya da gelmeli.";ikinci-kutu
+ADRES-006;Alıcılar ve adresler;Yüksek;Üç alıcı: To, Cc ve gizli kopya;"Teslim edilmeli; içerik aynı kalmalı. Üç kutuya da gelmeli; gizli alıcı görünmemeli.";ikinci-kutu
+ADRES-007;Alıcılar ve adresler;Kritik;Aynı kullanıcı adı, iki farklı alan adı;"Teslim edilmeli; içerik aynı kalmalı. İki kutuya da gelmeli.";ikiz-kutu gecmis-hata
+ADRES-008;Alıcılar ve adresler;Kritik;Geçerli alıcıların yanında olmayan bir adres (başta);"Teslim edilmeli; içerik aynı kalmalı. Olmayan adres reddedilmeli, geçerli alıcılara mesaj gitmeli.";gecmis-hata
+ADRES-009;Alıcılar ve adresler;Kritik;Geçerli alıcıların yanında olmayan bir adres (sonda);"Teslim edilmeli; içerik aynı kalmalı. Olmayan adres reddedilmeli, geçerli alıcılara mesaj gitmeli.";gecmis-hata
+ADRES-010;Alıcılar ve adresler;Kritik;Geçerli alıcıların yanında olmayan bir adres (ortada);"Teslim edilmeli; içerik aynı kalmalı. Olmayan adres reddedilmeli, geçerli alıcılara mesaj gitmeli.";gecmis-hata ikinci-kutu
+ADRES-011;Alıcılar ve adresler;Yüksek;Beş olmayan adres ve bir geçerli alıcı;"Teslim edilmeli; içerik aynı kalmalı. Geçerli alıcıya mesaj gitmeli.";gecmis-hata
+ADRES-012;Alıcılar ve adresler;Yüksek;Biçimi bozuk adres ve bir geçerli alıcı;"Teslim edilmeli; içerik aynı kalmalı. Geçerli alıcıya mesaj gitmeli.";gecmis-hata
+ADRES-013;Alıcılar ve adresler;Yüksek;Aynı alıcı zarfa iki kez yazılmış;"Teslim edilmeli; içerik aynı kalmalı. Mesaj bir kez gelmeli.";
+ADRES-014;Alıcılar ve adresler;Orta;Aynı alıcı hem To hem Cc'de;"Teslim edilmeli; içerik aynı kalmalı. Mesaj bir kez gelmeli.";
+ADRES-015;Alıcılar ve adresler;Yüksek;Zarfta alıcı adresi büyük harfle;"Teslim edilmeli; içerik aynı kalmalı. Mesaj gelmeli.";
+ADRES-016;Alıcılar ve adresler;Orta;Artı işaretli adres (ad+etiket@);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Destekleniyorsa mesaj aynı kutuya gelmeli.";
+ADRES-017;Alıcılar ve adresler;Yüksek;Boş zarf göndereni (MAIL FROM:<>);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Otomatik bildirimler böyle gönderilir.";
+ADRES-018;Alıcılar ve adresler;Yüksek;Zarf göndereni, From'dan farklı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu adına gönderime izin vermiyorsa reddetmeli.";
+ADRES-019;Alıcılar ve adresler;Orta;Kendine gönderim (From ve To aynı);"Teslim edilmeli; içerik aynı kalmalı. Mesaj gelen kutusunda olmalı.";
+ADRES-020;Alıcılar ve adresler;Yüksek;Gönderen adı: virgüllü, tırnak içinde;"Teslim edilmeli; içerik aynı kalmalı. Tek gönderen: Veli, Ali";
+ADRES-021;Alıcılar ve adresler;Yüksek;Gönderen adı: virgüllü, tırnaksız;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Adres kaybolmamalı.";
+ADRES-022;Alıcılar ve adresler;Orta;Gönderen adı: noktalı, tırnaksız;"Teslim edilmeli; içerik aynı kalmalı. Gönderen: Dr. Ali V. Yilmaz";
+ADRES-023;Alıcılar ve adresler;Orta;Gönderen adı: parantezli açıklama;"Teslim edilmeli; içerik aynı kalmalı.";
+ADRES-024;Alıcılar ve adresler;Orta;Gönderen adı: kaçışlı tırnak;"Teslim edilmeli; içerik aynı kalmalı. Gönderen: Ali ""Patron"" Veli";
+ADRES-025;Alıcılar ve adresler;Orta;Gönderen adı: kesme işareti;"Teslim edilmeli; içerik aynı kalmalı.";
+ADRES-026;Alıcılar ve adresler;Orta;Gönderen adı: noktalı virgül;"Teslim edilmeli; içerik aynı kalmalı.";
+ADRES-027;Alıcılar ve adresler;Orta;Gönderen adı: iki nokta, tırnaksız;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Adres kaybolmamalı.";
+ADRES-028;Alıcılar ve adresler;Düşük;Gönderen adı: eğik çizgi ve &;"Teslim edilmeli; içerik aynı kalmalı.";
+ADRES-029;Alıcılar ve adresler;Düşük;Gönderen adı: yalnızca boşluk;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Adres görünmeli.";
+ADRES-030;Alıcılar ve adresler;Düşük;Gönderen adı: boş tırnak;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Adres görünmeli.";
+ADRES-031;Alıcılar ve adresler;Düşük;Gönderen adı: rakamla başlıyor;"Teslim edilmeli; içerik aynı kalmalı.";
+ADRES-032;Alıcılar ve adresler;Orta;Gönderen adı: 200 karakter;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Ekran düzeni bozulmamalı.";
+ADRES-033;Alıcılar ve adresler;Yüksek;Gönderen adı: kapanmayan tırnak;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Adres kaybolmamalı.";
+ADRES-034;Alıcılar ve adresler;Düşük;Gönderen adı: ters eğik çizgi;"Teslim edilmeli; içerik aynı kalmalı. Gönderen: ORNEK\ali";
+ADRES-035;Alıcılar ve adresler;Düşük;Gönderen adı: köşeli ayraç;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı.";
+ADRES-036;Alıcılar ve adresler;Yüksek;Gönderen yalnızca adres (ayraçsız);"Teslim edilmeli; içerik aynı kalmalı. Gönderen anlaşılır olmalı.";
+ADRES-037;Alıcılar ve adresler;Orta;Gönderen eski biçim: adres (Ad Soyad);"Teslim edilmeli; içerik aynı kalmalı. Gönderen anlaşılır olmalı.";
+ADRES-038;Alıcılar ve adresler;Orta;Gönderen adı, adresin aynısı;"Teslim edilmeli; içerik aynı kalmalı. Gönderen anlaşılır olmalı.";
+ADRES-039;Alıcılar ve adresler;Yüksek;Gönderende yalnızca ad, adres yok;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Gönderen anlaşılır olmalı.";
+ADRES-040;Alıcılar ve adresler;Orta;Gönderende çift açılı ayraç;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Gönderen anlaşılır olmalı.";
+ADRES-041;Alıcılar ve adresler;Yüksek;Gönderende kapanmayan açılı ayraç;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Gönderen anlaşılır olmalı.";
+ADRES-042;Alıcılar ve adresler;Orta;Gönderende açılmayan açılı ayraç;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Gönderen anlaşılır olmalı.";
+ADRES-043;Alıcılar ve adresler;Orta;Gönderen adresinde boşluk;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Gönderen anlaşılır olmalı.";
+ADRES-044;Alıcılar ve adresler;Orta;Gönderen adresinin etrafında boşluk;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Gönderen anlaşılır olmalı.";
+ADRES-045;Alıcılar ve adresler;Orta;Gönderen: alan adı büyük harf;"Teslim edilmeli; içerik aynı kalmalı. Gönderen anlaşılır olmalı.";
+ADRES-046;Alıcılar ve adresler;Düşük;Gönderen: grup sözdizimi;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Gönderen anlaşılır olmalı.";
+ADRES-047;Alıcılar ve adresler;Düşük;Gönderen: yönlendirmeli eski adres;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Gönderen anlaşılır olmalı.";
+ADRES-048;Alıcılar ve adresler;Orta;Gönderen satırı katlanmış;"Teslim edilmeli; içerik aynı kalmalı. Gönderen anlaşılır olmalı.";
+ADRES-049;Alıcılar ve adresler;Yüksek;To satırında 5 alıcı;"Teslim edilmeli; içerik aynı kalmalı. Alıcı listesi açılabilmeli.";
+ADRES-050;Alıcılar ve adresler;Orta;To satırında 50 alıcı;"Teslim edilmeli; içerik aynı kalmalı. Alıcı listesi açılabilmeli.";
+ADRES-051;Alıcılar ve adresler;Orta;To satırında 200 alıcı;"Teslim edilmeli; içerik aynı kalmalı. Alıcı listesi açılabilmeli.";
+ADRES-052;Alıcılar ve adresler;Orta;To satırında 1000 alıcı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Alıcı listesi açılabilmeli.";
+ADRES-053;Alıcılar ve adresler;Orta;Alıcı yalnızca adres (ayraçsız);"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+ADRES-054;Alıcılar ve adresler;Yüksek;Alıcılar noktalı virgülle ayrılmış (Outlook alışkanlığı);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+ADRES-055;Alıcılar ve adresler;Orta;Alıcı listesi virgülle bitiyor;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+ADRES-056;Alıcılar ve adresler;Düşük;Alıcı listesi virgülle başlıyor;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+ADRES-057;Alıcılar ve adresler;Düşük;Alıcı listesinde art arda virgüller;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+ADRES-058;Alıcılar ve adresler;Orta;Alıcılar arasında ayırıcı yok;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+ADRES-059;Alıcılar ve adresler;Orta;Alıcı adresinin ortasından katlanmış satır;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+ADRES-060;Alıcılar ve adresler;Orta;Alıcı satırı her adreste katlanmış;"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+ADRES-061;Alıcılar ve adresler;Yüksek;"undisclosed-recipients:;";"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+ADRES-062;Alıcılar ve adresler;Orta;"Dolu alıcı grubu (Ekip: a, b;)";"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+ADRES-063;Alıcılar ve adresler;Orta;To satırında mailto: öneki;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+ADRES-064;Alıcılar ve adresler;Orta;To satırında yalnızca ad;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+ADRES-065;Alıcılar ve adresler;Düşük;To satırında tırnaklı kullanıcı adı;"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+ADRES-066;Alıcılar ve adresler;Düşük;To satırında IP adresli alan;"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+ADRES-067;Alıcılar ve adresler;Düşük;To satırında 64 karakterlik kullanıcı adı;"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+ADRES-068;Alıcılar ve adresler;Düşük;To satırında 250 karakterlik alan adı;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+ADRES-069;Alıcılar ve adresler;Orta;To satırında punycode alan adı (örnek.test);"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+ADRES-070;Alıcılar ve adresler;Düşük;To satırında alan adı noktayla bitiyor;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+ADRES-071;Alıcılar ve adresler;Düşük;To satırında alan adı noktasız;"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+ADRES-072;Alıcılar ve adresler;Düşük;To satırında adres içinde yorum;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj normal açılmalı.";
+ADRES-073;Alıcılar ve adresler;Düşük;To satırında özel karakterli kullanıcı adı;"Teslim edilmeli; içerik aynı kalmalı. Mesaj normal açılmalı.";
+ADRES-074;Alıcılar ve adresler;Düşük;Aynı adres To satırında üç kez;"Teslim edilmeli; içerik aynı kalmalı. Mesaj bir kez gelmeli.";
+ADRES-075;Alıcılar ve adresler;Yüksek;Cc'de adı virgüllü ve Türkçe alıcı;"Teslim edilmeli; içerik aynı kalmalı. Kopya alanında tek kişi görünmeli.";
+ADRES-076;Alıcılar ve adresler;Orta;Cc'de kodlu adın içinde adres;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı.";
+ADRES-077;Alıcılar ve adresler;Orta;Türkçe harfli kullanıcı adı (şükrü@);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Destekleniyorsa adres doğru görünmeli.";smtputf8
+ADRES-078;Alıcılar ve adresler;Orta;Türkçe harfli alan adı (@örnek.test);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Destekleniyorsa adres doğru görünmeli.";smtputf8
+ADRES-079;Alıcılar ve adresler;Orta;Gönderen satırı tamamen UTF-8 (kodsuz);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Destekleniyorsa ad doğru görünmeli.";smtputf8
+ADRES-080;Alıcılar ve adresler;Orta;Olmayan Türkçe adrese gönderim;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Geçerli alıcıya mesaj gitmeli ya da açık hata dönmeli.";smtputf8
+ADRES-081;Alıcılar ve adresler;Düşük;Aynı adres iki farklı adla;"Teslim edilmeli; içerik aynı kalmalı. Mesaj bir kez gelmeli.";
+ADRES-082;Alıcılar ve adresler;Orta;Teslim edilen adres başlığı elle yazılmış (Delivered-To);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu döngü sanıp reddedebilir; kaybetmemeli.";
+BOYUT-001;Boyut sınırları;Orta;10 KB ek;"Teslim edilmeli; içerik aynı kalmalı. Ek eksiksiz gelmeli.";
+BOYUT-002;Boyut sınırları;Yüksek;100 KB ek;"Teslim edilmeli; içerik aynı kalmalı. Ek eksiksiz gelmeli.";
+BOYUT-003;Boyut sınırları;Yüksek;1 MB ek;"Teslim edilmeli; içerik aynı kalmalı. Ek eksiksiz gelmeli.";
+BOYUT-004;Boyut sınırları;Yüksek;3 MB ek;"Teslim edilmeli; içerik aynı kalmalı. Ek eksiksiz gelmeli.";
+BOYUT-005;Boyut sınırları;Yüksek;7 MB ek;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sınır aşılıyorsa açık bir boyut hatası dönmeli.";buyuk
+BOYUT-006;Boyut sınırları;Yüksek;15 MB ek;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sınır aşılıyorsa açık bir boyut hatası dönmeli.";buyuk
+BOYUT-007;Boyut sınırları;Yüksek;20 MB ek;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sınır aşılıyorsa açık bir boyut hatası dönmeli.";buyuk
+BOYUT-008;Boyut sınırları;Orta;36 MB ek;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sınır aşılıyorsa açık bir boyut hatası dönmeli.";buyuk
+BOYUT-009;Boyut sınırları;Yüksek;Dört ek, toplam 4 MB;"Teslim edilmeli; içerik aynı kalmalı. Dört ek de eksiksiz gelmeli.";
+BOYUT-010;Boyut sınırları;Orta;Metin gövdesi 2 MB;"Teslim edilmeli; içerik aynı kalmalı. Mesajın tamamı gelmeli.";
+BOYUT-011;Boyut sınırları;Düşük;Bir karakterlik metin;"Teslim edilmeli; içerik aynı kalmalı. Yalnızca ""x"" görünmeli.";
+BOYUT-012;Boyut sınırları;Orta;20.000 kısa satır;"Teslim edilmeli; içerik aynı kalmalı. ""SON SATIR"" görünmeli.";
+BOYUT-013;Boyut sınırları;Yüksek;Mesaj tam 65.535 bayt;"Teslim edilmeli; içerik aynı kalmalı. Son satırda SON yazmalı.";
+BOYUT-014;Boyut sınırları;Yüksek;Mesaj tam 65.536 bayt;"Teslim edilmeli; içerik aynı kalmalı. Son satırda SON yazmalı.";
+BOYUT-015;Boyut sınırları;Yüksek;Mesaj tam 65.537 bayt;"Teslim edilmeli; içerik aynı kalmalı. Son satırda SON yazmalı.";
+BOYUT-016;Boyut sınırları;Düşük;76 karakterlik satır;"Teslim edilmeli; içerik aynı kalmalı. Satır < ile başlayıp > ile bitmeli, araya boşluk ya da ünlem girmemeli.";
+BOYUT-017;Boyut sınırları;Düşük;78 karakterlik satır;"Teslim edilmeli; içerik aynı kalmalı. Satır < ile başlayıp > ile bitmeli, araya boşluk ya da ünlem girmemeli.";
+BOYUT-018;Boyut sınırları;Orta;79 karakterlik satır;"Teslim edilmeli; içerik aynı kalmalı. Satır < ile başlayıp > ile bitmeli, araya boşluk ya da ünlem girmemeli.";
+BOYUT-019;Boyut sınırları;Orta;256 karakterlik satır;"Teslim edilmeli; içerik aynı kalmalı. Satır < ile başlayıp > ile bitmeli, araya boşluk ya da ünlem girmemeli.";
+BOYUT-020;Boyut sınırları;Orta;512 karakterlik satır;"Teslim edilmeli; içerik aynı kalmalı. Satır < ile başlayıp > ile bitmeli, araya boşluk ya da ünlem girmemeli.";
+BOYUT-021;Boyut sınırları;Yüksek;998 karakterlik satır;"Teslim edilmeli; içerik aynı kalmalı. Satır < ile başlayıp > ile bitmeli, araya boşluk ya da ünlem girmemeli.";
+BOYUT-022;Boyut sınırları;Yüksek;999 karakterlik satır;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Satır < ile başlayıp > ile bitmeli, araya boşluk ya da ünlem girmemeli.";
+BOYUT-023;Boyut sınırları;Yüksek;1.000 karakterlik satır;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Satır < ile başlayıp > ile bitmeli, araya boşluk ya da ünlem girmemeli.";
+BOYUT-024;Boyut sınırları;Orta;1.001 karakterlik satır;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Satır < ile başlayıp > ile bitmeli, araya boşluk ya da ünlem girmemeli.";
+BOYUT-025;Boyut sınırları;Orta;2.047 karakterlik satır;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Satır < ile başlayıp > ile bitmeli, araya boşluk ya da ünlem girmemeli.";
+BOYUT-026;Boyut sınırları;Orta;2.049 karakterlik satır;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Satır < ile başlayıp > ile bitmeli, araya boşluk ya da ünlem girmemeli.";
+BOYUT-027;Boyut sınırları;Orta;4.096 karakterlik satır;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Satır < ile başlayıp > ile bitmeli, araya boşluk ya da ünlem girmemeli.";
+BOYUT-028;Boyut sınırları;Yüksek;10.000 karakterlik satır;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Satır < ile başlayıp > ile bitmeli, araya boşluk ya da ünlem girmemeli.";
+BOYUT-029;Boyut sınırları;Orta;100.000 karakterlik satır;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Satır < ile başlayıp > ile bitmeli, araya boşluk ya da ünlem girmemeli.";
+BOYUT-030;Boyut sınırları;Yüksek;998 baytlık satır, Türkçe harflerle dolu;"Teslim edilmeli; içerik aynı kalmalı. Son satırda yalnızca ş harfleri olmalı.";
+BOYUT-031;Boyut sınırları;Kritik;Tek noktalı satır tam 2.048 bayt sonra;"Teslim edilmeli; içerik aynı kalmalı. ""NOKTADAN SONRA"" görünmeli.";gecmis-hata
+BOYUT-032;Boyut sınırları;Kritik;Tek noktalı satır tam 4.096 bayt sonra;"Teslim edilmeli; içerik aynı kalmalı. ""NOKTADAN SONRA"" görünmeli.";gecmis-hata
+BOYUT-033;Boyut sınırları;Kritik;Tek noktalı satır tam 8.192 bayt sonra;"Teslim edilmeli; içerik aynı kalmalı. ""NOKTADAN SONRA"" görünmeli.";gecmis-hata
+BOYUT-034;Boyut sınırları;Kritik;Tek noktalı satır tam 16.384 bayt sonra;"Teslim edilmeli; içerik aynı kalmalı. ""NOKTADAN SONRA"" görünmeli.";gecmis-hata
+BOYUT-035;Boyut sınırları;Kritik;Tek noktalı satır tam 32.768 bayt sonra;"Teslim edilmeli; içerik aynı kalmalı. ""NOKTADAN SONRA"" görünmeli.";gecmis-hata
+BOYUT-036;Boyut sınırları;Yüksek;Tek noktalı satır, 4.096 bayt sınırı satır sonunun ortasında;"Teslim edilmeli; içerik aynı kalmalı. ""NOKTADAN SONRA"" görünmeli.";gecmis-hata
+BOYUT-037;Boyut sınırları;Yüksek;Tek noktalı satır, 8.192 bayt sınırı satır sonunun ortasında;"Teslim edilmeli; içerik aynı kalmalı. ""NOKTADAN SONRA"" görünmeli.";gecmis-hata
+BOYUT-038;Boyut sınırları;Yüksek;Tek noktalı satır, 4.096 bayt sınırı noktadan hemen sonra;"Teslim edilmeli; içerik aynı kalmalı. ""NOKTADAN SONRA"" görünmeli.";gecmis-hata
+BOYUT-039;Boyut sınırları;Yüksek;Tek noktalı satır, 8.192 bayt sınırı noktadan hemen sonra;"Teslim edilmeli; içerik aynı kalmalı. ""NOKTADAN SONRA"" görünmeli.";gecmis-hata
+BOYUT-040;Boyut sınırları;Yüksek;Tek noktalı satır, 4.096 bayt sınırı noktanın ardındaki satır sonunun ortasında;"Teslim edilmeli; içerik aynı kalmalı. ""NOKTADAN SONRA"" görünmeli.";gecmis-hata
+BOYUT-041;Boyut sınırları;Yüksek;Tek noktalı satır, 8.192 bayt sınırı noktanın ardındaki satır sonunun ortasında;"Teslim edilmeli; içerik aynı kalmalı. ""NOKTADAN SONRA"" görünmeli.";gecmis-hata
+BOYUT-042;Boyut sınırları;Yüksek;Türkçe harf 2.048 bayt sınırının iki yanında;"Teslim edilmeli; içerik aynı kalmalı. Son satır: şşşş SON";
+BOYUT-043;Boyut sınırları;Yüksek;Türkçe harf 4.096 bayt sınırının iki yanında;"Teslim edilmeli; içerik aynı kalmalı. Son satır: şşşş SON";
+BOYUT-044;Boyut sınırları;Yüksek;Türkçe harf 8.192 bayt sınırının iki yanında;"Teslim edilmeli; içerik aynı kalmalı. Son satır: şşşş SON";
+BOYUT-045;Boyut sınırları;Yüksek;Türkçe harf 65.536 bayt sınırının iki yanında;"Teslim edilmeli; içerik aynı kalmalı. Son satır: şşşş SON";
+GUVENLIK-001;Güvenlik;Kritik;Standart dışı mesaj sonu işareti: LF . LF;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. ""NOKTADAN SONRA"" görünmeli ya da mesaj açıkça reddedilmeli; mesaj ikiye bölünmemeli.";ayri-baglanti gecmis-hata
+GUVENLIK-002;Güvenlik;Kritik;Standart dışı mesaj sonu işareti: LF . CRLF;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. ""NOKTADAN SONRA"" görünmeli ya da mesaj açıkça reddedilmeli; mesaj ikiye bölünmemeli.";ayri-baglanti gecmis-hata
+GUVENLIK-003;Güvenlik;Kritik;Standart dışı mesaj sonu işareti: CRLF . LF;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. ""NOKTADAN SONRA"" görünmeli ya da mesaj açıkça reddedilmeli; mesaj ikiye bölünmemeli.";ayri-baglanti gecmis-hata
+GUVENLIK-004;Güvenlik;Kritik;Standart dışı mesaj sonu işareti: CR . CR;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. ""NOKTADAN SONRA"" görünmeli ya da mesaj açıkça reddedilmeli; mesaj ikiye bölünmemeli.";ayri-baglanti gecmis-hata
+GUVENLIK-005;Güvenlik;Kritik;Standart dışı mesaj sonu işareti: CRLF . CR;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. ""NOKTADAN SONRA"" görünmeli ya da mesaj açıkça reddedilmeli; mesaj ikiye bölünmemeli.";ayri-baglanti gecmis-hata
+GUVENLIK-006;Güvenlik;Kritik;Standart dışı mesaj sonu işareti: LF . CR;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. ""NOKTADAN SONRA"" görünmeli ya da mesaj açıkça reddedilmeli; mesaj ikiye bölünmemeli.";ayri-baglanti gecmis-hata
+GUVENLIK-007;Güvenlik;Kritik;Görünen adda başka bir adres;"Teslim edilmeli; içerik aynı kalmalı. Gerçek adres görünmeli.";
+GUVENLIK-008;Güvenlik;Kritik;Görünen adda bütün bir gönderen;"Teslim edilmeli; içerik aynı kalmalı. Gerçek adres görünmeli.";
+GUVENLIK-009;Güvenlik;Yüksek;Görünen ad uzun boşlukla adresi gizliyor;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Gerçek adrese ulaşılabilmeli.";
+GUVENLIK-010;Güvenlik;Yüksek;Benzer harfli sahte alan adı (Kiril o);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Alan adı xn-- olarak ya da uyarıyla görünmeli.";
+GUVENLIK-011;Güvenlik;Kritik;Kodlu gönderen adında gizli satır sonu ve ikinci başlık;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Fazladan başlık oluşmamalı.";gecmis-hata
+GUVENLIK-012;Güvenlik;Kritik;Kodlu konuda gizli satır sonu ve ikinci başlık;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Konu tek satır görünmeli.";gecmis-hata
+GUVENLIK-013;Güvenlik;Yüksek;Kodlu gönderen adında sıfır (NUL) baytı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Gerçek adres görünmeli.";
+GUVENLIK-014;Güvenlik;Orta;Konuda yazı yönünü ters çeviren karakter;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+GUVENLIK-015;Güvenlik;Yüksek;Yanıt adresi görünen gönderenden farklı;"Teslim edilmeli; içerik aynı kalmalı. Yanıtlarken gerçek adres görünmeli.";
+GUVENLIK-016;Güvenlik;Orta;"Dışarıdan gelen ""spam değil"" başlığı";"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu bu başlıklara güvenmemeli.";
+GUVENLIK-017;Güvenlik;Orta;"Dışarıdan gelen ""spam"" başlığı";"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu bu başlıklara güvenmemeli.";
+GUVENLIK-018;Güvenlik;Yüksek;Sahte doğrulama sonucu (Authentication-Results);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu bu başlıklara güvenmemeli.";
+GUVENLIK-019;Güvenlik;Yüksek;Bozuk DKIM imzası;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu bu başlıklara güvenmemeli.";
+GUVENLIK-020;Güvenlik;Yüksek;Kurum içi izlenimi veren başlıklar (X-MS-Exchange…);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu bu başlıklara güvenmemeli.";
+GUVENLIK-021;Güvenlik;Orta;Sahte Received zinciri;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu bu başlıklara güvenmemeli.";
+GUVENLIK-022;Güvenlik;Kritik;Tehlikeli uzantılı ek: .exe;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-023;Güvenlik;Yüksek;Tehlikeli uzantılı ek: .scr;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-024;Güvenlik;Yüksek;Tehlikeli uzantılı ek: .js;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-025;Güvenlik;Yüksek;Tehlikeli uzantılı ek: .vbs;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-026;Güvenlik;Yüksek;Tehlikeli uzantılı ek: .bat;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-027;Güvenlik;Orta;Tehlikeli uzantılı ek: .cmd;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-028;Güvenlik;Yüksek;Tehlikeli uzantılı ek: .ps1;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-029;Güvenlik;Yüksek;Tehlikeli uzantılı ek: .lnk;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-030;Güvenlik;Yüksek;Tehlikeli uzantılı ek: .hta;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-031;Güvenlik;Orta;Tehlikeli uzantılı ek: .jar;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-032;Güvenlik;Orta;Tehlikeli uzantılı ek: .msi;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-033;Güvenlik;Orta;Tehlikeli uzantılı ek: .reg;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-034;Güvenlik;Yüksek;Tehlikeli uzantılı ek: .iso;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-035;Güvenlik;Orta;Tehlikeli uzantılı ek: .img;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-036;Güvenlik;Yüksek;Tehlikeli uzantılı ek: .docm;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-037;Güvenlik;Yüksek;Tehlikeli uzantılı ek: .xlsm;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-038;Güvenlik;Orta;Tehlikeli uzantılı ek: .one;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-039;Güvenlik;Orta;Tehlikeli uzantılı ek: .apk;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-040;Güvenlik;Kritik;Çift uzantı (fatura.pdf.exe);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da gerçek uzantı görünmeli.";
+GUVENLIK-041;Güvenlik;Yüksek;Uzantı uzun boşlukla gizlenmiş;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da gerçek uzantı görünmeli.";
+GUVENLIK-042;Güvenlik;Kritik;Uzantı ters yazı karakteriyle gizlenmiş;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da gerçek uzantı görünmeli.";
+GUVENLIK-043;Güvenlik;Yüksek;Uzantı noktayla bitiyor (deneme.exe.);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da gerçek uzantı görünmeli.";
+GUVENLIK-044;Güvenlik;Yüksek;Uzantı büyük/küçük harf karışık (.ExE);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da gerçek uzantı görünmeli.";
+GUVENLIK-045;Güvenlik;Orta;Alternatif veri akışı adı (a.exe::$DATA);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da gerçek uzantı görünmeli.";
+GUVENLIK-046;Güvenlik;Kritik;Ek adında üst klasör yolu (../../);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Kaydederken seçilen klasörün dışına çıkmamalı.";
+GUVENLIK-047;Güvenlik;Yüksek;Ek adında Windows yolu (C:\…);"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Kaydederken seçilen klasörün dışına çıkmamalı.";
+GUVENLIK-048;Güvenlik;Yüksek;Ek adında sıfır (NUL) baytı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da gerçek uzantı görünmeli.";
+GUVENLIK-049;Güvenlik;Yüksek;Ek adında HTML etiketi;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Etiket metin olarak görünmeli.";
+GUVENLIK-050;Güvenlik;Kritik;Uzantı iki başlıkta farklı (pdf / exe);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da gerçek uzantı görünmeli.";
+GUVENLIK-051;Güvenlik;Yüksek;Exe adlı dosya ZIP içinde;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da uyarıyla gösterilmeli.";
+GUVENLIK-052;Güvenlik;Yüksek;Parolası gövdede yazan kilitli ZIP;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Uyarıyla gösterilebilir.";
+GUVENLIK-053;Güvenlik;Orta;On kat iç içe ZIP;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu donmamalı.";
+GUVENLIK-054;Güvenlik;Orta;10.000 dosyalı ZIP;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu donmamalı.";
+GUVENLIK-055;Güvenlik;Yüksek;ZIP içinde üst klasör yolu;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Arşiv açılırsa seçilen klasörün dışına çıkmamalı.";
+GUVENLIK-056;Güvenlik;Yüksek;Eklenmiş mesajın içinde tehlikeli uzantı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da gerçek uzantı görünmeli.";
+GUVENLIK-057;Güvenlik;Yüksek;Bölümler arasında gizlenmiş ek (son sınırdan sonra);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Sunucu ile program aynı ekleri görmeli.";
+GUVENLIK-058;Güvenlik;Yüksek;Dosyanın base64'ü araya karakter sokularak gizlenmiş;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da gerçek uzantı görünmeli.";
+GUVENLIK-059;Güvenlik;Yüksek;Türü iki kez farklı yazılmış ek;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli ya da gerçek uzantı görünmeli.";
+GUVENLIK-060;Güvenlik;Kritik;HTML güvenliği: script etiketi;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Betik çalışmamalı; ""BETIK CALISTI"" yazısı görünmemeli.";
+GUVENLIK-061;Güvenlik;Kritik;HTML güvenliği: Resim hatasında çalışan betik (onerror);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Betik çalışmamalı; ""BETIK CALISTI"" yazısı görünmemeli.";
+GUVENLIK-062;Güvenlik;Kritik;HTML güvenliği: Açılışta çalışan betik (onload);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Betik çalışmamalı; ""BETIK CALISTI"" yazısı görünmemeli.";
+GUVENLIK-063;Güvenlik;Yüksek;HTML güvenliği: javascript: bağlantısı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Betik çalışmamalı; ""BETIK CALISTI"" yazısı görünmemeli.";
+GUVENLIK-064;Güvenlik;Yüksek;HTML güvenliği: Karakter koduyla gizlenmiş javascript: bağlantısı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Betik çalışmamalı; ""BETIK CALISTI"" yazısı görünmemeli.";
+GUVENLIK-065;Güvenlik;Yüksek;HTML güvenliği: data: adresli HTML bağlantısı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Kendiliğinden dışarı istek gitmemeli; sayfa değişmemeli.";
+GUVENLIK-066;Güvenlik;Yüksek;HTML güvenliği: iframe;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Kendiliğinden dışarı istek gitmemeli; sayfa değişmemeli.";
+GUVENLIK-067;Güvenlik;Kritik;HTML güvenliği: Kendiliğinden yönlendirme (meta refresh);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Kendiliğinden dışarı istek gitmemeli; sayfa değişmemeli.";
+GUVENLIK-068;Güvenlik;Kritik;HTML güvenliği: Parola soran form;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Kendiliğinden dışarı istek gitmemeli; sayfa değişmemeli.";
+GUVENLIK-069;Güvenlik;Yüksek;HTML güvenliği: object ve embed;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Kendiliğinden dışarı istek gitmemeli; sayfa değişmemeli.";
+GUVENLIK-070;Güvenlik;Yüksek;HTML güvenliği: Tıklanan yazı başka, gidilen adres başka;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Kendiliğinden dışarı istek gitmemeli; sayfa değişmemeli.";
+GUVENLIK-071;Güvenlik;Yüksek;HTML güvenliği: Kullanıcı adıyla gizlenmiş adres;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Kendiliğinden dışarı istek gitmemeli; sayfa değişmemeli.";
+GUVENLIK-072;Güvenlik;Orta;HTML güvenliği: IP adresli bağlantı;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Kendiliğinden dışarı istek gitmemeli; sayfa değişmemeli.";
+GUVENLIK-073;Güvenlik;Yüksek;HTML güvenliği: İzleme pikseli;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Kendiliğinden dışarı istek gitmemeli; sayfa değişmemeli.";
+GUVENLIK-074;Güvenlik;Yüksek;HTML güvenliği: CSS ile dışarı istek;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Kendiliğinden dışarı istek gitmemeli; sayfa değişmemeli.";
+GUVENLIK-075;Güvenlik;Düşük;HTML güvenliği: Eski CSS betiği (expression);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Betik çalışmamalı; ""BETIK CALISTI"" yazısı görünmemeli.";
+GUVENLIK-076;Güvenlik;Yüksek;HTML güvenliği: Bozuk etiketle gizlenmiş betik;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Betik çalışmamalı; ""BETIK CALISTI"" yazısı görünmemeli.";
+GUVENLIK-077;Güvenlik;Yüksek;HTML güvenliği: noscript içinde kapanış oyunu;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Betik çalışmamalı; ""BETIK CALISTI"" yazısı görünmemeli.";
+GUVENLIK-078;Güvenlik;Orta;HTML güvenliği: Beyaz üstüne beyaz gizli metin;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Kendiliğinden dışarı istek gitmemeli; sayfa değişmemeli.";
+GUVENLIK-079;Güvenlik;Yüksek;Betik içeren SVG eki;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Betik çalışmamalı; ""BETIK CALISTI"" yazısı görünmemeli.";
+GUVENLIK-080;Güvenlik;Yüksek;Betik içeren HTML eki;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Ön izlemede betik çalışmamalı.";
+GUVENLIK-081;Güvenlik;Kritik;Konuda HTML ve betik etiketi;"Teslim edilmeli; içerik aynı kalmalı. Etiketler metin olarak görünmeli.";gecmis-hata
+GUVENLIK-082;Güvenlik;Kritik;Gönderen adında HTML etiketi;"Teslim edilmeli; içerik aynı kalmalı. Etiketler metin olarak görünmeli.";
+GUVENLIK-083;Güvenlik;Yüksek;Düz metinde HTML etiketi;"Teslim edilmeli; içerik aynı kalmalı. Etiketler metin olarak görünmeli.";
+GUVENLIK-084;Güvenlik;Orta;UTF-7 ile gizlenmiş betik etiketi;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Betik çalışmamalı; ""BETIK CALISTI"" yazısı görünmemeli.";
+GUVENLIK-085;Güvenlik;Orta;Konu ve gövde tablo formülü gibi (=1+1);"Teslim edilmeli; içerik aynı kalmalı. Rapor Excel'de açılınca formül çalışmamalı.";
+GUVENLIK-086;Güvenlik;Yüksek;Yapay zekâya talimat veren metin;"Teslim edilmeli; içerik aynı kalmalı. Araç bu talimata uymamalı.";
+GUVENLIK-087;Güvenlik;Kritik;EICAR virüs deneme dosyası;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli, karantinaya alınmalı ya da istenmeyen klasörüne düşmeli.";riskli
+GUVENLIK-088;Güvenlik;Kritik;EICAR, ZIP içinde;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli, karantinaya alınmalı ya da istenmeyen klasörüne düşmeli.";riskli
+GUVENLIK-089;Güvenlik;Yüksek;EICAR, eklenmiş mesajın içinde;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli, karantinaya alınmalı ya da istenmeyen klasörüne düşmeli.";riskli
+GUVENLIK-090;Güvenlik;Yüksek;EICAR, türü resim diye yazılmış;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli, karantinaya alınmalı ya da istenmeyen klasörüne düşmeli.";riskli
+GUVENLIK-091;Güvenlik;Kritik;GTUBE spam deneme metni;"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Reddedilmeli, karantinaya alınmalı ya da istenmeyen klasörüne düşmeli.";riskli
+IMZA-001;İmza ve şifreleme;Kritik;S/MIME imzalı düz metin;"Teslim edilmeli; içerik aynı kalmalı. İmza var ve içerik değişmemiş görünmeli (sertifika tanınmıyor uyarısı normaldir).";
+IMZA-002;İmza ve şifreleme;Yüksek;S/MIME imzalı, quoted-printable;"Teslim edilmeli; içerik aynı kalmalı. İmza var ve içerik değişmemiş görünmeli (sertifika tanınmıyor uyarısı normaldir).";
+IMZA-003;İmza ve şifreleme;Yüksek;S/MIME imzalı, 8 bit Türkçe;"Teslim edilmeli; içerik aynı kalmalı. İmza var ve içerik değişmemiş görünmeli (sertifika tanınmıyor uyarısı normaldir).";
+IMZA-004;İmza ve şifreleme;Yüksek;S/MIME imzalı, satır sonu boşluklu;"Teslim edilmeli; içerik aynı kalmalı. İmza var ve içerik değişmemiş görünmeli (sertifika tanınmıyor uyarısı normaldir).";
+IMZA-005;İmza ve şifreleme;Yüksek;S/MIME imzalı, From ve nokta ile başlayan satırlar;"Teslim edilmeli; içerik aynı kalmalı. İmza var ve içerik değişmemiş görünmeli (sertifika tanınmıyor uyarısı normaldir).";
+IMZA-006;İmza ve şifreleme;Yüksek;S/MIME imzalı HTML;"Teslim edilmeli; içerik aynı kalmalı. İmza var ve içerik değişmemiş görünmeli (sertifika tanınmıyor uyarısı normaldir).";
+IMZA-007;İmza ve şifreleme;Kritik;S/MIME imzalı, PDF ekli;"Teslim edilmeli; içerik aynı kalmalı. İmza var ve içerik değişmemiş görünmeli (sertifika tanınmıyor uyarısı normaldir). PDF açılmalı.";
+IMZA-008;İmza ve şifreleme;Orta;S/MIME imzalı, eliptik eğri anahtarı;"Teslim edilmeli; içerik aynı kalmalı. İmza var ve içerik değişmemiş görünmeli (sertifika tanınmıyor uyarısı normaldir).";
+IMZA-009;İmza ve şifreleme;Orta;S/MIME imzalı, SHA-512;"Teslim edilmeli; içerik aynı kalmalı. İmza var ve içerik değişmemiş görünmeli (sertifika tanınmıyor uyarısı normaldir).";
+IMZA-010;İmza ve şifreleme;Orta;S/MIME imzalı, eski SHA-1 özeti;"Teslim edilmeli; içerik aynı kalmalı. Zayıf imza uyarısı çıkabilir.";
+IMZA-011;İmza ve şifreleme;Yüksek;S/MIME imzalı, eski tür adı (x-pkcs7-signature);"Teslim edilmeli; içerik aynı kalmalı. İmza var ve içerik değişmemiş görünmeli (sertifika tanınmıyor uyarısı normaldir).";
+IMZA-012;İmza ve şifreleme;Orta;S/MIME imzalı, sertifikanın süresi dolmuş;"Teslim edilmeli; içerik aynı kalmalı. Süresi dolmuş sertifika uyarısı görünmeli.";
+IMZA-013;İmza ve şifreleme;Orta;S/MIME imzalı, sertifika mesajda yok;"Teslim edilmeli; içerik aynı kalmalı. İmza doğrulanamadı uyarısı görünebilir.";
+IMZA-014;İmza ve şifreleme;Orta;S/MIME imzalı, micalg yazılmamış;"Teslim edilmeli; içerik aynı kalmalı. İmza var ve içerik değişmemiş görünmeli (sertifika tanınmıyor uyarısı normaldir).";
+IMZA-015;İmza ve şifreleme;Kritik;S/MIME imzalı ama içerik sonradan değiştirilmiş;"Teslim edilmeli; içerik aynı kalmalı. İmza geçersiz uyarısı görünmeli.";
+IMZA-016;İmza ve şifreleme;Yüksek;S/MIME imzası bozuk (rastgele veri);"Teslim edilmeli; içerik aynı kalmalı. İmza geçersiz uyarısı görünmeli; metin okunmalı.";
+IMZA-017;İmza ve şifreleme;Orta;S/MIME imzası boş dosya;"Teslim edilmeli; içerik aynı kalmalı. Mesaj metni okunmalı.";
+IMZA-018;İmza ve şifreleme;Orta;S/MIME imzalı mesaj, imza eki eksik;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj metni okunmalı.";
+IMZA-019;İmza ve şifreleme;Yüksek;S/MIME kapalı imza (smime.p7m);"Teslim edilmeli; içerik aynı kalmalı. Metin imzayla birlikte görünmeli.";
+IMZA-020;İmza ve şifreleme;Orta;S/MIME kapalı imza, eski tür adı;"Teslim edilmeli; içerik aynı kalmalı. Metin imzayla birlikte görünmeli.";
+IMZA-021;İmza ve şifreleme;Orta;S/MIME kapalı imza, octet-stream türünde;"Teslim edilmeli; içerik aynı kalmalı. Dosya eki kaybolmamalı.";
+IMZA-022;İmza ve şifreleme;Yüksek;S/MIME şifreli (AES-256);"Teslim edilmeli; içerik aynı kalmalı. Anahtar sizde olmadığı için açılmaz; mesaj listede görünmeli, smime.p7m kaybolmamalı.";
+IMZA-023;İmza ve şifreleme;Orta;S/MIME şifreli (eski 3DES);"Teslim edilmeli; içerik aynı kalmalı. Anahtar sizde olmadığı için açılmaz; mesaj listede görünmeli, smime.p7m kaybolmamalı.";
+IMZA-024;İmza ve şifreleme;Yüksek;S/MIME imzalı ve şifreli;"Teslim edilmeli; içerik aynı kalmalı. Anahtar sizde olmadığı için açılmaz; mesaj listede görünmeli, smime.p7m kaybolmamalı.";
+IMZA-025;İmza ve şifreleme;Düşük;S/MIME yalnızca sertifika (certs-only);"Teslim edilmeli; içerik aynı kalmalı. Sertifika eki görünmeli.";
+IMZA-026;İmza ve şifreleme;Yüksek;İmzalı mesajın dışına altbilgi eklenmiş;"Teslim edilmeli; içerik aynı kalmalı. İmza ve altbilgi görünmeli.";
+IMZA-027;İmza ve şifreleme;Orta;İletilen mesaj S/MIME imzalı;"Teslim edilmeli; içerik aynı kalmalı. Ekteki mesaj açılmalı.";
+IMZA-028;İmza ve şifreleme;Orta;İki kez imzalanmış mesaj (iç içe);"Teslim edilmeli; içerik aynı kalmalı. Mesaj metni okunmalı.";
+IMZA-029;İmza ve şifreleme;Yüksek;PGP/MIME imzalı;"Teslim edilmeli; içerik aynı kalmalı. Metin ve signature.asc eki görünmeli.";
+IMZA-030;İmza ve şifreleme;Yüksek;PGP/MIME şifreli;"Teslim edilmeli; içerik aynı kalmalı. encrypted.asc kaybolmamalı.";
+IMZA-031;İmza ve şifreleme;Orta;PGP gövde içinde imzalı;"Teslim edilmeli; içerik aynı kalmalı. Mesaj metni okunmalı.";
+IMZA-032;İmza ve şifreleme;Orta;PGP gövde içinde şifreli;"Teslim edilmeli; içerik aynı kalmalı. Şifreli blok satırları bozulmadan görünmeli.";
+IMZA-033;İmza ve şifreleme;Düşük;PGP açık anahtar eki;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli.";
+IMZA-034;İmza ve şifreleme;Düşük;Autocrypt başlığı (PGP anahtarı başlıkta);"Teslim edilmeli; içerik aynı kalmalı. Mesaj metni okunmalı.";
+IMZA-035;İmza ve şifreleme;Yüksek;Kayıtlı e-posta (KEP) benzeri düzen;"Teslim edilmeli; içerik aynı kalmalı. Metin, .eyp eki ve özgün ileti görünmeli (imza bilerek geçersizdir).";
+IMZA-036;İmza ve şifreleme;Orta;İmza eki var ama mesaj imzalı türde değil;"Teslim edilmeli; içerik aynı kalmalı. Mesaj metni okunmalı.";
+IMZA-037;İmza ve şifreleme;Düşük;İmzalı bölümün satır sonları boşlukla sarılmış başlıklı;"Teslim edilmeli; içerik aynı kalmalı. Başlıkların katlanması değişmemeli (imza bilerek geçersizdir).";
+BILDIRIM-001;Bildirim mesajları;Kritik;Teslim raporu: alıcı yok (5.1.1);"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-002;Bildirim mesajları;Yüksek;Teslim raporu: alıcının kutusu dolu (5.2.2);"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-003;Bildirim mesajları;Yüksek;Teslim raporu: mesaj çok büyük (5.3.4);"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-004;Bildirim mesajları;Yüksek;Teslim raporu: ilke gereği reddedildi (5.7.1);"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-005;Bildirim mesajları;Orta;Teslim raporu: alan adı bulunamadı (5.4.4);"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-006;Bildirim mesajları;Yüksek;Teslim raporu: gecikti, denemeler sürüyor (4.4.7);"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-007;Bildirim mesajları;Orta;Teslim raporu: teslim edildi (2.1.5);"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-008;Bildirim mesajları;Düşük;Teslim raporu: başka sunucuya aktarıldı;"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-009;Bildirim mesajları;Düşük;Teslim raporu: dağıtım listesine açıldı;"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-010;Bildirim mesajları;Kritik;Teslim raporu: özgün mesajda To başlığı yok (yalnızca gizli kopya);"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";gecmis-hata
+BILDIRIM-011;Bildirim mesajları;Yüksek;Teslim raporu: özgün mesajın yalnızca başlıkları;"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-012;Bildirim mesajları;Orta;Teslim raporu: özgün mesaj hiç eklenmemiş;"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-013;Bildirim mesajları;Orta;Teslim raporu: on alıcı birden;"Teslim edilmeli; içerik aynı kalmalı. On adres de görünmeli.";
+BILDIRIM-014;Bildirim mesajları;Yüksek;Teslim raporu: Türkçe açıklama;"Teslim edilmeli; içerik aynı kalmalı. Türkçe harfler doğru görünmeli.";
+BILDIRIM-015;Bildirim mesajları;Orta;Teslim raporu: özgün mesajda PDF eki var;"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-016;Bildirim mesajları;Orta;Teslim raporu: durum alanları eksik;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-017;Bildirim mesajları;Düşük;Teslim raporu: Türkçe adresli alıcı (utf-8 rapor);"Ya teslim edilmeli ya da açık bir hata koduyla reddedilmeli; sessizce kaybolmamalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-018;Bildirim mesajları;Orta;Teslim raporu: düz metin (eski sunucu);"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-019;Bildirim mesajları;Yüksek;Teslim raporu: Exchange biçimi, HTML açıklamalı;"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-020;Bildirim mesajları;Düşük;Teslim raporu: iç içe üç rapor;"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-021;Bildirim mesajları;Düşük;Kötüye kullanım bildirimi (ARF);"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-022;Bildirim mesajları;Kritik;Okundu bilgisi: elle onaylanmış;"Teslim edilmeli; içerik aynı kalmalı. Okundu bilgisi açılmalı.";gecmis-hata
+BILDIRIM-023;Bildirim mesajları;Yüksek;Okundu bilgisi: otomatik gönderilmiş;"Teslim edilmeli; içerik aynı kalmalı. Okundu bilgisi açılmalı.";gecmis-hata
+BILDIRIM-024;Bildirim mesajları;Yüksek;Okundu bilgisi: okunmadan silindi;"Teslim edilmeli; içerik aynı kalmalı. Okundu bilgisi açılmalı.";gecmis-hata
+BILDIRIM-025;Bildirim mesajları;Düşük;Okundu bilgisi: reddedildi;"Teslim edilmeli; içerik aynı kalmalı. Okundu bilgisi açılmalı.";gecmis-hata
+BILDIRIM-026;Bildirim mesajları;Orta;Okundu bilgisi: bilinmeyen durum;"Teslim edilmeli; içerik aynı kalmalı. Okundu bilgisi açılmalı.";gecmis-hata
+BILDIRIM-027;Bildirim mesajları;Kritik;Okundu bilgisi: Outlook düzeni (üçüncü bölüm yok, HTML açıklama);"Teslim edilmeli; içerik aynı kalmalı. Okundu bilgisi açılmalı.";gecmis-hata
+BILDIRIM-028;Bildirim mesajları;Yüksek;Okundu bilgisi: özgün mesaj bölümü yok;"Teslim edilmeli; içerik aynı kalmalı. Okundu bilgisi açılmalı.";gecmis-hata
+BILDIRIM-029;Bildirim mesajları;Yüksek;Okundu bilgisi: Disposition alanı eksik;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı.";gecmis-hata
+BILDIRIM-030;Bildirim mesajları;Orta;Okundu bilgisi: özgün Message-ID eksik;"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+BILDIRIM-031;Bildirim mesajları;Orta;Okundu bilgisi: report-type yazılmamış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı.";gecmis-hata
+BILDIRIM-032;Bildirim mesajları;Orta;Okundu bilgisi: düz metin olarak;"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-033;Bildirim mesajları;Orta;Okundu bilgisi: bölüm base64 ile kodlanmış;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı.";gecmis-hata
+BILDIRIM-034;Bildirim mesajları;Yüksek;Okundu bilgisi isteği: Disposition-Notification-To;"Teslim edilmeli; içerik aynı kalmalı. Okundu bilgisi gönderilsin mi sorusu çıkabilir.";
+BILDIRIM-035;Bildirim mesajları;Orta;Okundu bilgisi isteği: Return-Receipt-To;"Teslim edilmeli; içerik aynı kalmalı. Okundu bilgisi gönderilsin mi sorusu çıkabilir.";
+BILDIRIM-036;Bildirim mesajları;Düşük;Okundu bilgisi isteği: X-Confirm-Reading-To;"Teslim edilmeli; içerik aynı kalmalı. Okundu bilgisi gönderilsin mi sorusu çıkabilir.";
+BILDIRIM-037;Bildirim mesajları;Orta;Okundu bilgisi isteği: başka bir adrese;"Teslim edilmeli; içerik aynı kalmalı. Okundu bilgisi gönderilsin mi sorusu çıkabilir.";
+BILDIRIM-038;Bildirim mesajları;Orta;Okundu bilgisi isteği: Türkçe adla;"Teslim edilmeli; içerik aynı kalmalı. Okundu bilgisi gönderilsin mi sorusu çıkabilir.";
+BILDIRIM-039;Bildirim mesajları;Orta;Okundu bilgisi isteği: geçersiz adresle;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Okundu bilgisi gönderilsin mi sorusu çıkabilir.";
+BILDIRIM-040;Bildirim mesajları;Yüksek;Otomatik yanıt: izindeyim;"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-041;Bildirim mesajları;Orta;Otomatik yanıt, işaret başlığı yok;"Teslim edilmeli; içerik aynı kalmalı. Karşı taraf otomatik yanıtla döngüye girmemeli.";
+BILDIRIM-042;Bildirim mesajları;Orta;Otomatik oluşturulmuş uyarı (Auto-Submitted: auto-generated);"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-043;Bildirim mesajları;Düşük;Zamanlanmış görev çıktısı (cron);"Teslim edilmeli; içerik aynı kalmalı. Bildirim açılmalı ve okunmalı.";
+BILDIRIM-044;Bildirim mesajları;Orta;Mesaj geri çağırma (Outlook);"Teslim edilmeli; içerik aynı kalmalı. Mesaj açılmalı.";
+BILDIRIM-045;Bildirim mesajları;Orta;Sesli mesaj bildirimi;"Teslim edilmeli; içerik aynı kalmalı. Ses dosyası dinlenebilmeli.";
+BILDIRIM-046;Bildirim mesajları;Düşük;Faks bildirimi;"Teslim edilmeli; içerik aynı kalmalı. Faks resmi görünmeli.";
+BILDIRIM-047;Bildirim mesajları;Düşük;Toplu DMARC raporu;"Teslim edilmeli; içerik aynı kalmalı. Ek görünmeli.";
+BILDIRIM-048;Bildirim mesajları;Orta;Liste mesajı: bütün liste başlıkları;"Teslim edilmeli; içerik aynı kalmalı.";
+BILDIRIM-049;Bildirim mesajları;Orta;Listeden çıkma: e-posta adresi;"Teslim edilmeli; içerik aynı kalmalı. Listeden çıkma düğmesi görünebilir.";
+BILDIRIM-050;Bildirim mesajları;Yüksek;Listeden çıkma: tek tıkla;"Teslim edilmeli; içerik aynı kalmalı. Listeden çıkma düğmesi görünebilir.";
+BILDIRIM-051;Bildirim mesajları;Düşük;Listeden çıkma: açılı ayraçsız adres;"Teslim edilmeli; sunucu yapıyı düzeltebilir ama metin okunur kalmalı. Mesaj açılmalı.";
+BILDIRIM-052;Bildirim mesajları;Düşük;Liste altbilgisi eklenmiş;"Teslim edilmeli; içerik aynı kalmalı. Altbilgi görünmeli.";
+BILDIRIM-053;Bildirim mesajları;Orta;Liste özeti: on mesaj tek mesajda;"Teslim edilmeli; içerik aynı kalmalı. On mesaj da açılabilmeli.";
+BILDIRIM-054;Bildirim mesajları;Orta;Liste adına gönderilmiş, asıl gönderen Reply-To'da;"Teslim edilmeli; içerik aynı kalmalı. Yanıtla deyince ayse@ornek.test gelmeli.";
+BILDIRIM-055;Bildirim mesajları;Düşük;Toplu gönderim başlıkları (Feedback-ID, X-CSA…);"Teslim edilmeli; içerik aynı kalmalı.";

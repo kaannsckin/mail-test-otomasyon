@@ -24,6 +24,7 @@ mail_automation/
 ├── sandbox_faults.py     # Deneme ortamında açılıp kapatılan sunucu hataları
 ├── sandbox_selftest.py   # "Aracı sına": her hatayı açıp aracın yakaladığını ölçer
 ├── sandbox_api.py        # Deneme ortamının arayüz uçları (/api/sandbox/*)
+├── pool/                 # Mesaj havuzu: 13 kategoride 1167 test mesajı (liste: pool/katalog.csv)
 ├── mime_safe.py          # Bozuk mesajlarda çökmeyen MIME okuma
 ├── test_plan.yaml        # Varsayılan test planı (düzenlenebilir)
 ├── receiver.py           # IMAP alım & MIME ayrıştırma
@@ -108,6 +109,45 @@ python sandbox_server.py                              # yalnızca sunucuyu aç (
 Hesaplar: `ems@`, `gmail@`, `outlook@`, `ikinci@`, `ucuncu@deneme.test`; şifre `deneme`, TLS yok.
 Bir posta programını da bu adreslere bağlayıp mesajları orada açabilirsiniz. Deneme
 ortamındaki koşular "Deneme ortamı" etiketi alır ve gerçek sunucu koşularıyla karşılaştırılmaz.
+
+---
+
+## 📚 Mesaj Havuzu
+
+1167 mesaj; her birinin değişmeyen bir kodu (`YAPI-012`), önem derecesi ve beklenen sonucu
+vardır. Mesajlar ham bayt olarak gönderilir: bozuk olması gereken mesaj yolda "düzeltilmez".
+Tam liste Excel'de açılabilir: [`pool/katalog.csv`](pool/katalog.csv).
+
+| Kategori | Mesaj | İçinde ne var? |
+|---|---|---|
+| Bozuk yapı | 129 | Eksik/yanlış MIME sınırı, 200 kat iç içe parça, bozuk base64, yalnız LF satır sonu |
+| Bozuk başlık | 118 | Eksik ya da çift To/From/Konu, geçersiz tarih, 998/999 karakterlik satır, 100 KB başlık |
+| Türkçe karakter ve kodlama | 179 | UTF-8, ISO-8859-9, windows-1254, yanlış karakter seti beyanı, iki kez kodlanmış konu, emoji |
+| Ekler | 146 | 40+ dosya türü, zor dosya adları, bozulmuş PDF, 300 ek |
+| HTML gövde | 87 | Excel/Word yapıştırması, bülten, bozuk HTML, 102 KB sınırı |
+| Gömülü resim | 54 | İmza logoları, Outlook/Gmail/Apple düzenleri, eksik ya da çakışan `cid` |
+| Takvim | 78 | Davet, yanıt, iptal, yineleme, saat dilimi, bozuk takvim verisi |
+| Yanıt zinciri | 66 | Ynt:/RE:/FW: önekleri, alıntılar, iletilen mesajlar, konuşma başlıkları |
+| Alıcılar ve adresler | 82 | Yalnızca gizli kopya, olmayan alıcı, aynı ad farklı alan adı, 1000 alıcılı satır |
+| Boyut sınırları | 45 | 36 MB'a kadar ek, 100.000 karakterlik satır, tampon sınırına denk gelen nokta |
+| Güvenlik | 91 | Mesaj kaçakçılığı, sahte gönderen, tehlikeli uzantılar, betikli HTML, EICAR/GTUBE |
+| İmza ve şifreleme | 37 | S/MIME ve PGP; imzalı bölüm bayt düzeyinde korunmalı |
+| Bildirim mesajları | 55 | Teslim raporu, okundu bilgisi, otomatik yanıt, liste mesajı |
+
+| Beklenen | Anlamı |
+|---|---|
+| Aynı kalmalı | Teslim edilmeli, içerik birebir korunmalı |
+| Okunur kalmalı | Sunucu yapıyı düzeltebilir ama metin okunur kalmalı |
+| Teslim ya da açık ret | Ya gelmeli ya da hata koduyla reddedilmeli; sessizce kaybolmamalı |
+
+"Zararlı görünümlü" dosyaların içi düz metindir. EICAR (virüs) ve GTUBE (spam) deneme
+dizgileri yalnızca siz açarsanız gerçek sunucuya gönderilir.
+
+```bash
+python -m pool                              # kategori ve önem özeti
+python -m pool --list ek                    # bir kategorinin mesajları
+python -m pool --export cikti takvim ek     # .eml dosyaları: Outlook/Thunderbird'de açıp bakmak için
+```
 
 ---
 

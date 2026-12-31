@@ -38,6 +38,8 @@ DOMAIN = "deneme.test"
 PASSWORD = "deneme"
 SERVER_LABELS = {"ems": "Deneme EMS", "gmail": "Deneme Gmail", "outlook": "Deneme Outlook"}
 EXTRA_ACCOUNTS = ("ikinci", "ucuncu")            # çok alıcılı mesajlar için
+TWIN_ADDRESS = "gmail@baska.test"                # aynı kullanıcı adı, başka alan adı
+LOCAL_DOMAINS = (DOMAIN, TWIN_ADDRESS.rpartition("@")[2])
 DEFAULT_PORTS = {"smtp": 2525, "imap": 2143, "pop3": 2110}
 MAX_MESSAGE = 200 * 1024 * 1024
 MAX_LINE = 1 << 20
@@ -277,7 +279,7 @@ class SmtpSession(_Session):
             return
         address = match.group(1)
         if self.sandbox.mailbox(address) is None:
-            local = address.lower().endswith("@" + DOMAIN)
+            local = address.lower().rpartition("@")[2] in LOCAL_DOMAINS
             self.line("550 5.1.1 User unknown" if local else "554 5.7.1 Relay access denied")
             return
         self.recipients.append(address)
@@ -1142,8 +1144,8 @@ class Sandbox:
         self._make_boxes()
 
     def _make_boxes(self) -> None:
-        self.boxes = {f"{name}@{DOMAIN}": Mailbox(f"{name}@{DOMAIN}")
-                      for name in (*SERVER_LABELS, *EXTRA_ACCOUNTS)}
+        self.boxes = {address: Mailbox(address) for address in
+                      (*(f"{name}@{DOMAIN}" for name in (*SERVER_LABELS, *EXTRA_ACCOUNTS)), TWIN_ADDRESS)}
 
     # ── Yaşam döngüsü ────────────────────────────────────────────────
     @property
@@ -1202,7 +1204,9 @@ class Sandbox:
 
     # ── Teslim ───────────────────────────────────────────────────────
     def mailbox(self, address: str) -> Optional[Mailbox]:
-        return self.boxes.get(str(address).strip().lower())
+        """Adresin kutusu; ad+etiket@ biçimi asıl kutuya gider."""
+        local, at, domain = str(address).strip().lower().rpartition("@")
+        return self.boxes.get(f"{local.partition('+')[0]}{at}{domain}")
 
     def login(self, user: str, password: str) -> Optional[Mailbox]:
         if self.faults.hit("auth_fail") or password != PASSWORD:
@@ -1242,7 +1246,8 @@ class Sandbox:
 
         changed, edits = faults.transform(raw)
         applied += edits
-        targets = list(dict.fromkeys(str(r).lower() for r in recipients))
+        targets = {self.mailbox(r).address: r for r in reversed(recipients)}     # aynı kutuya bir kopya
+        targets = list(reversed(targets.items()))
         if len(targets) > 1 and faults.hit("drop_recipient"):
             targets = targets[:-1]
             applied.append("drop_recipient")
@@ -1264,12 +1269,12 @@ class Sandbox:
                  f"\t{formatdate(localtime=True)}\r\n")
         meta = {"pop3_hidden": hidden, "faults": applied}
         with self.lock:
-            for target in targets:
-                stored = f"Return-Path: <{sender}>\r\nDelivered-To: {target}\r\n{trace}".encode("utf-8")
+            for box, address in targets:
+                stored = f"Return-Path: <{sender}>\r\nDelivered-To: {address}\r\n{trace}".encode("utf-8")
                 for _ in range(copies):
-                    self.boxes[target].pending.append(
+                    self.boxes[box].pending.append(
                         (time.monotonic() + wait, folder, stored + changed, meta))
-                self.boxes[target].refresh()
+                self.boxes[box].refresh()
         self.log(sender, recipients, raw, "gecikmeli" if wait else "teslim", 250, applied)
         return f"250 2.0.0 OK queued as {queue_id}"
 
