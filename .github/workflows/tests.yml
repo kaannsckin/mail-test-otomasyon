@@ -27,6 +27,25 @@ jobs:
       - name: Run test suite
         run: python -m pytest --cov=. --cov-report=term-missing
 
+  windows:
+    name: Windows testleri
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-test.txt
+
+      - name: Run test suite
+        run: python -m pytest -n auto -q
+
   ui:
     name: Arayüz testleri (Playwright)
     runs-on: ubuntu-latest

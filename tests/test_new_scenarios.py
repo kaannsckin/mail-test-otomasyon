@@ -805,7 +805,7 @@ class TestAnalyzerPromptsForNewScenarios:
         with patch("analyzer.anthropic.Anthropic"):
             return MailAnalyzer("sk-ant-test")
 
-    @pytest.mark.parametrize("scenario", SUPPORTED_SCENARIOS - {"forward_chain"})
+    @pytest.mark.parametrize("scenario", sorted(SUPPORTED_SCENARIOS - {"forward_chain"}))
     def test_every_scenario_has_dedicated_checks(self, analyzer, scenario,
                                                  received_msg, combination_meta):
         # Katalog senaryoları kontrol listesini send_meta ile taşır (main.py ekler).
