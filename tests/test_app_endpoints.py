@@ -515,6 +515,20 @@ class TestConnectionMfaVariants:
             })
         smtp.login.assert_called_once_with("u@t.local", "kayitli-sifre")
 
+    def test_blank_ports_use_the_defaults(self, flask_client, saved_cfg):
+        saved_cfg(self._base(smtp_port="", imap_host="imap.t.local", imap_port=None, imap_use_ssl=False))
+        with patch("smtplib.SMTP") as smtp, patch("imaplib.IMAP4") as imap:
+            imap.return_value.select.return_value = ("OK", [b"1"])
+            r = flask_client.post("/api/config/test-connection", json={"server": "ems"})
+        assert r.get_json()["ok"] is True and "SMTP + IMAP" in r.get_json()["message"]
+        assert smtp.call_args[0][1] == 587 and imap.call_args[0][1] == 143
+
+    @pytest.mark.parametrize("fields, message", [({"username": ""}, "Kullanıcı adı boş"), ({"smtp_host": ""}, "SMTP sunucusunun adresi")])
+    def test_missing_field_is_named(self, flask_client, saved_cfg, fields, message):
+        saved_cfg(self._base(**fields))
+        r = flask_client.post("/api/config/test-connection", json={"server": "ems"})
+        assert r.get_json()["ok"] is False and message in r.get_json()["error"]
+
     def test_starttls_used_when_enabled(self, flask_client, saved_cfg):
         saved_cfg(self._base(smtp_use_tls=True))
         smtp = MagicMock()

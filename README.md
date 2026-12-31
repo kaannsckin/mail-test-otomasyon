@@ -102,7 +102,8 @@ python app.py
 # → 5000 doluysa otomatik: http://localhost:5001 (veya bir sonraki boş port)
 ```
 
-Config bilgilerini (SMTP/IMAP, API key, 2FA) doğrudan web arayüzünden girebilirsin.
+Config bilgilerini (SMTP/IMAP, API key, 2FA) doğrudan web arayüzünden girebilirsin. Yalnızca
+kullanacağın sunucuların hesabını girmen yeter; hesabı boş olanlardan geçen yollar atlanır.
 
 ---
 
@@ -894,7 +895,7 @@ python -m pytest
 python -m pytest --cov=. --cov-report=term-missing
 ```
 
-1863 test (+ 50 tarayıcı testi). GitHub Actions üzerinde her push/PR için Linux'ta Python
+1881 test (+ 54 tarayıcı testi). GitHub Actions üzerinde her push/PR için Linux'ta Python
 3.10/3.11/3.12 ile, Windows'ta 3.12 ile otomatik çalışır (`.github/workflows/tests.yml`).
 Hızlı koşu: `python -m pytest -n auto`.
 
@@ -916,7 +917,7 @@ Hızlı koşu: `python -m pytest -n auto`.
 | `test_activesync.py` | Z-Push istemcisi: WBXML kodlama, cihaz ilkesi, eşitleme, mesaj çekme/gönderme (sahte sunucu), görünüm kontrolleri |
 | `test_plan_model.py` | Test planı (kademe, etki, hatalı plan), POP3 kanalı, kanallar arası karşılaştırma, istemci başına manuel kayıt |
 | `test_scenario_checks.py` | Temel 11 senaryo deneme sunucusunda: sağlam mesaj PASS, bozulan içerik FAIL, zararsız değişiklik PASS; imzanın geçerliliği, örnek dosyalar |
-| `test_sandbox.py` | Deneme ortamı: SMTP/IMAP/POP3 sunucusu, 26 hata düğmesi, "Aracı sına" |
+| `test_sandbox.py` | Deneme ortamı: SMTP/IMAP/POP3 sunucusu, 31 hata düğmesi, "Aracı sına" |
 | `test_pool.py`, `test_pool_run.py` | Mesaj havuzu: 1167 mesajın üretimi, toplu koşu, sürdürme, güvenlik kuralları, arayüz uçları |
 | `test_mail_compare.py`, `test_malformed.py` | Alan alan karşılaştırma; bozuk mesajlarda okuma ve raporun çökmemesi |
 | `test_exe.py` | Tek dosyalık sürüm: dosyaların yeri, ikinci kopya, koşuyu durdurma, sürüm notları |
@@ -933,7 +934,7 @@ için arayüz gerçek bir tarayıcıda test edilir. Playwright kurulu değilse
 ```bash
 pip install playwright
 playwright install chromium
-python -m pytest tests/test_ui.py        # 50 test, ~1 dk
+python -m pytest tests/test_ui.py        # 54 test, ~1 dk
 ```
 
 Kapsanan kritik davranışlar:

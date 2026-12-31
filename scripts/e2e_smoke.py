@@ -34,6 +34,7 @@ from main import (  # noqa: E402
     _build_subject,
     _inline_image_tag,
     _resolve_attachment_paths,
+    load_config,
     prepare_test_files,
 )
 from message_templates import get_reply_original, get_template, resolve_inline_html  # noqa: E402
@@ -171,8 +172,7 @@ def main():
         raise SystemExit(f"HATA: bilinmeyen senaryo(lar): {unknown}")
 
     server_cfg = load_server_config(args.config, args.server)
-    with open(args.config, "r", encoding="utf-8") as f:
-        test_cfg = (yaml.safe_load(f) or {}).get("test", {})
+    test_cfg = load_config(args.config).get("test", {})
 
     prepare_test_files()
     sender = MailSender(server_cfg)

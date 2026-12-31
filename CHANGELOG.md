@@ -6,7 +6,7 @@ Windows'ta kurulum gerektirmeyen ilk sürüm. `MailTestOtomasyon-win-x64.zip` do
 klasöre çıkarın, `MailTestOtomasyon.exe` dosyasına çift tıklayın. Windows "kişisel bilgisayarınızı
 korudu" uyarısı gösterirse: *Ek bilgi* → *Yine de çalıştır* (dosya imzasızdır).
 
-- **Hesap girmeden deneme:** bilgisayarınızda açılan posta sunucusu; 26 sunucu hatası (kayıp, gecikme,
+- **Hesap girmeden deneme:** bilgisayarınızda açılan posta sunucusu; 29 sunucu hatası (kayıp, gecikme,
   ek bozma, Türkçe karakter bozma…) tek tek açılıp aracın yakaladığı görülür.
 - **Mesaj havuzu:** 13 kategoride 1167 mesaj. Bozuk yapı ve başlıklar, Türkçe karakterler, ekler,
   takvim, imzalı mesajlar, güvenlik denemeleri. Kendi `.eml` dosyalarınız da eklenebilir.

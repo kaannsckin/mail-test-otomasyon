@@ -294,6 +294,13 @@ class TestRunScenarioSkipAndErrors:
         assert res["analysis"]["summary"] == "pyOpenSSL kurulu değil"
         receiver.wait_for_message.assert_not_called()
 
+    @pytest.mark.parametrize("error, traceback", [(OSError(-2, "Name or service not known"), False), (KeyError("x"), True)])
+    def test_only_unexpected_errors_print_a_traceback(self, test_cfg, caplog, error, traceback):
+        sender = _sender_mock()
+        sender.send_plain_text.side_effect = error
+        main_mod.run_scenario("plain_text", _combo(), 0, sender, _receiver_mock(), _analyzer_mock(), test_cfg)
+        assert ("Traceback" in caplog.text) is traceback and "Gönderim hatası" in caplog.text
+
     def test_generic_send_error_returns_fail(self, test_cfg):
         sender, receiver, analyzer = _sender_mock(), _receiver_mock(), _analyzer_mock()
         sender.send_plain_text.side_effect = RuntimeError("SMTP auth reddedildi")
@@ -589,6 +596,14 @@ class TestGetServerConfig:
         with pytest.raises(ValueError):
             main_mod.get_server_config({"ems": {}}, "gmail")
 
+    def test_blank_fields_get_the_values_the_form_shows(self):
+        ems = {"smtp_host": "h", "smtp_port": "", "imap_host": "h", "imap_port": None, "username": "a@b.test", "test_address": ""}
+        account = main_mod.get_server_config({"ems": ems}, "EMS")
+        assert (account["smtp_port"], account["imap_port"], account["test_address"]) == (587, 993, "a@b.test")
+        assert ems["smtp_port"] == ems["test_address"] == ""             # kayıtlı ayar değişmez
+        account = main_mod.get_server_config({"ems": {**ems, "smtp_use_ssl": True, "imap_use_ssl": False}}, "EMS")
+        assert (account["smtp_port"], account["imap_port"]) == (465, 143)
+
 
 # ═══════════════════════════════════════════════════════════════════
 #  main() CLI akışı
@@ -607,6 +622,7 @@ def cli_env(tmp_path, monkeypatch, full_config):
     cfg["logging"] = {"level": "WARNING", "file": str(tmp_path / "t.log")}
     cfg_path.write_text(yaml.dump(cfg, allow_unicode=True), encoding="utf-8")
     monkeypatch.setattr(main_mod, "setup_logging", lambda c: None)
+    monkeypatch.setattr(main_mod, "check_connection", lambda c: {"ok": True, "model": "model", "seconds": 0.1})
     monkeypatch.setattr(main_mod.time, "sleep", lambda *a, **k: None)
     return cfg_path
 
@@ -614,6 +630,64 @@ def cli_env(tmp_path, monkeypatch, full_config):
 def _run_cli(argv):
     with patch.object(sys, "argv", ["main.py"] + argv):
         main_mod.main()
+
+
+class TestAccounts:
+    """Arayüz boş alanları da kaydeder: hesap girilmeden de koşu başlatılabilir."""
+
+    BLANK = {"username": "", "password": "", "test_address": ""}
+
+    @pytest.fixture
+    def accounts(self, cli_env):
+        def change(**sections) -> list:
+            config = yaml.safe_load(cli_env.read_text(encoding="utf-8"))
+            for name, fields in sections.items():
+                config[name].update(fields)
+            cli_env.write_text(yaml.dump(config, allow_unicode=True), encoding="utf-8")
+            return ["--config", str(cli_env), "--scenario", "plain_text"]
+        return change
+
+    @staticmethod
+    def run(argv) -> tuple:
+        """(çıkış kodu, koşulan senaryo sayısı, rapordaki sonuçlar)"""
+        with patch.object(main_mod, "run_scenario", return_value={"analysis": {"passed": True}}) as scenario, \
+             patch("run_output.generate_html_report") as html, patch("run_output.generate_csv_results"):
+            try:
+                _run_cli(argv)
+                code = main_mod.EXIT_OK
+            except SystemExit as stop:
+                code = stop.code
+        return code, scenario.call_count, html.call_args[0][0] if html.called else None
+
+    @pytest.mark.parametrize("extra", [[], ["--dry-run"]])
+    def test_nothing_entered_stops_with_one_message(self, accounts, caplog, extra):
+        argv = accounts(ems=self.BLANK, gmail=self.BLANK, outlook=self.BLANK)
+        assert self.run(argv + extra) == (main_mod.EXIT_ERROR, 0, None)
+        errors = [r.getMessage() for r in caplog.records if r.levelname == "ERROR"]
+        assert len(errors) == 1 and errors[0].startswith("Hesap girilmemiş: ") and "deneme ortamını" in errors[0]
+
+    def test_routes_of_a_missing_account_are_skipped(self, accounts, caplog):
+        code, calls, results = self.run(accounts(outlook=self.BLANK))
+        skipped = [r for r in results if r.get("skipped")]
+        assert code == main_mod.EXIT_OK and len(results) == 18 and 0 < len(skipped) == 18 - calls
+        assert {r["analysis"]["summary"] for r in skipped} == {"Outlook hesabı girilmemiş; bu yol denenmedi."}
+        assert all("Outlook/" in r["combination"] for r in skipped)
+        assert f"Hesap girilmemiş: Outlook. Bu sunuculardan geçen {len(skipped)} yol denenmeyecek." in caplog.text
+
+    @pytest.mark.parametrize("fields, message", [
+        ({"smtp_host": ""}, "SMTP sunucusunun adresi girilmemiş"), ({"imap_host": " "}, "IMAP sunucusunun adresi girilmemiş"),
+        ({"username": "ali", "test_address": ""}, "Test adresi girilmemiş")])
+    def test_missing_field_of_a_half_filled_account_is_named(self, accounts, fields, message):
+        code, calls, results = self.run(accounts(ems=fields))
+        failed = [r["analysis"]["summary"] for r in results if r["analysis"]["passed"] is False]
+        assert code == main_mod.EXIT_TEST_FAILURES and 0 < len(failed) == 18 - calls
+        assert all("config hatası" in summary and message in summary for summary in failed)
+
+    def test_connection_check_leaves_missing_accounts_out(self, accounts, caplog):
+        with patch.object(main_mod, "MailSender") as sender, patch.object(main_mod, "MailReceiver"):
+            _run_cli([*accounts(outlook=self.BLANK), "--dry-run"])
+        assert {call.args[0]["label"] for call in sender.call_args_list} == {"EMS", "Gmail"}
+        assert "Outlook hesabı girilmemiş, denenmedi" in caplog.text
 
 
 class TestMainCli:

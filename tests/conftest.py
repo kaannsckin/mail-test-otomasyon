@@ -4,6 +4,7 @@ Gerçek ağ bağlantısı olmadan tüm testler çalışır.
 """
 
 import json
+import socket
 import sys
 import email
 import queue
@@ -19,6 +20,22 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 
 # ── Sabitler / fixtures ──────────────────────────────────────────────
+
+@pytest.fixture(autouse=True)
+def _offline(monkeypatch):
+    """Dış ağa çıkmak isteyen test kalır (kod hatayı yutsa bile)."""
+    lookup, outside = socket.getaddrinfo, []
+
+    def getaddrinfo(host, *args, **kwargs):
+        name = host.decode() if isinstance(host, bytes) else host or "localhost"
+        if name != "localhost" and not name.startswith(("127.", "0.0.0.0", "::")):
+            outside.append(name)
+            raise socket.gaierror(socket.EAI_NONAME, "testlerde dış ağ kapalı")
+        return lookup(host, *args, **kwargs)
+    monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
+    yield
+    assert not outside, f"test dış ağa çıkmak istedi: {outside}"
+
 
 @pytest.fixture
 def project_root():

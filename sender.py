@@ -25,7 +25,7 @@ import shutil
 from typing import Optional
 
 from auth_manager import generate_totp, mfa_manager
-from mail_transport import SMTPLoginDisconnected, smtp_connect, smtp_login
+from mail_transport import SMTPLoginDisconnected, host_of, smtp_connect, smtp_login
 
 # Kablo üzerinde CRLF — compat32 davranışı aynen korunur, yalnız satır sonu değişir.
 SMTP_POLICY = compat32.clone(linesep="\r\n")
@@ -179,7 +179,7 @@ def _close_quietly(smtp) -> None:
 class MailSender:
     def __init__(self, server_config: dict):
         self.config = server_config
-        self.host = server_config["smtp_host"]
+        self.host = host_of(server_config, "smtp_host", "SMTP")
         self.port = server_config["smtp_port"]
         self.use_tls = server_config.get("smtp_use_tls", True)
         # YAML'da 'password: 123456' int olarak okunur; smtplib str ister.

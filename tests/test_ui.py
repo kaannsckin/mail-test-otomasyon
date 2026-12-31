@@ -164,6 +164,17 @@ class TestNavigation:
         cls = ui.get_attribute('.nav-item[data-page="config"]', "class")
         assert "active" in cls
 
+    @pytest.mark.parametrize("height", [650, 480])
+    def test_top_bar_stays_on_small_screens(self, ui, height):
+        """Menü ekrandan uzunken scrollIntoView dış çerçeveyi kaydırıp üst çubuğu gizliyordu."""
+        ui.set_viewport_size({"width": 1366, "height": height})
+        ui.click('.nav-item[data-page="guide"]')
+        ui.evaluate("[...document.querySelectorAll('.guide-toc-item')].at(-1).click()")
+        ui.wait_for_function("document.querySelector('.content').scrollTop > 0")
+        ui.wait_for_timeout(700)                              # yumuşak kaydırma bitsin
+        assert ui.evaluate("document.querySelector('.topbar').getBoundingClientRect().top") == 0
+        assert ui.evaluate("document.querySelector('.sidebar-footer').getBoundingClientRect().bottom") <= height
+
     def test_server_tabs_switch_panels(self, ui):
         ui.click('.nav-item[data-page="config"]')
         assert ui.is_visible("#srv-ems")
@@ -272,6 +283,24 @@ class TestConfigForm:
         assert page.input_value("#test_wait_seconds") == "42"
         assert page.input_value("#test_subject_prefix") == "[KURUM]"
         context.close()
+
+    def test_missing_fields_keep_their_defaults(self, browser, live_server, tmp_path, monkeypatch):
+        """Elle yazılmış ya da içe aktarılmış dosyada eksik olan alan, kaydedince boş ya da 0 yazılmaz."""
+        monkeypatch.setattr(app_mod, "CONFIG_PATH", tmp_path / "config.yaml")
+        _write_config(tmp_path, {"ems": {"smtp_host": "h"}, "test": {"max_retries": 7, "test_image_path": ""}})
+        context, page = _open(browser, live_server)
+        try:
+            page.wait_for_function("document.getElementById('ems_smtp_host').value === 'h'")
+            assert page.evaluate("saveConfig(true)")
+            saved = yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))
+            assert saved["gmail"]["smtp_host"] == "smtp.gmail.com" and saved["gmail"]["imap_port"] == 993
+            assert saved["test"] | {"wait_seconds": 15, "max_retries": 7, "test_image_path": "test_files/test_image.png",
+                                    "test_attachment_path": "test_files/test_document.pdf"} == saved["test"]
+            page.evaluate("document.getElementById('test_wait_seconds').value = ''")
+            assert page.evaluate("saveConfig(true)")
+            assert yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))["test"]["wait_seconds"] == ""
+        finally:
+            context.close()
 
     def test_save_shows_success_toast(self, ui):
         ui.click('.nav-item[data-page="config"]')
@@ -448,6 +477,12 @@ class TestSandboxUi:
         assert "Ek silme" in ui.inner_text("#sbEvents")
         ui.click("#sbToggle")
         ui.wait_for_function("document.getElementById('sbState').textContent === 'Kapalı'")
+
+    def test_quick_start_without_accounts_says_why(self, ui):
+        ui.click("#quickRunBtn")
+        ui.wait_for_selector("#runWhat:has-text('Koşu tamamlanamadı')", timeout=30000)
+        reason = ui.inner_text("#runDetail")
+        assert reason.startswith("Hesap girilmemiş: ") and "deneme ortamını seçin" in reason
 
     def test_fault_value_and_frequency_saved(self, ui):
         ui.click('.nav-item[data-page="sandbox"]')

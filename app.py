@@ -3,7 +3,7 @@ app.py — Mail Otomasyon Web Arayüzü (Flask)
 Çalıştır: python app.py  →  http://localhost:5000 (boşsa) / otomatik alternatif port
 """
 
-import errno, hashlib, hmac, ipaddress, json, logging, os, socket, subprocess, sys, threading, time, uuid
+import errno, hashlib, hmac, ipaddress, json, logging, os, re, socket, subprocess, sys, threading, time, uuid
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -44,12 +44,14 @@ from scenario_catalog import (  # noqa: E402
     scenario_label,
 )
 
+ERROR_LINE = re.compile(r"(?:^\[HATA\]|\[(?:ERROR|CRITICAL)\] [\w.]+:) (.+)")   # main.py'nin hata satırları
 run_state = {
     "running": False,
     "process": None,
     "run_id": None,
     "kind": "",             # senaryo | havuz | baglanti | temizlik
     "progress": None,       # {done, total, passed, failed, skipped, phase, current}
+    "error": "",            # koşunun son hata satırı
     "stopped": False,
     "pump_done": True,      # log okuyucu bu koşunun son satırını dosyaya yazdı mı
     "started_at": None,
@@ -608,8 +610,8 @@ def _login_with_code(do_login, auth_method: str, username: str, password: str, c
 @app.route("/api/config/test-connection", methods=["POST"])
 def test_connection():
     import imaplib, smtplib
-    from mail_transport import (Deadline, explain_connection_error, imap_connect, imap_login,
-                                smtp_connect, smtp_login)
+    from mail_transport import (Deadline, NoAccount, complete_account, explain_connection_error, imap_connect,
+                                imap_login, smtp_connect, smtp_login)
 
     body       = _json_body()
     server_key = str(body.get("server") or "")
@@ -650,9 +652,13 @@ def test_connection():
                 "error": "2FA kodu gerekli",
             })
 
+    try:
+        sc = complete_account(sc, label)
+    except NoAccount:
+        return jsonify({"ok": False, "error": "Kullanıcı adı boş — formda kullanıcı adını girin"})
     username, password = sc.get("username", ""), sc.get("password", "")
-    if not sc.get("smtp_host") or not sc.get("smtp_port"):
-        return jsonify({"ok": False, "error": "SMTP sunucu adı ve portu gerekli"})
+    if not sc.get("smtp_host"):
+        return jsonify({"ok": False, "error": "SMTP sunucusunun adresi gerekli"})
     if not password and auth_method != "otp_only":
         return jsonify({"ok": False, "error": "Şifre boş — formda şifreyi girin"})
 
@@ -672,7 +678,7 @@ def test_connection():
                 pass
 
         imap_note = ""
-        if sc.get("imap_host") and sc.get("imap_port"):
+        if sc.get("imap_host"):
             if auth_method == "otp_only" and not totp_secret:
                 imap_note = " (IMAP, tek kullanımlık kod yeniden kullanılamayacağı için test edilmedi)"
             else:
@@ -1080,7 +1086,7 @@ def start_run():
         except OSError as e:
             return jsonify({"ok": False, "error": f"Test süreci başlatılamadı: {e}"}), 500
         run_state.update({"pump_done": False, "running": True, "process": proc,
-                          "run_id": run_id, "kind": kind, "progress": None,
+                          "run_id": run_id, "kind": kind, "progress": None, "error": "",
                           "stopped": False, "log_file": str(log_file),
                           "started_at": datetime.now().isoformat(),
                           "finished_at": None, "exit_code": None})
@@ -1096,6 +1102,9 @@ def start_run():
                         if run_state.get("run_id") == run_id:
                             run_state["progress"] = progress
                         continue
+                    error = ERROR_LINE.search(line)
+                    if error and run_state.get("run_id") == run_id:
+                        run_state["error"] = error[1].strip()
                     lf.write(line.rstrip() + "\n")
                     lf.flush()
         except Exception as e:  # noqa: BLE001 — log okuyucu asla sessizce ölmesin
@@ -1146,7 +1155,7 @@ def run_status():
     return jsonify({"running": run_state["running"], "started_at": run_state["started_at"],
                     "finished_at": run_state["finished_at"], "exit_code": run_state["exit_code"],
                     "stopped": run_state.get("stopped", False), "kind": run_state["kind"],
-                    "progress": run_state["progress"]})
+                    "progress": run_state["progress"], "error": run_state["error"]})
 
 @app.route("/api/run/logs")
 def poll_logs():

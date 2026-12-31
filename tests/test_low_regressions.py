@@ -267,6 +267,17 @@ class TestAliasConsistency:
         p.write_text("ems: {smtp_host: h}\ntest:\n", encoding="utf-8")
         assert main_mod.load_config(str(p)) == {"ems": {"smtp_host": "h"}, "test": {}}
 
+    def test_blank_test_fields_count_as_missing(self, tmp_path, monkeypatch):
+        # Arayüz boş alanları da kaydeder; '' ek yolu "." klasörünü ek sanıyordu.
+        p = tmp_path / "c.yaml"
+        p.write_text("test: {test_attachment_path: '', test_image_path: , wait_seconds: 0, evidence: false}\n", encoding="utf-8")
+        test = main_mod.load_config(str(p))["test"]
+        assert test == {"wait_seconds": 0, "evidence": False}
+        monkeypatch.chdir(tmp_path)
+        main_mod.prepare_test_files()
+        assert main_mod._resolve_attachment_paths(test) == [str(Path("test_files/test_document.pdf"))]
+        assert main_mod._resolve_attachment_paths({"test_attachment_path": "test_files"}) == []       # klasör ek olamaz
+
 
 # ═══════════════════════════════════════════════════════════════════
 #  Bağlantı testi toplam süre sınırı

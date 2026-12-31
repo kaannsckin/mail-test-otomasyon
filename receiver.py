@@ -16,7 +16,7 @@ from typing import Optional
 import mime_safe
 from auth_manager import generate_totp, mfa_manager
 from imap_folders import find_in_junk
-from mail_transport import imap_connect, imap_login, pop3_connect
+from mail_transport import host_of, imap_connect, imap_login, pop3_connect
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +30,7 @@ def _interactive_mfa_enabled() -> bool:
 class MailReceiver:
     def __init__(self, server_config: dict):
         self.config = server_config
-        self.host = server_config["imap_host"]
+        self.host = host_of(server_config, "imap_host", "IMAP")
         self.port = server_config["imap_port"]
         self.use_ssl = server_config.get("imap_use_ssl", True)
         # YAML'da 'password: 123456' int olarak okunur; imaplib str ister.

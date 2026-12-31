@@ -210,6 +210,10 @@ def drive(program: Program, data: Path, ai: FakeAi) -> None:
     page = program.api("/")
     check("Arayüz sayfası geliyor, komutlar exe'ye göre", f"{exe.name} test --sandbox" in page, f"{len(page) // 1024} KB")
     check("Veri klasörü exe'nin yanında", data.is_dir(), data)
+    program.api("/api/config", {"config": {name: {"username": ""} for name in ("ems", "gmail", "outlook")}})
+    first = program.run(30, environment="")
+    check("Hesap girilmeden başlatılan koşu durup nedenini yazıyor", first["exit_code"] == 1 and "Hesap girilmemiş" in first["error"],
+          f"{first['error']} · {first['seconds']} sn")
     saved = program.api("/api/config", {"config": {"ems": {"smtp_host": "ems.ornek.test", "username": "ğüş@ornek.test", "password": "gizli-ığüşöç"},
                                                    "analysis": {"provider": "none"}}})
     check("Ayar kaydediliyor", saved["ok"] and "gizli-ığüşöç" in (data / "config.yaml").read_text(encoding="utf-8"), saved.get("error", ""))

@@ -450,6 +450,38 @@ def control_chars(value) -> list:
     return sorted({f"\\x{ord(c):02x}" for c in str(value or "") if ord(c) < 32 or ord(c) == 127})
 
 
+ACCOUNT_HINT = ("Konfigürasyon sayfasında (config.yaml) hesabı girin ya da hesapsız denemek için deneme ortamını "
+                "seçin (--sandbox).")
+
+
+class NoAccount(ValueError):
+    """Sunucunun hesabı boş bırakılmış."""
+
+
+def complete_account(server_config: Optional[dict], name: str = "Sunucu") -> dict:
+    """Boş alanları varsayılanlarıyla doldurulmuş sunucu ayarları; hesap hiç girilmemişse NoAccount.
+
+    Arayüz boş alanları da kaydeder: portlar formda silik yazıyla görünür (587, 993), test
+    adresi de çoğunlukla kullanıcı adıyla aynı olduğu için boş bırakılır.
+    """
+    sc = dict(server_config or {})
+    username, address = (str(sc.get(key) or "").strip() for key in ("username", "test_address"))
+    if not username and not address:
+        raise NoAccount(f"{name} hesabı girilmemiş")
+    sc["test_address"] = address or (username if "@" in username else "")
+    sc["smtp_port"] = sc.get("smtp_port") or (465 if _as_bool(sc.get("smtp_use_ssl"), False) else 587)
+    sc["imap_port"] = sc.get("imap_port") or (993 if _as_bool(sc.get("imap_use_ssl"), True) else 143)
+    return sc
+
+
+def host_of(server_config: dict, key: str, protocol: str) -> str:
+    """Sunucu adı. Boş ad anlaşılmaz bir DNS hatası verir, Windows'ta ise bu bilgisayar sayılır."""
+    host = str(server_config[key] or "").strip()
+    if not host:
+        raise ValueError(f"{server_config.get('label') or 'Sunucu'}: {protocol} sunucusunun adresi girilmemiş")
+    return host
+
+
 def credential_problem(server_config: dict) -> Optional[str]:
     """Bağlanmadan önce yakalanabilen kimlik bilgisi hatası (yoksa None)."""
     for key, label in (("password", "Şifre"), ("username", "Kullanıcı adı")):

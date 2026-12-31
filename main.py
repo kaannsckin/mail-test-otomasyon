@@ -32,7 +32,8 @@ from pathlib import Path
 # Proje modülleri
 from csv_parser import parse_csv, TestCombination, SUPPORTED_SCENARIOS
 from mail_transport import (
-    SMTPLoginDisconnected, credential_problem, explain_connection_error, resolve_path,
+    ACCOUNT_HINT, NoAccount, SMTPLoginDisconnected, complete_account, credential_problem, explain_connection_error,
+    resolve_path,
 )
 from sender import MailSender, error_text
 from receiver import MailReceiver, receiver_for
@@ -134,6 +135,7 @@ logger = logging.getLogger(__name__)
 # ------------------------------------------------------------------ #
 #  Server config resolver
 # ------------------------------------------------------------------ #
+SERVER_NAMES = {"ems": "EMS", "gmail": "Gmail", "outlook": "Outlook"}
 SERVER_KEY_MAP = {
     "ems": "ems",
     "gmail": "gmail",
@@ -144,11 +146,25 @@ def get_server_config(config: dict, server_name: str) -> dict:
     key = SERVER_KEY_MAP.get(server_name.lower())
     if not key or key not in config:
         raise ValueError(f"Bilinmeyen sunucu: {server_name}. config.yaml'da tanımlı değil.")
-    problem = credential_problem(config[key] or {})
+    section = complete_account(config[key], SERVER_NAMES[key])
+    # Bozuk şifreyle bağlanmak hem anlamsız hem kurumsal hesabı kilitleyebilir.
+    problem = credential_problem(section) or ("" if section["test_address"] else "Test adresi girilmemiş")
     if problem:
-        # Bozuk şifreyle bağlanmak hem anlamsız hem kurumsal hesabı kilitleyebilir.
         raise ValueError(f"{server_name}: {problem}")
-    return config[key]
+    return section
+
+
+def _without_account(config: dict, combinations: list) -> list:
+    """Bu yollarda geçen ama hesabı boş bırakılmış sunucular."""
+    names = []
+    for name in dict.fromkeys(name for c in combinations for name in (c.sender_server, c.receiver_server)):
+        try:
+            get_server_config(config, name)
+        except NoAccount:
+            names.append(name)
+        except ValueError:
+            pass                                  # yolun kendi hatası olarak raporlanır
+    return names
 
 
 class _NoAliasLoader(yaml.SafeLoader):
@@ -165,7 +181,8 @@ class _NoAliasLoader(yaml.SafeLoader):
 
 def load_config(path: str) -> dict:
     """config.yaml'ı okur; boş bölümleri {} yapar (``test:`` altı boş kalsa da
-    çökmesin). Kök sözlük değilse ValueError."""
+    çökmesin). Arayüz boş alanları da kaydeder: ``test`` bölümünde boş değer
+    yazılmamış sayılır, varsayılanı geçerli olur. Kök sözlük değilse ValueError."""
     with open(path, "r", encoding="utf-8") as f:
         try:
             config = yaml.load(f, Loader=_NoAliasLoader) or {}  # noqa: S506 — SafeLoader türevi
@@ -177,7 +194,10 @@ def load_config(path: str) -> dict:
             raise
     if not isinstance(config, dict):
         raise ValueError("config.yaml kökü 'anahtar: değer' yapısında olmalı")
-    return {k: (v if v is not None else {}) for k, v in config.items()}
+    config = {k: (v if v is not None else {}) for k, v in config.items()}
+    if isinstance(config.get("test"), dict):
+        config["test"] = {k: v for k, v in config["test"].items() if v not in ("", None)}
+    return config
 
 
 def _num(value, default, cast=int):
@@ -310,9 +330,9 @@ def _resolve_attachment_paths(test_config: dict) -> list[str]:
     resolved: list[str] = []
     for raw in raw_list:
         p = Path(raw)
-        if p.exists():
+        if p.is_file():
             resolved.append(str(p))
-        elif (repo_root / p).exists():
+        elif (repo_root / p).is_file():
             resolved.append(str(repo_root / p))
         else:
             logger.warning(f"Ek dosya bulunamadı: {raw}")
@@ -400,7 +420,7 @@ def _missing_configured_attachments(test_config: dict, scenario_key: str) -> lis
         elif test_config.get("test_attachment_path"):
             raw = [test_config["test_attachment_path"]]
     return [str(r) for r in raw
-            if not (Path(str(r)).exists() or (repo_root / str(r)).exists())]
+            if not (Path(str(r)).is_file() or (repo_root / str(r)).is_file())]
 
 
 def _resolve_multi_attachment_paths(test_config: dict) -> list[str]:
@@ -417,9 +437,9 @@ def _resolve_multi_attachment_paths(test_config: dict) -> list[str]:
         resolved = []
         for raw in explicit:
             p = Path(raw)
-            if p.exists():
+            if p.is_file():
                 resolved.append(str(p))
-            elif (repo_root / p).exists():
+            elif (repo_root / p).is_file():
                 resolved.append(str(repo_root / p))
             else:
                 logger.warning(f"Çoklu ek dosyası bulunamadı: {raw}")
@@ -843,7 +863,7 @@ def _run_scenario(
 
     except Exception as e:
         reason = error_text(e)
-        logger.error(f"Gönderim hatası ({scenario_key}): {reason}", exc_info=True)
+        logger.error(f"Gönderim hatası ({scenario_key}): {reason}", exc_info=not isinstance(e, OSError))
         hint = explain_connection_error(e, getattr(sender, "config", None))
         if hint:
             logger.error(f"💡 {hint}")
@@ -1224,6 +1244,15 @@ def main():
             logger.info(f"Seçili kombinasyon #{i}: {c.label}")
     combinations = [c for _, c in indexed]
 
+    absent = _without_account(config, combinations)
+    if absent:
+        left_out = sum(c.sender_server in absent or c.receiver_server in absent for c in combinations)
+        names = ", ".join(absent)
+        if left_out == len(combinations):
+            logger.error(f"Hesap girilmemiş: {names}. {ACCOUNT_HINT}")
+            sys.exit(EXIT_ERROR)
+        logger.warning(f"Hesap girilmemiş: {names}. Bu sunuculardan geçen {left_out} yol denenmeyecek.")
+
     _listen_for_stop()
 
     # Dry-run
@@ -1294,6 +1323,9 @@ def _dry_run(config: dict, combinations: list) -> None:
             checked.add(server_name)
             try:
                 sc = get_server_config(config, server_name)
+            except NoAccount as e:
+                logger.warning(f"  ⏭ {e}, denenmedi")
+                continue
             except ValueError as e:
                 failures += 1
                 logger.error(f"  ❌ {server_name}: {e}")
@@ -1345,7 +1377,7 @@ def _dry_run(config: dict, combinations: list) -> None:
     if failures:
         logger.error(f"DRY RUN: {failures} bağlantı başarısız.")
         sys.exit(EXIT_TEST_FAILURES)
-    logger.info("DRY RUN: tüm bağlantılar başarılı.")
+    logger.info("DRY RUN: denenen bağlantılar başarılı.")
 
 
 def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
@@ -1418,6 +1450,12 @@ def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
                             continue
                         extra.append((ch, receiver_for(receiver_config, ch)))
                     receiver.extra_channels = extra
+            except NoAccount as e:
+                test_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                for sc_key in scenarios_to_run:
+                    _record(_identify(_skipped_result(combo, sc_key, test_time, f"{e}; bu yol denenmedi."),
+                                      sc_key, combo), combo_idx)
+                continue
             except (ValueError, KeyError, TypeError) as e:
                 # Kombinasyon çalıştırılamıyor — senaryoları sessizce düşmesin,
                 # her biri FAIL satırı olarak rapora ve çıkış koduna yansısın.

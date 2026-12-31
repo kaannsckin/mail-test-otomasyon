@@ -154,6 +154,16 @@ class TestStart:
         assert client.get("/api/run/status").get_json()["progress"] is None       # önceki koşununki kalmaz
 
 
+    def test_last_error_reaches_the_status(self, client):
+        line = "2026-12-31 10:00:00,000 [{}] {}: {}\n".format
+        start(client, {}, [line("ERROR", "main", "ilk"), line("ERROR", "pool.command", "Hesap: girilmemiş"), line("INFO", "main", "son")], code=1)
+        assert client.get("/api/run/status").get_json()["error"] == "Hesap: girilmemiş"
+        start(client, {}, ["[HATA] Config okunamadı: x\n", "devamı\n"], code=1)
+        assert client.get("/api/run/status").get_json()["error"] == "Config okunamadı: x"
+        start(client, {})
+        assert client.get("/api/run/status").get_json()["error"] == ""           # önceki koşununki kalmaz
+
+
 class TestProgressLines:
 
     def test_only_the_web_interface_asks_for_them(self, tmp_path, capsys, monkeypatch):

@@ -512,6 +512,19 @@ class TestCommandLine:
         assert cli("--pool-resume") == cli("--pool-failed") == cli("--pool", "yok-boyle") == cli("--pool", "kendi") == 1
         assert cli("--pool", "imza", "--combo", "1") == 1 and not Path("reports/test_results.json").exists()
 
+    @pytest.mark.parametrize("command", [["--pool", "imza"], ["--pool", "imza", "--dry-run"], ["--pool-clean"]])
+    def test_missing_account_is_said_once(self, tmp_path, monkeypatch, caplog, command):
+        logging.disable(logging.NOTSET)
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(main_mod, "setup_logging", lambda config: None)
+        Path("config.yaml").write_text("ems: {smtp_host: '', imap_host: '', username: '', test_address: ''}\n", encoding="utf-8")
+        monkeypatch.setattr(sys, "argv", ["main.py", *command])
+        with pytest.raises(SystemExit) as stop:
+            main_mod.main()
+        errors = [r.getMessage() for r in caplog.records if r.levelname == "ERROR"]
+        assert stop.value.code == 1 and len(errors) == 1 and errors[0].startswith("EMS hesabı girilmemiş. Konfigürasyon")
+        assert not Path("reports/test_results.json").exists()
+
     def test_dry_run_sends_nothing(self, cli, sandbox):
         assert cli("--pool", "imza", "--dry-run") == 0 and not sandbox.events
 

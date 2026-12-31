@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 import run_history
-from mail_transport import explain_connection_error
+from mail_transport import ACCOUNT_HINT, NoAccount, explain_connection_error
 from pool.boxes import Box, BoxError, PopBox
 from pool.core import CATEGORIES, SEVERITIES, load_cases, select_cases, selection_label, user_cases
 from pool.runner import EXTRA_BOXES, JOURNAL, Journal, Options, PoolRun, pool_runs
@@ -161,6 +161,8 @@ def run_pool(args, config: dict, server: Callable[[str], dict]) -> int:
     """Havuz komutunu yürütür; çıkış kodunu döndürür. ``server``: ad → sunucu ayarları."""
     try:
         return _run_pool(args, config, server)
+    except NoAccount as e:
+        logger.error(f"{e}. {ACCOUNT_HINT}")
     except ValueError as e:
         logger.error(str(e))
     except OSError as e:                         # koşu dizini açılamadı

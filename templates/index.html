@@ -28,7 +28,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
 .logo-icon{font-size:28px}
 .logo-title{font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-top:8px;line-height:1.2}
 .logo-sub{font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:3px}
-nav{flex:1;padding:12px 0}
+/* Menü sığmazsa kendi içinde kayar; dış çerçeve taşarsa scrollIntoView üst çubuğu geri dönülmez biçimde gizler. */
+nav{flex:1;min-height:0;overflow-y:auto;padding:12px 0}
 .nav-item{display:flex;align-items:center;gap:10px;padding:11px 20px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);border-left:3px solid transparent;transition:all .2s;user-select:none}
 .nav-item:hover{color:var(--text);background:rgba(0,212,255,.05)}
 .nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(0,212,255,.08)}
@@ -37,6 +38,8 @@ nav{flex:1;padding:12px 0}
 .status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:6px;transition:background .3s}
 .status-dot.running{background:var(--accent2);animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+@media (max-height:700px){.logo{padding:14px 20px 12px}.nav-item{padding:8px 20px}}
 
 /* MAIN */
 .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
@@ -1129,8 +1132,8 @@ function lsSave(cfg) {
 }
 // Form değerlerini döndürür — secret'lar boş/maskeliyse backend dosyadaki
 // kayıtlı değeri kullanır (localStorage'dan secret birleştirme YAPILMAZ).
-// Boş port alanı "" gönderilir (eskiden +"" → 0 gidiyor, sunucu 400 veriyordu).
-function portVal(id) {
+// Boş sayı alanı "" gönderilir, varsayılanı geçerli olur (+"" → 0 olurdu).
+function numVal(id) {
   const el = document.getElementById(id);
   const v = el ? String(el.value).trim() : '';
   return v === '' ? '' : +v;
@@ -1274,7 +1277,9 @@ function showSecretClearButtons() {
 
 function fillForm(c) {
   SECRET_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) delete el.dataset.clear; });
-  const set = (id, v) => { const el = document.getElementById(id); if (!el) return; el.type === 'checkbox' ? el.checked = !!v : el.value = v ?? ''; };
+  // Dosyada olmayan ya da boş alan, formdaki varsayılanını (value="…") gösterir; yoksa kaydedince boş ya da 0 yazılırdı.
+  const set = (id, v) => { const el = document.getElementById(id); if (!el) return;
+    el.type === 'checkbox' ? el.checked = !!v : el.value = (v ?? '') === '' ? el.defaultValue ?? '' : v; };
   for (const s of ['ems','gmail','outlook']) {
     const d = c[s] || {};
     set(`${s}_smtp_host`, d.smtp_host); set(`${s}_smtp_port`, d.smtp_port);
@@ -1358,14 +1363,14 @@ function buildConfig() {
   const cfg = {};
   for (const s of ['ems','gmail','outlook']) {
     cfg[s] = {
-      smtp_host: g(`${s}_smtp_host`), smtp_port: portVal(`${s}_smtp_port`),
+      smtp_host: g(`${s}_smtp_host`), smtp_port: numVal(`${s}_smtp_port`),
       // Gmail/Outlook için TLS bayrakları formda yok: gönderilmez ki config'te
       // elle ayarlanmış değerler her kayıtta ezilmesin (varsayılanlar zaten açık).
       ...(s === 'ems' ? { smtp_use_tls: gb('ems_smtp_use_tls'), imap_use_ssl: gb('ems_imap_use_ssl'),
                           smtp_use_ssl: gb('ems_smtp_use_ssl'), tls_verify: gb('ems_tls_verify'),
                           tls_ca_file: g('ems_tls_ca_file').trim(), pop_host: g('ems_pop_host').trim(),
-                          pop_port: portVal('ems_pop_port'), pop_use_ssl: gb('ems_pop_use_ssl') } : {}),
-      imap_host: g(`${s}_imap_host`), imap_port: portVal(`${s}_imap_port`),
+                          pop_port: numVal('ems_pop_port'), pop_use_ssl: gb('ems_pop_use_ssl') } : {}),
+      imap_host: g(`${s}_imap_host`), imap_port: numVal(`${s}_imap_port`),
       username: g(`${s}_username`),
       password: sec(`${s}_password`),
       test_address: g(`${s}_test_address`),
@@ -1390,13 +1395,13 @@ function buildConfig() {
     model: g('gemini_model').trim() || 'gemini-flash-latest',
   };
   cfg.test = {
-    wait_seconds: +g('test_wait_seconds'), max_retries: +g('test_max_retries'),
-    retry_interval: +g('test_retry_interval'), subject_prefix: g('test_subject_prefix'),
+    wait_seconds: numVal('test_wait_seconds'), max_retries: numVal('test_max_retries'),
+    retry_interval: numVal('test_retry_interval'), subject_prefix: g('test_subject_prefix'),
     test_attachment_path: g('test_attachment_path'), test_image_path: g('test_image_path'),
     csv_input: g('test_csv_input'),
     report_output: 'reports/test_report.html', results_csv: 'reports/test_results.csv',
   };
-  cfg.pool = {route: `${g('pool_from')}:${g('pool_to')}`, keep: g('pool_keep'), wait_seconds: portVal('pool_wait_seconds'), pop3: g('pool_pop3')};
+  cfg.pool = {route: `${g('pool_from')}:${g('pool_to')}`, keep: g('pool_keep'), wait_seconds: numVal('pool_wait_seconds'), pop3: g('pool_pop3')};
   for (const box of POOL_BOXES) {
     cfg.pool[`${box}_address`] = g(`pool_${box}_address`).trim();
     cfg.pool[`${box}_password`] = sec(`pool_${box}_password`);
@@ -1946,7 +1951,7 @@ function runLeft(p) {
 function runEnd({stopped, exit_code: code, kind}) {
   if (stopped || code === 130) return ['■ Durduruldu', 'warn'];
   if (kind === 'temizlik') return code ? ['❌ Test mesajları silinemedi', 'danger'] : ['✅ Test mesajları silindi', 'accent2'];
-  if (kind === 'baglanti') return code ? ['❌ Bağlanılamayan sunucu var', 'danger'] : ['✅ Bütün bağlantılar çalışıyor', 'accent2'];
+  if (kind === 'baglanti') return code ? ['❌ Bağlanılamayan sunucu var', 'danger'] : ['✅ Denenen bağlantılar çalışıyor', 'accent2'];
   if (code === 2) return ['⚠️ Koşu bitti, kalan var', 'warn'];
   return code ? ['❌ Koşu tamamlanamadı', 'danger'] : ['✅ Koşu bitti, kalan yok', 'accent2'];
 }
@@ -1956,7 +1961,7 @@ function showRun() {
   const [what, color] = on ? [RUN_KINDS[runInfo.kind] || 'Çalışıyor', ''] : runEnd(runInfo);
   byId('runStrip').hidden = false;
   byId('runWhat').textContent = what;
-  byId('runDetail').textContent = !p ? (on ? 'hazırlanıyor…' : '') : [`${p.done} / ${p.total}`, runCounts(p),
+  byId('runDetail').textContent = !p ? (on ? 'hazırlanıyor…' : runInfo.exit_code === 1 ? runInfo.error : '') : [`${p.done} / ${p.total}`, runCounts(p),
     ...(on ? [p.sent > p.done && `${p.sent} gönderildi`, p.current || p.phase, runLeft(p)] : [])].filter(Boolean).join(' · ');
   fill.style.width = (!on && !p ? 100 : p && p.total ? p.done / p.total * 100 : 0) + '%';
   fill.style.background = color ? `var(--${color})` : '';
