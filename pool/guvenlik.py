@@ -11,7 +11,8 @@ import zipfile
 from base64 import b64decode
 
 from pool import files
-from pool.core import (CRLF, OWN_CONNECTION, PAST_BUG, RISKY, attach, b64, crlf, leaf, line, multi, rfc822, text, word)
+from pool.core import (CRLF, OWN_CONNECTION, PAST_BUG, RISKY, PoolMessage, attach, b64, crlf, leaf, line, multi, rfc822,
+                       text, word)
 
 HARMLESS = b"Bu dosya zararsiz bir deneme metnidir; program degildir.\r\n"
 
@@ -34,8 +35,9 @@ def register(r) -> None:
     after = "\"NOKTADAN SONRA\" görünmeli ya da mesaj açıkça reddedilmeli; mesaj ikiye bölünmemeli."
     for title, ending in (("LF . LF", b"\n.\n"), ("LF . CRLF", b"\n.\r\n"), ("CRLF . LF", b"\r\n.\n"), ("CR . CR", b"\r.\r"),
                           ("CRLF . CR", b"\r\n.\r"), ("LF . CR", b"\n.\r")):
-        add(f"Standart dışı mesaj sonu işareti: {title}", "kritik", "serbest", lambda c, e=ending: c.msg(leaf(
-            "text/plain; charset=utf-8", crlf(c.body()) + b"ONCE" + e + b"NOKTADAN SONRA\r\n", "8bit")), after, OWN_CONNECTION, PAST_BUG)
+        add(f"Standart dışı mesaj sonu işareti: {title}", "kritik", "serbest", lambda c, e=ending: PoolMessage(c.msg(leaf(
+            "text/plain; charset=utf-8", crlf(c.body()) + b"ONCE" + e + b"NOKTADAN SONRA\r\n", "8bit")),
+            expect={"text": "NOKTADAN SONRA"}), after, OWN_CONNECTION, PAST_BUG)
 
     # ── Gönderen sahteciliği ───────────────────────────────────────
     for title, value, severity, rule, look in (

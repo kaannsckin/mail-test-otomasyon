@@ -93,3 +93,37 @@ def run_selftest(progress: Optional[Callable[[dict], None]] = None, workers: int
             if progress:
                 progress(row)
     return rows
+
+
+# Mesajı bozmayan, yalnızca yolu değiştiren hatalar: araç alarm vermemeli.
+_NO_HARM = {"reencode", "add_trace", "slow", "conn_limit"}
+
+
+def score_pool(events: list, results: list) -> dict:
+    """Havuz koşusunda aracın yakalama oranı: sunucunun günlüğü (hangi mesaja ne
+    yaptı) ile aracın kararları karşılaştırılır.
+
+    ``missed``: bozulmuş ama fark edilmemiş mesajlar. ``alarms``: sağlam gelmiş ama
+    başarısız sayılmış mesajlar.
+    """
+    done: dict = {}
+    for event in events:
+        done.setdefault(event.get("case"), set()).update(event["faults"])
+    out: dict = {"faulted": 0, "caught": 0, "missed": [], "alarms": []}
+    for result in results:
+        analysis, code = result.get("analysis") or {}, result.get("scenario_key")
+        if analysis.get("passed") is None:
+            continue
+        faults, failed = done.get(code, set()) - _NO_HARM, analysis["passed"] is False
+        if faults == {"delay"} and not failed:
+            continue                               # bekleme süresi gecikmeye yetti
+        if not faults:
+            out["alarms"] += [code] if failed else []
+            continue
+        out["faulted"] += 1
+        # Reddedilebilir mesajın açıkça reddi doğru sonuçtur; not düşülen fark da görülmüştür.
+        seen = failed or any(c.get("diff") for c in analysis.get("checks") or []) \
+            or (faults <= {"reject", "size_limit"} and result.get("rule") == "serbest")
+        out["caught"] += seen
+        out["missed"] += [] if seen else [code]
+    return out

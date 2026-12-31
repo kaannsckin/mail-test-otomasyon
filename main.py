@@ -35,7 +35,7 @@ from sender import MailSender, error_text
 from receiver import MailReceiver, receiver_for
 from plan_model import PlanError, TIERS, load_plan, resolve_plan_path
 from analyzer import MailAnalyzer, NullAnalyzer
-from reporter import generate_html_report, generate_csv_results
+from run_output import EXIT_ERROR, EXIT_INTERRUPTED, EXIT_OK, EXIT_TEST_FAILURES, RunOutput
 from scenario_catalog import (
     SPEC_SCENARIOS, GROUP_SHORT, BuildContext, expand_scenario_filter,
     llm_check_prompt, manual_steps_for,
@@ -46,6 +46,7 @@ from verifier import (
 )
 import manual_verify
 import run_history
+from pool import command as pool_command
 from message_templates import (
     get_template,
     get_reply_original,
@@ -55,12 +56,6 @@ from message_templates import (
     HTML_SCENARIOS,
     SIGNATURE_HTML,
 )
-
-# Çıkış kodları: CI/zamanlanmış koşular ve web arayüzü sonucu ayırt edebilsin.
-EXIT_OK = 0              # tüm (atlanmayan) senaryolar PASS
-EXIT_ERROR = 1           # araç/config hatası ya da hiç sonuç üretilemedi
-EXIT_TEST_FAILURES = 2   # koşu tamamlandı, en az bir senaryo FAIL
-EXIT_INTERRUPTED = 130   # Ctrl-C / arayüzden durdurma (kısmi rapor yazılır)
 
 # prepare_test_files() tarafından üretilen ek örnek dosyalar — çoklu ek
 # senaryosunun tek dosyayla anlamsızlaşmaması için.
@@ -1132,7 +1127,11 @@ def main():
                              "strip_attachment%%5 (her 5 mesajda bir)")
     parser.add_argument("--self-test", nargs="?", const="text", default=None, choices=("text", "json"),
                         help="Deneme ortamındaki her hatayı sırayla açıp aracın yakaladığını sına")
+    pool_command.add_arguments(parser)
     args = parser.parse_args()
+    if pool_command.requested(args) and (args.combo or args.scenario or args.plan or args.tier or args.impact or args.csv):
+        print("[HATA] Havuz koşusu --combo, --scenario, --plan, --tier, --impact ve --csv ile birlikte kullanılamaz.")
+        sys.exit(EXIT_ERROR)
 
     # Config yükle
     if args.sandbox is None and not args.self_test and not os.path.exists(args.config):
@@ -1173,6 +1172,10 @@ def main():
     logger.info("=" * 60)
     logger.info("Mail Otomasyon Başlıyor")
     logger.info("=" * 60)
+
+    if pool_command.requested(args):
+        _stop_on_sigterm()
+        sys.exit(pool_command.run_pool(args, config, lambda name: get_server_config(config, name)))
 
     test_config = config.get("test") or {}
     plan = None
@@ -1246,15 +1249,7 @@ def main():
             logger.info(f"Seçili kombinasyon #{i}: {c.label}")
     combinations = [c for _, c in indexed]
 
-    # Arayüzdeki "Durdur" SIGTERM gönderir: Ctrl-C gibi ele alınır ki finally
-    # blokları (2FA köprüsü temizliği) çalışsın ve o ana kadarki sonuçlar
-    # raporlansın. Dry-run dahil tüm modlarda geçerli.
-    def _on_sigterm(signum, frame):
-        raise KeyboardInterrupt
-    try:
-        signal.signal(signal.SIGTERM, _on_sigterm)
-    except (ValueError, OSError):
-        pass  # ana thread değil (testler) — yoksay
+    _stop_on_sigterm()
 
     # Dry-run
     if args.dry_run:
@@ -1266,6 +1261,18 @@ def main():
         return
 
     _run_all(args, config, test_config, indexed)
+
+
+def _stop_on_sigterm() -> None:
+    """Arayüzdeki "Durdur" SIGTERM gönderir: Ctrl-C gibi ele alınır ki finally
+    blokları (2FA köprüsü temizliği) çalışsın ve o ana kadarki sonuçlar
+    raporlansın. Dry-run dahil tüm kiplerde geçerli."""
+    def _on_sigterm(signum, frame):
+        raise KeyboardInterrupt
+    try:
+        signal.signal(signal.SIGTERM, _on_sigterm)
+    except (ValueError, OSError):
+        pass  # ana thread değil (testler) — yoksay
 
 
 def _self_test(as_json: bool = False) -> int:
@@ -1367,36 +1374,13 @@ def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
     all_results = []
     auth_failed: dict[str, str] = {}   # sunucu → ilk kimlik hatası
     interrupted = False
-    Path("reports").mkdir(exist_ok=True)
-
-    html_path = test_config.get("report_output", "reports/test_report.html")
-    csv_path_out = test_config.get("results_csv", "reports/test_results.csv")
-    json_path = manual_verify.results_json_path(csv_path_out)
-    manual_path = manual_verify.store_path(csv_path_out)
-    run_info = {"started_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                "analysis_provider": provider, "model": analyzer.model,
-                "finished": False, "note": "", **(getattr(args, "plan_info", None) or {})}
-    reports_dir = Path(csv_path_out).parent
-    run_dir = run_history.runs_dir(reports_dir) / run_history.new_run_id()
-    run_info["run_id"] = run_dir.name
-    sandboxed = test_config.get("environment") == "deneme"
-    run_info["labels"] = run_history.clean_labels(
-        (["Deneme ortamı"] if sandboxed else [])
-        + list(getattr(args, "label", None) or []) + list(test_config.get("labels") or []))
-    if sandboxed:
-        run_info["environment"] = "deneme"
-        logger.info("🧪 DENEME ORTAMI: mesajlar yalnızca bu bilgisayardaki yerel sunucuya gider.")
-    run_info["servers"] = {}
-    # Fark yalnızca AYNI kapsamdaki koşular arasında anlamlıdır.
-    run_info["scope"] = {"plan": run_info.get("plan", ""), "tier": run_info.get("tier", ""),
-                         "impact": run_info.get("impact", ""), "scenario": args.scenario or "",
-                         "combo": list(args.combo) if args.combo else [],
-                         # Deneme ortamı gerçek sunucu koşusuyla karşılaştırılmaz.
-                         **({"environment": "deneme"} if sandboxed else {})}
+    plan_info = getattr(args, "plan_info", None) or {}
+    out = RunOutput(test_config, provider, analyzer.model, labels=getattr(args, "label", None) or (), **plan_info,
+                    scope={"plan": plan_info.get("plan", ""), "tier": plan_info.get("tier", ""),
+                           "impact": plan_info.get("impact", ""), "scenario": args.scenario or "",
+                           "combo": list(args.combo) if args.combo else []})
     if test_config.get("evidence", True) not in (False, "false", "no", 0):
-        test_config["_run_dir"] = str(run_dir)
-    logger.info(f"Koşu: {run_dir.name}"
-                + (f" | etiketler: {', '.join(run_info['labels'])}" if run_info["labels"] else ""))
+        test_config["_run_dir"] = str(out.dir)
     wanted = expand_scenario_filter(args.scenario)
     ask_manual = bool(getattr(args, "manual", False))
     if ask_manual and not sys.stdin.isatty():
@@ -1409,10 +1393,7 @@ def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
         Doğrulama sihirbazı biten maddeleri görebilsin."""
         nonlocal ask_manual
         all_results.append(result)
-        try:
-            manual_verify.write_results_json(all_results, json_path, run_info)
-        except Exception as e:  # noqa: BLE001 — yan dosya koşuyu düşürmesin
-            logger.warning(f"Sonuç JSON'u yazılamadı ({json_path}): {e}")
+        out.publish(all_results)
         if ask_manual and manual_verify.is_eligible(result) and result.get("received"):
             for slot_id, client in manual_verify.slots(result):
                 try:
@@ -1422,7 +1403,7 @@ def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
                     ask_manual = False
                     return
                 if entry:
-                    manual_verify.save_entry(manual_path, slot_id, entry)
+                    manual_verify.save_entry(out.manual, slot_id, entry)
 
     try:
         for combo_idx, combo in indexed:
@@ -1512,91 +1493,18 @@ def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
                 for srv, obj in ((combo.sender_server, sender), (combo.receiver_server, receiver)):
                     info = getattr(obj, "server_info", None)
                     if isinstance(info, dict):
-                        run_info["servers"].setdefault(str(srv).lower(), {}).update(info)
+                        out.info["servers"].setdefault(str(srv).lower(), {}).update(info)
                 _pause(test_config, 3)
     except KeyboardInterrupt:
         interrupted = True
         logger.warning("⏹ Koşu durduruldu — o ana kadarki sonuçlar raporlanıyor.")
 
     # Raporla (durdurulsa bile)
-    if not all_results:
-        logger.warning("Hiçbir test sonucu üretilemedi.")
-        sys.exit(EXIT_INTERRUPTED if interrupted else EXIT_ERROR)
-
     note = ("Koşu kullanıcı tarafından DURDURULDU — bu rapor kısmi sonuçları içerir; "
             "çalıştırılmayan senaryolar listede yoktur.") if interrupted else ""
-    # Rapor yazılamazsa sonuçlar kaybolur: koşu "başarılı" (çıkış 0) bitmemeli.
-    run_info.update({"finished": True, "note": note,
-                     "finished_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")})
-    try:
-        manual_verify.write_results_json(all_results, json_path, run_info)
-    except Exception as e:  # noqa: BLE001
-        logger.warning(f"Sonuç JSON'u yazılamadı ({json_path}): {e}")
-    # Yalnızca bu koşunun sonuçlarına ait manuel kayıtlar rapora girer.
-    manual = manual_verify.for_results(manual_verify.load_store(manual_path), all_results)
-    report_errors = []
-    for kind, writer, path, kwargs in (
-            ("HTML rapor", generate_html_report, html_path, {"note": note, "manual": manual}),
-            ("CSV sonuç", generate_csv_results, csv_path_out, {"manual": manual})):
-        try:
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-            writer(all_results, path, **kwargs)
-        except Exception as e:  # noqa: BLE001 — biri bozulsa diğeri yine yazılsın
-            logger.error(f"{kind} yazılamadı ({path}): {e}", exc_info=True)
-            report_errors.append(kind)
-    # Koşuyu geçmişe yaz ve referans koşuyla karşılaştır.
-    try:
-        run_history.finalize_run(run_dir, all_results, run_info,
-                                 {"report.html": html_path, "results.csv": csv_path_out})
-        baseline = run_history.get_baseline(reports_dir)
-        if getattr(args, "baseline", False) is True and not interrupted:
-            run_history.set_baseline(reports_dir, run_dir.name)
-            logger.info(f"📌 Bu koşu referans (baseline) olarak işaretlendi: {run_dir.name}")
-        elif baseline:
-            base = run_history.load_run(reports_dir, baseline)
-            base_scope = ((base or {}).get("manifest") or {}).get("scope")
-            if base and base_scope is not None and base_scope != run_info["scope"]:
-                logger.info(f"Δ Referans koşunun ({baseline}) kapsamı farklı "
-                            f"({base_scope} ≠ {run_info['scope']}) — fark hesaplanmadı. "
-                            "Aynı plan/kademe/senaryo/kombinasyonla koşun ya da arayüzden "
-                            "karşılaştırın.")
-            elif base:
-                diff = run_history.diff_runs(base, run_history.load_run(reports_dir, run_dir.name))
-                run_history._write_json(run_dir / "diff_vs_baseline.json", diff)
-                logger.info("Δ " + run_history.diff_summary(diff))
-                for row in diff["rows"]:
-                    if row["kind"] == "regression":
-                        logger.error(f"  ⛔ YENİ HATA: {row['combination']} / {row['scenario_key']} "
-                                     f"({row['before']} → {row['after']})")
-    except Exception as e:  # noqa: BLE001 — geçmiş kaydı koşunun sonucunu etkilemesin
-        logger.warning(f"Koşu geçmişe yazılamadı ({run_dir}): {e}")
-
-    logger.info(f"\n{'='*60}")
-    logger.info("TEST DURDURULDU (kısmi sonuç)" if interrupted else "TEST TAMAMLANDI")
-    total = len(all_results)
-    passed = sum(1 for r in all_results if (r.get("analysis") or {}).get("passed") is True)
-    skipped = sum(1 for r in all_results if (r.get("analysis") or {}).get("passed") is None)
-    effective = total - skipped
-    failed = effective - passed
-    rate = round(passed / effective * 100, 1) if effective else 0
-    logger.info(f"Sonuç: {passed}/{effective} PASS ({rate}%) | {skipped} atlandı")
-    logger.info(f"HTML Rapor: {'YAZILAMADI — ' if 'HTML rapor' in report_errors else ''}{html_path}")
-    logger.info(f"CSV Sonuçlar: {'YAZILAMADI — ' if 'CSV sonuç' in report_errors else ''}{csv_path_out}")
-    logger.info(f"{'='*60}")
-
-    if interrupted:
-        sys.exit(EXIT_INTERRUPTED)
-    if total and not effective:
-        # Her şey SKIP: hiçbir şey test edilmedi — "başarılı" (0) sayılmamalı.
-        # (ör. CSV'de yazım hatalı senaryo adı, S/MIME-only koşu ve openssl yok)
-        logger.error("Hiçbir senaryo çalıştırılmadı — tümü atlandı. Atlanma nedenleri "
-                     "raporda; CSV senaryo adlarını ve önkoşulları kontrol edin.")
-        sys.exit(EXIT_ERROR)
-    if report_errors:
-        logger.error(f"{' ve '.join(report_errors)} yazılamadı — sonuçlar kaydedilmedi.")
-        sys.exit(EXIT_ERROR)
-    if failed:
-        sys.exit(EXIT_TEST_FAILURES)
+    code = out.finish(all_results, note, interrupted, baseline=getattr(args, "baseline", False) is True)
+    if code:
+        sys.exit(code)
 
 if __name__ == "__main__":
     main()

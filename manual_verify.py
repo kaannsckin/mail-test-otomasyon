@@ -115,6 +115,11 @@ def is_eligible(result: dict) -> bool:
             and result.get("manual_scope") != "none")
 
 
+def search_code(result: dict) -> str:
+    """İstemcide mesajı bulmak için aranacak kod (konu satırında geçer)."""
+    return str(result.get("search") or f"#{result.get('result_id')}")
+
+
 def slots(result: dict) -> list:
     """Bir sonucun manuel doğrulama yuvaları: (kayıt kimliği, istemci | None).
 
@@ -235,7 +240,7 @@ def prompt_cli(result: dict, input_fn: Optional[Callable[[str], str]] = None,
         f"{result.get('scenario_type') or result.get('scenario_key')}")
     where = (f"{client.get('name')} ({client.get('access')})" if client
              else (result.get("receiver_client") or "Alıcı istemci"))
-    out(f"  İstemci: {where} — konuda arayın: #{result.get('result_id')}")
+    out(f"  İstemci: {where} — konuda arayın: {search_code(result)}")
     if result.get("subject"):
         out(f"  Konu: {result['subject']}")
     summary = (result.get("analysis") or {}).get("summary", "")

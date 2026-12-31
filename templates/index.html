@@ -2289,7 +2289,7 @@ function mvRenderItem() {
     </div>
     <div class="mv-find">
       📱 <b>${esc(item.receiver_client || 'Alıcı istemci')}</b>${item.client ? ' <span style="color:var(--muted)">(' + esc(item.client.access) + (item.client.version ? ' · ' + esc(item.client.version) : '') + ')</span>' + (item.client.critical ? ' <span style="color:var(--warn);font-weight:700">KRİTİK</span>' : '') : ''} uygulamasında (<b>${esc(String(item.receiver_server).toUpperCase())}</b> hesabı) konusunda şu kod geçen mesajı açın:
-      <code>#${esc(item.code || item.id)}</code>
+      <code>${esc(item.code || '#' + item.id)}</code>
       <div style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:4px">${esc(item.subject)}</div>
       ${item.delivered ? '' : '<div style="color:var(--warn);margin-top:6px">⚠️ Otomasyon bu mesajı IMAP\'te bulamadı — istemcide de görünmüyorsa adımları KALDI olarak işaretleyin.</div>'}
     </div>

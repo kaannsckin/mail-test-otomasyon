@@ -639,7 +639,7 @@ class TestMainCli:
     def test_dry_run_connects_without_sending(self, cli_env):
         with patch.object(main_mod, "MailSender") as MS, \
              patch.object(main_mod, "MailReceiver") as MR, \
-             patch.object(main_mod, "generate_html_report") as gen:
+             patch("run_output.generate_html_report") as gen:
             _run_cli(["--config", str(cli_env), "--combo", "0", "--dry-run"])
         assert MS.return_value._connect.called
         assert MR.return_value._connect.called      # IMAP de sınanır
@@ -659,8 +659,8 @@ class TestMainCli:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer"), \
              patch.object(main_mod, "run_scenario") as rs, \
-             patch.object(main_mod, "generate_html_report"), \
-             patch.object(main_mod, "generate_csv_results"):
+             patch("run_output.generate_html_report"), \
+             patch("run_output.generate_csv_results"):
             rs.return_value = {"analysis": {"passed": True}}
             _run_cli(["--config", str(cli_env), "--combo", "0"])
         assert rs.call_count == 33  # CSV'deki 33 senaryo tipi
@@ -669,8 +669,8 @@ class TestMainCli:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer"), \
              patch.object(main_mod, "run_scenario") as rs, \
-             patch.object(main_mod, "generate_html_report"), \
-             patch.object(main_mod, "generate_csv_results"):
+             patch("run_output.generate_html_report"), \
+             patch("run_output.generate_csv_results"):
             rs.return_value = {"analysis": {"passed": True}}
             _run_cli(["--config", str(cli_env), "--combo", "0", "--scenario", "plain_text"])
         assert rs.call_count == 1
@@ -680,8 +680,8 @@ class TestMainCli:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer"), \
              patch.object(main_mod, "run_scenario") as rs, \
-             patch.object(main_mod, "generate_html_report") as html, \
-             patch.object(main_mod, "generate_csv_results") as csvr:
+             patch("run_output.generate_html_report") as html, \
+             patch("run_output.generate_csv_results") as csvr:
             rs.return_value = {"analysis": {"passed": True}}
             _run_cli(["--config", str(cli_env), "--combo", "0"])
         assert html.called and csvr.called
@@ -699,8 +699,8 @@ class TestMainCli:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", side_effect=flaky), \
-             patch.object(main_mod, "generate_html_report") as html, \
-             patch.object(main_mod, "generate_csv_results"), \
+             patch("run_output.generate_html_report") as html, \
+             patch("run_output.generate_csv_results"), \
              pytest.raises(SystemExit) as exc:
             _run_cli(["--config", str(cli_env), "--combo", "0"])
         # Regresyon: patlayan senaryo eskiden rapordan SESSİZCE düşüyordu
@@ -721,8 +721,8 @@ class TestMainCli:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer"), \
              patch.object(main_mod, "run_scenario") as rs, \
-             patch.object(main_mod, "generate_html_report") as html, \
-             patch.object(main_mod, "generate_csv_results") as csv_out, \
+             patch("run_output.generate_html_report") as html, \
+             patch("run_output.generate_csv_results") as csv_out, \
              pytest.raises(SystemExit) as exc:
             _run_cli(["--config", str(cli_env), "--combo", "0"])
         rs.assert_not_called()
@@ -741,8 +741,8 @@ class TestMainCli:
         cli_env.write_text(yaml.dump(cfg, allow_unicode=True), encoding="utf-8")
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer"), \
-             patch.object(main_mod, "generate_html_report") as html, \
-             patch.object(main_mod, "generate_csv_results"), \
+             patch("run_output.generate_html_report") as html, \
+             patch("run_output.generate_csv_results"), \
              pytest.raises(SystemExit) as exc:
             _run_cli(["--config", str(cli_env), "--combo", "0", "--scenario", "plain_text"])
         assert exc.value.code == main_mod.EXIT_TEST_FAILURES
@@ -758,8 +758,8 @@ class TestMainCli:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", return_value={"analysis": {"passed": True}}), \
-             patch.object(main_mod, "generate_html_report") as html, \
-             patch.object(main_mod, "generate_csv_results"), \
+             patch("run_output.generate_html_report") as html, \
+             patch("run_output.generate_csv_results"), \
              patch.object(main_mod.time, "sleep"), \
              pytest.raises(SystemExit) as exc:
             _run_cli(["--config", str(cli_env), "--scenario", "plain_text"])
@@ -773,7 +773,7 @@ class TestMainCli:
         # Hiç senaryo seçilmediğinde (filtre kombinasyonla eşleşmedi) rapor yazılmaz.
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer"), \
-             patch.object(main_mod, "generate_html_report") as html, \
+             patch("run_output.generate_html_report") as html, \
              caplog.at_level("WARNING"), pytest.raises(SystemExit) as exc:
             _run_cli(["--config", str(cli_env), "--combo", "0", "--scenario", "olmayan_senaryo"])
         assert exc.value.code == main_mod.EXIT_ERROR
@@ -791,8 +791,8 @@ class TestMainCli:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", side_effect=results), \
-             patch.object(main_mod, "generate_html_report"), \
-             patch.object(main_mod, "generate_csv_results"), \
+             patch("run_output.generate_html_report"), \
+             patch("run_output.generate_csv_results"), \
              caplog.at_level("INFO"), pytest.raises(SystemExit) as exc:
             _run_cli(["--config", str(cli_env), "--combo", "0", "--scenario", "group:temel"])
         assert exc.value.code == main_mod.EXIT_TEST_FAILURES   # 3 FAIL var
@@ -807,8 +807,8 @@ class TestAnalyzerProviderSelection:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer") as MA, \
              patch.object(main_mod, "run_scenario", return_value={"analysis": {"passed": True}}), \
-             patch.object(main_mod, "generate_html_report"), \
-             patch.object(main_mod, "generate_csv_results"):
+             patch("run_output.generate_html_report"), \
+             patch("run_output.generate_csv_results"):
             _run_cli(["--config", str(cli_env), "--combo", "0", "--scenario", "plain_text"])
         assert MA.call_args.kwargs["api_key"] == "sk-ant-test"
         assert "provider" not in MA.call_args.kwargs
@@ -821,8 +821,8 @@ class TestAnalyzerProviderSelection:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer") as MA, \
              patch.object(main_mod, "run_scenario", return_value={"analysis": {"passed": True}}), \
-             patch.object(main_mod, "generate_html_report"), \
-             patch.object(main_mod, "generate_csv_results"):
+             patch("run_output.generate_html_report"), \
+             patch("run_output.generate_csv_results"):
             _run_cli(["--config", str(cli_env), "--combo", "0", "--scenario", "plain_text"])
         assert MA.call_args.kwargs["provider"] == "gemini"
         assert MA.call_args.kwargs["api_key"] == "gem-key"
@@ -835,8 +835,8 @@ class TestAnalyzerProviderSelection:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer") as MA, \
              patch.object(main_mod, "run_scenario", return_value={"analysis": {"passed": True}}), \
-             patch.object(main_mod, "generate_html_report"), \
-             patch.object(main_mod, "generate_csv_results"):
+             patch("run_output.generate_html_report"), \
+             patch("run_output.generate_csv_results"):
             _run_cli(["--config", str(cli_env), "--combo", "0", "--scenario", "plain_text"])
         assert MA.call_args.kwargs["provider"] == "gemini"
         assert MA.call_args.kwargs["model"] is None  # boş model → varsayılan
@@ -896,8 +896,8 @@ class TestCrashRegressions:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", side_effect=rs), \
-             patch.object(main_mod, "generate_html_report") as html, \
-             patch.object(main_mod, "generate_csv_results"), \
+             patch("run_output.generate_html_report") as html, \
+             patch("run_output.generate_csv_results"), \
              pytest.raises(SystemExit) as exc:
             _run_cli(["--config", str(cli_env), "--combo", "0"])
         assert len(calls) == 1                      # yalnızca ilk senaryo denendi
@@ -913,8 +913,8 @@ class TestCrashRegressions:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", side_effect=seq), \
-             patch.object(main_mod, "generate_html_report") as html, \
-             patch.object(main_mod, "generate_csv_results") as csvr, \
+             patch("run_output.generate_html_report") as html, \
+             patch("run_output.generate_csv_results") as csvr, \
              pytest.raises(SystemExit) as exc:
             _run_cli(["--config", str(cli_env), "--combo", "0"])
         assert exc.value.code == main_mod.EXIT_INTERRUPTED
@@ -924,8 +924,8 @@ class TestCrashRegressions:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", return_value={"analysis": {"passed": True}}), \
-             patch.object(main_mod, "generate_html_report", side_effect=TypeError("bozuk")), \
-             patch.object(main_mod, "generate_csv_results") as csvr, \
+             patch("run_output.generate_html_report", side_effect=TypeError("bozuk")), \
+             patch("run_output.generate_csv_results") as csvr, \
              pytest.raises(SystemExit) as exc:
             _run_cli(["--config", str(cli_env), "--combo", "0", "--scenario", "plain_text"])
         assert csvr.called
@@ -942,8 +942,8 @@ class TestCrashRegressions:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", side_effect=rs), \
-             patch.object(main_mod, "generate_html_report"), \
-             patch.object(main_mod, "generate_csv_results"):
+             patch("run_output.generate_html_report"), \
+             patch("run_output.generate_csv_results"):
             _run_cli(["--config", str(cli_env), "--combo", "5,2", "--scenario", "plain_text"])
         assert seen == [5, 2]
 

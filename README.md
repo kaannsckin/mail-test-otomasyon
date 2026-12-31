@@ -25,6 +25,11 @@ mail_automation/
 ├── sandbox_selftest.py   # "Aracı sına": her hatayı açıp aracın yakaladığını ölçer
 ├── sandbox_api.py        # Deneme ortamının arayüz uçları (/api/sandbox/*)
 ├── pool/                 # Mesaj havuzu: 13 kategoride 1167 test mesajı (liste: pool/katalog.csv)
+│   ├── runner.py         # Toplu gönderme, okuma, karar, sürdürme
+│   ├── boxes.py          # Kutuları izleme (IMAP/POP3) ve test mesajlarını silme
+│   └── command.py        # main.py --pool seçenekleri
+├── mail_compare.py       # Gönderilen ile alınan mesajı alan alan karşılaştırır (yapay zekâsız)
+├── run_output.py         # Rapor, sonuç dosyası, koşu geçmişi ve çıkış kodu
 ├── mime_safe.py          # Bozuk mesajlarda çökmeyen MIME okuma
 ├── test_plan.yaml        # Varsayılan test planı (düzenlenebilir)
 ├── receiver.py           # IMAP alım & MIME ayrıştırma
@@ -106,7 +111,8 @@ python sandbox_server.py                              # yalnızca sunucuyu aç (
 | Posta kutusu | `flags_lost` · `search_tr` |
 | Zararsız (hata sayılmamalı) | `reencode` · `add_trace` |
 
-Hesaplar: `ems@`, `gmail@`, `outlook@`, `ikinci@`, `ucuncu@deneme.test`; şifre `deneme`, TLS yok.
+Hesaplar: `ems@`, `gmail@`, `outlook@`, `ikinci@`, `ucuncu@deneme.test` ve `gmail@baska.test`;
+şifre `deneme`, TLS yok. `ad+etiket@deneme.test` aynı kutuya düşer.
 Bir posta programını da bu adreslere bağlayıp mesajları orada açabilirsiniz. Deneme
 ortamındaki koşular "Deneme ortamı" etiketi alır ve gerçek sunucu koşularıyla karşılaştırılmaz.
 
@@ -142,6 +148,44 @@ Tam liste Excel'de açılabilir: [`pool/katalog.csv`](pool/katalog.csv).
 
 "Zararlı görünümlü" dosyaların içi düz metindir. EICAR (virüs) ve GTUBE (spam) deneme
 dizgileri yalnızca siz açarsanız gerçek sunucuya gönderilir.
+
+### Havuzu koşmak
+
+```bash
+python main.py --sandbox --pool             # bütün havuz, deneme ortamında (yaklaşık 20 saniye)
+python main.py --pool --dry-run             # gerçek hesaplarla: yalnızca bağlantıları dene
+python main.py --pool yapi,yuksek           # bozuk yapıdaki yüksek önemliler, EMS → EMS
+python main.py --pool gecmis-hata           # daha önce sahada yaşanmış hatalar
+python main.py --pool YANIT-012,EK-057      # tek tek mesajlar
+python main.py --pool-failed                # son koşuda kalanları yeniden dene
+python main.py --pool-resume                # yarıda kalan koşuyu sürdür
+python main.py --pool-clean                 # kutulardaki bütün havuz mesajlarını sil
+```
+
+Seçimde kategori, önem (`kritik`, `yuksek`, `orta`, `dusuk`), etiket ve kod kullanılır. Aynı
+türden olanlar "ya da", farklı türler "ve" ile birleşir; kodlar listeye eklenir.
+
+- **Yol:** gerçek sunucularda varsayılan `ems:ems` (EMS'ten EMS'e). Bozuk mesaj göndermek Gmail ve
+  Outlook'ta hesabın kısıtlanmasına yol açabilir; bu yollar yalnızca `--route ems:gmail` gibi açıkça
+  yazılırsa kullanılır.
+- **Karar yapay zekâsızdır:** gelen her mesaj gönderilen baytlarla karşılaştırılır (konu, gönderen,
+  gövde, HTML, ekler, gömülü resimler, takvim, imzalı bölüm, mesaj listesinde görünen konu ve
+  gönderen). Sunucunun olağan değişiklikleri (yeniden kodlama, iz başlığı) hata sayılmaz.
+- **Kutular:** tek kopya, doğru kutu ve Gereksiz klasörü denetlenir. `pop_host` tanımlıysa aynı
+  mesajlar POP3'ten de okunur. İkinci/üçüncü alıcı ve ikiz kutu `config.yaml` → `pool` bölümünde
+  tanımlanır; yoksa 5 mesaj nedeni yazılarak atlanır.
+- **Temizlik:** geçen test mesajları koşu sonunda silinir, kalanlar incelemeniz için kutuda bırakılır
+  (`--pool-keep all | none`). Yalnızca havuzun işaretini taşıyan mesajlar silinir.
+- **Yarıda kalırsa:** gönderilmiş mesaj yeniden gönderilmez, sonuçlar kutudan okunur. Sunucu art arda
+  3 mesajı geçici olarak reddederse koşu kendiliğinden durur ve sonra sürdürülebilir.
+- **Kendi mesajlarınız:** `.eml` dosyalarınızı `kendi_mesajlarim/` klasörüne koyun; havuzla birlikte
+  ya da `--pool kendi` ile gönderilir. Klasör git'e girmez.
+
+Aracın hata yakalama gücü deneme ortamında ölçüldü: 26 hata düğmesinin her biri bütün havuzla
+denendi, sunucunun bozduğu mesajların tamamı fark edildi (görünür etkisi olmayan 5 değişiklik
+dışında) ve sağlam gelen hiçbir mesaj hatalı sayılmadı.
+
+### Mesajlara bakmak
 
 ```bash
 python -m pool                              # kategori ve önem özeti

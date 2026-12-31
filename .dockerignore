@@ -9,6 +9,7 @@ logs/
 reports/
 test_files/
 attachments/
+kendi_mesajlarim/
 data/
 tests/
 .pytest_cache

@@ -3,6 +3,7 @@ receiver.py — IMAP üzerinden mesajı polling ile bekler ve ham içeriği dön
 """
 
 import imaplib
+import io
 import os
 import poplib
 import time
@@ -345,6 +346,29 @@ class MailReceiver:
     _decode_header = staticmethod(mime_safe.decode_header_value)
 
 
+def pop3_message(pop, number: int) -> bytes:
+    """Mesajın tamamı, sunucunun gönderdiği baytlarla.
+
+    ``poplib.retr`` 2048 karakteri aşan satırda hata verir ve yalın LF'yi CRLF ile
+    karıştırır; bozuk mesajda sunucunun değil kütüphanenin sınırına takılırdık.
+    """
+    if not isinstance(getattr(pop, "file", None), io.IOBase):
+        return b"\r\n".join(pop.retr(number)[1]) + b"\r\n"
+    pop._putcmd(f"RETR {number}")
+    pop._getresp()
+    out, line_start = [], True
+    while True:
+        line = pop.file.readline()
+        if not line:
+            raise poplib.error_proto("-ERR EOF")
+        if line_start and line == b".\r\n":
+            return b"".join(out)
+        if line_start and line.startswith(b"."):
+            line = line[1:]
+        out.append(line)
+        line_start = line.endswith(b"\r\n")
+
+
 class Pop3Receiver(MailReceiver):
     """Aynı posta kutusunu POP3 ile okur (Outlook masaüstünün yaygın erişim yolu).
 
@@ -398,7 +422,7 @@ class Pop3Receiver(MailReceiver):
         for number in range(count, max(count - self.SCAN_LIMIT, 0), -1):
             header = parser.parsebytes(b"\r\n".join(pop.top(number, 0)[1]))
             if self._unfold(header.get("Message-ID", "")) == expected:
-                return b"\r\n".join(pop.retr(number)[1]) + b"\r\n"
+                return pop3_message(pop, number)
         return None
 
     def wait_for_message(self, expected_msg_id: str, subject_prefix: str = "",

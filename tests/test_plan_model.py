@@ -471,7 +471,7 @@ class TestPlanEndpoints:
         client, _ = plan_app
         items = client.get("/api/manual/queue").get_json()["items"]
         assert [i["id"] for i in items] == ["abcd1234:outlook-masaustu", "abcd1234:ipad-mail"]
-        assert items[0]["code"] == "abcd1234" and items[0]["client"]["critical"] is True
+        assert items[0]["code"] == "#abcd1234" and items[0]["client"]["critical"] is True
         assert items[1]["receiver_client"] == "iPad Mail"
 
     def test_submit_per_client(self, plan_app):

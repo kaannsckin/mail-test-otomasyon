@@ -220,8 +220,8 @@ class TestOrchestrator:
         with patch.object(sender_mod, "smtp_connect", side_effect=fake_connect), \
                 patch.object(main_mod, "MailReceiver", receiver_cls), \
                 patch.object(main_mod, "MailAnalyzer"), \
-                patch.object(main_mod, "generate_html_report") as html, \
-                patch.object(main_mod, "generate_csv_results"), \
+                patch("run_output.generate_html_report") as html, \
+                patch("run_output.generate_csv_results"), \
                 caplog.at_level("INFO"), pytest.raises(SystemExit):
             with patch("sys.argv", ["main.py", "--config", str(cli_env), "--combo", "0"]):
                 main_mod.main()

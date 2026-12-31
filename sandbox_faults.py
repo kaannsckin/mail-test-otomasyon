@@ -20,6 +20,7 @@ from email.message import Message
 from typing import Callable, Optional
 
 import mime_safe
+from mime_safe import boundary_of, split_message, split_multipart
 
 MAX_DEPTH = 40          # bundan derin iç içe parçalar düzenlenmez
 DROP = object()         # edit_parts işlevinden dönerse parça kaldırılır
@@ -28,20 +29,6 @@ DROP = object()         # edit_parts işlevinden dönerse parça kaldırılır
 # ────────────────────────────────────────────────────────────────────
 #  Bayt düzeyinde MIME düzenleme
 # ────────────────────────────────────────────────────────────────────
-_HEAD_END = re.compile(rb"\r?\n\r?\n")
-
-
-def split_message(raw: bytes) -> tuple:
-    """(başlıklar, ayraç, gövde). Ayraç, boş satırı ve öncesindeki satır sonunu içerir."""
-    for newline in (b"\r\n", b"\n"):
-        if raw.startswith(newline):
-            return b"", newline, raw[len(newline):]
-    match = _HEAD_END.search(raw)
-    if not match:
-        return raw, b"", b""
-    return raw[:match.start()], match.group(0), raw[match.end():]
-
-
 @dataclass
 class Part:
     head: bytes
@@ -65,7 +52,7 @@ class Part:
     @property
     def content(self) -> bytes:
         """Aktarım kodlaması çözülmüş içerik."""
-        return mime_safe.payload(mime_safe.parse(self.head + b"\r\n\r\n" + self.body))
+        return mime_safe.payload(mime_safe.parse(self.head + (b"\r\n\r\n" if self.head else b"\r\n") + self.body))
 
     @property
     def text(self) -> str:
@@ -82,7 +69,8 @@ class Part:
             body = b"\r\n".join(encoded[i:i + width] for i in range(0, len(encoded), width))
         else:
             body = quopri.encodestring(data.replace(b"\r\n", b"\n")).replace(b"\n", b"\r\n")
-        return head + (self.sep or b"\r\n\r\n") + body
+        # Başlıksız parçada ayraç tek satır sonudur; başlık eklenince boş satır da gerekir.
+        return head + (self.sep if self.head and self.sep else b"\r\n\r\n") + body
 
 
 def _header_re(name: str):
@@ -103,32 +91,6 @@ def set_header(head: bytes, name: str, value: Optional[str]) -> bytes:
     return head[:found.start()] + line + ((b"\r\n" + tail) if tail else b"")
 
 
-def boundary_of(info: Message) -> Optional[bytes]:
-    try:
-        boundary = info.get_boundary()
-    except Exception:  # noqa: BLE001 — bozuk parametre: bölünemez sayılır
-        return None
-    return boundary.encode("utf-8", "surrogateescape") if boundary else None
-
-
-def split_multipart(body: bytes, boundary: bytes) -> tuple:
-    """(önsöz, [(ayraç satırı, parça, satır sonu), …], kalan)."""
-    marks = list(re.finditer(rb"(?:(?<=\n)|\A)--" + re.escape(boundary)
-                             + rb"(--)?[ \t]*(?:\r?\n|\Z)", body))
-    if not marks:
-        return body, [], b""
-    parts = []
-    for i, mark in enumerate(marks):
-        if mark.group(1):                                  # kapanış ayracı
-            return body[:marks[0].start()], parts, body[mark.start():]
-        end = marks[i + 1].start() if i + 1 < len(marks) else len(body)
-        segment, newline = body[mark.end():end], b""
-        if i + 1 < len(marks):
-            newline = b"\r\n" if segment.endswith(b"\r\n") else b"\n" if segment.endswith(b"\n") else b""
-        parts.append((mark.group(0), segment[:len(segment) - len(newline)], newline))
-    return body[:marks[0].start()], parts, b""
-
-
 def edit_parts(raw: bytes, edit: Callable[[Part], object], depth: int = 0):
     """Yaprak parçaları ``edit`` ile değiştirir: None → aynı kalır, bytes → yenisi,
     DROP → kaldırılır. Dokunulmayan parçalar bayt bayt korunur."""
@@ -139,8 +101,11 @@ def edit_parts(raw: bytes, edit: Callable[[Part], object], depth: int = 0):
         if boundary:
             preamble, parts, rest = split_multipart(body, boundary)
             out = [head, sep, preamble]
+            digest = mime_safe.content_type(info) == "multipart/digest"
             for mark, part, newline in parts:
-                edited = edit_parts(part, edit, depth + 1)
+                # digest içinde türü yazılmamış parça, düz metin değil tam bir mesajdır.
+                whole = digest and b"content-type:" not in split_message(part)[0].lower()
+                edited = part if whole else edit_parts(part, edit, depth + 1)
                 if edited is not DROP:
                     out += [mark, edited, newline]
             return b"".join(out + [rest])
@@ -253,13 +218,15 @@ FOOTER = "Bu e-posta deneme sunucusu tarafından taranmıştır. Yasal uyarı."
 
 def _add_footer(raw: bytes, _p: dict) -> bytes:
     def edit(part: Part):
-        if part.is_attachment or part.ctype not in ("text/plain", "text/html"):
+        if part.is_attachment or part.info.defects or part.ctype not in ("text/plain", "text/html"):
             return None
         text = part.text
         if part.ctype == "text/html":
             note = f"<p>{FOOTER}</p>"
-            where = text.lower().rfind("</body")
-            text = text[:where] + note + text[where:] if where >= 0 else text + note
+            # lower() ile aranmaz: "İ" iki karaktere açılır ve konum kayar.
+            closing = list(re.finditer(r"(?i)</body", text))
+            where = closing[-1].start() if closing else len(text)
+            text = text[:where] + note + text[where:]
         else:
             text = text.rstrip("\r\n") + "\r\n\r\n-- \r\n" + FOOTER + "\r\n"
         return part.with_content(text.encode("utf-8"), content_type=f"{part.ctype}; charset=utf-8")
@@ -298,15 +265,16 @@ def _rewrite_message_id(raw: bytes, _p: dict) -> bytes:
 def _reencode(raw: bytes, _p: dict) -> bytes:
     """Aynı içerik, farklı aktarım kodlaması (base64 ↔ quoted-printable) ve satır boyu."""
     def edit(part: Part):
-        if part.ctype.startswith(("message/", "multipart/")):
-            return None
+        if part.ctype.startswith(("message/", "multipart/")) or part.info.defects:
+            return None                    # başlıkları bozuk parçayı sunucu da çözemez
         cte = mime_safe.header(part.info, "Content-Transfer-Encoding").lower()
         # Ekler hep base64 kalır: QP metin sayar ve ekin satır sonlarını değiştirirdi.
-        if part.ctype.startswith("text/") and cte == "base64" and not part.is_attachment:
-            return part.with_content(part.content, "quoted-printable")
-        return part.with_content(part.content, "base64", width=60)
+        content = part.content
+        if part.ctype.startswith("text/") and cte == "base64" and not part.is_attachment and b"\0" not in content:
+            return part.with_content(content, "quoted-printable")
+        return part.with_content(content, "base64", width=60)
     # İmzalı/şifreli mesaj yeniden kodlanamaz: imza bozulurdu.
-    if re.search(rb"(?i)multipart/(signed|encrypted)|pkcs7-mime", split_message(raw)[0]):
+    if re.search(rb"(?i)multipart/(signed|encrypted)|pkcs7-mime", raw):
         return raw
     return _edit(raw, edit)
 

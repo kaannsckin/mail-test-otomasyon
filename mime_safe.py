@@ -208,3 +208,46 @@ def serialized_size(msg: Message) -> int:
         return len(msg.as_bytes())
     except Exception:  # noqa: BLE001 (RecursionError dahil)
         return sum(len(_raw_payload(p)) for p in walk(msg))
+
+
+# ────────────────────────────────────────────────────────────────────
+#  Ham bayt düzeyinde bölme (mesaj yeniden yazılmaz)
+# ────────────────────────────────────────────────────────────────────
+_HEAD_END = re.compile(rb"\r?\n\r?\n")
+
+
+def split_message(raw: bytes) -> tuple:
+    """(başlıklar, ayraç, gövde). Ayraç, boş satırı ve öncesindeki satır sonunu içerir."""
+    for newline in (b"\r\n", b"\n"):
+        if raw.startswith(newline):
+            return b"", newline, raw[len(newline):]
+    match = _HEAD_END.search(raw)
+    if not match:
+        return raw, b"", b""
+    return raw[:match.start()], match.group(0), raw[match.end():]
+
+
+def boundary_of(info: Message) -> Optional[bytes]:
+    try:
+        boundary = info.get_boundary()
+    except Exception:  # noqa: BLE001 — bozuk parametre: bölünemez sayılır
+        return None
+    return boundary.encode("utf-8", "surrogateescape") if boundary else None
+
+
+def split_multipart(body: bytes, boundary: bytes) -> tuple:
+    """(önsöz, [(ayraç satırı, parça, satır sonu), …], kalan)."""
+    marks = list(re.finditer(rb"(?:(?<=\n)|\A)--" + re.escape(boundary)
+                             + rb"(--)?[ \t]*(?:\r?\n|\Z)", body))
+    if not marks:
+        return body, [], b""
+    parts = []
+    for i, mark in enumerate(marks):
+        if mark.group(1):                                  # kapanış ayracı
+            return body[:marks[0].start()], parts, body[mark.start():]
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(body)
+        segment, newline = body[mark.end():end], b""
+        if i + 1 < len(marks):
+            newline = b"\r\n" if segment.endswith(b"\r\n") else b"\n" if segment.endswith(b"\n") else b""
+        parts.append((mark.group(0), segment[:len(segment) - len(newline)], newline))
+    return body[:marks[0].start()], parts, b""

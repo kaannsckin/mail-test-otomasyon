@@ -369,8 +369,8 @@ class TestAllSkipped:
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
              patch.object(main_mod, "MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", return_value=skip), \
-             patch.object(main_mod, "generate_html_report") as html, \
-             patch.object(main_mod, "generate_csv_results"), \
+             patch("run_output.generate_html_report") as html, \
+             patch("run_output.generate_csv_results"), \
              patch.object(main_mod.time, "sleep"), \
              caplog.at_level("ERROR"), pytest.raises(SystemExit) as exc:
             _run_cli(["--config", str(cli_env), "--combo", "0"])

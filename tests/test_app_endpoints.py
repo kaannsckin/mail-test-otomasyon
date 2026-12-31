@@ -71,6 +71,19 @@ class TestConfigImport:
         assert saved["ems"]["password"] == "gizli"       # dosyada düz metin
         assert saved["anthropic"]["api_key"] == "sk-ant-123"
 
+    def test_pool_mailbox_passwords_never_reach_the_browser(self, flask_client, tmp_path, monkeypatch):
+        cfg_path = tmp_path / "config.yaml"
+        monkeypatch.setattr(app_mod, "CONFIG_PATH", cfg_path)
+        cfg_path.write_text(yaml.safe_dump({"pool": {"second_address": "b@x.test", "second_password": "gizli-parola"}}))
+        response = flask_client.get("/api/config")
+        assert "gizli-parola" not in response.get_data(as_text=True)
+        pool = response.get_json()["config"]["pool"]
+        assert pool["second_password"] == app_mod.SECRET_MASK
+        # Formdan maskeli hâliyle geri gelen şifre kayıtlı olanı ezmez.
+        assert flask_client.post("/api/config", json={"config": {"pool": {**pool, "wait_seconds": 60}}}).get_json()["ok"]
+        saved = yaml.safe_load(cfg_path.read_text())["pool"]
+        assert saved["second_password"] == "gizli-parola" and saved["wait_seconds"] == 60
+
     def test_import_response_masks_secrets(self, flask_client, tmp_path, monkeypatch):
         monkeypatch.setattr(app_mod, "CONFIG_PATH", tmp_path / "config.yaml")
         r = self._upload(flask_client, yaml.dump({

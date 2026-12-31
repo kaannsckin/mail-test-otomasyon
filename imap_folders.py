@@ -1,5 +1,5 @@
 """
-imap_folders.py — IMAP klasör adları, LIST ayrıştırma ve özel klasör bulma.
+imap_folders.py — IMAP klasör adları, LIST/FETCH ayrıştırma ve özel klasör bulma.
 
 Projenin başka modüllerine bağımlı değildir (receiver.py da kullanır).
 
@@ -72,6 +72,84 @@ def quote(name: str) -> str:
     tırnaklama davranışı farklı olduğundan her zaman kendimiz tırnaklarız."""
     wire = utf7_encode(name)
     return '"' + wire.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+# ────────────────────────────────────────────────────────────────────
+#  Komut ve yanıt satırları
+# ────────────────────────────────────────────────────────────────────
+class Quoted(bytes):
+    """Tırnaklı ya da literal değer (atomlardan ayırmak için)."""
+
+
+_QUOTED_RE = re.compile(rb'"((?:[^"\\]|\\.)*)"', re.S)
+
+
+def tokenize(data: bytes, literals: list) -> list:
+    """IMAP satırını atom (str), dizgi (Quoted) ve liste olarak ayırır.
+
+    Satırdaki ``\\0N\\0`` işareti ``literals[N]`` yerine geçer. Çözülemeyen satırda
+    ValueError atar. Özyinelemesizdir: yüzlerce kat iç içe BODYSTRUCTURE taşırmaz.
+    """
+    stack, pos = [[]], 0
+    while pos < len(data):
+        char = data[pos:pos + 1]
+        if char == b" ":
+            pos += 1
+        elif char == b"(":
+            stack.append([])
+            pos += 1
+        elif char == b")":
+            if len(stack) == 1:
+                raise ValueError("Fazladan ')'")
+            done = stack.pop()
+            stack[-1].append(done)
+            pos += 1
+        elif char == b'"':
+            match = _QUOTED_RE.match(data, pos)
+            if not match:
+                raise ValueError("Kapanmayan tırnak")
+            pos = match.end()
+            stack[-1].append(Quoted(re.sub(rb"\\(.)", rb"\1", match.group(1), flags=re.S)))
+        elif char == b"\0":
+            end = data.index(b"\0", pos + 1)
+            number = int(data[pos + 1:end])
+            if not 0 <= number < len(literals):
+                raise ValueError("Geçersiz literal")
+            stack[-1].append(Quoted(literals[number]))
+            pos = end + 1
+        else:
+            start = pos
+            while pos < len(data) and data[pos:pos + 1] not in b' ()"\0':
+                if data[pos:pos + 1] == b"[":
+                    pos = data.find(b"]", pos)
+                    if pos < 0:
+                        raise ValueError("Kapanmayan '['")
+                pos += 1
+            stack[-1].append(data[start:pos].decode("latin-1"))
+    if len(stack) > 1:
+        raise ValueError("Kapanmayan '('")
+    return stack[0]
+
+
+def parse_fetch(data) -> list:
+    """imaplib FETCH verisi → [{"UID": "5", "BODY[]": b"…", "ENVELOPE": […]}, …].
+
+    Bir mesajın yanıtı, literal başına bir demet ve sondaki bayt dizisinden oluşur.
+    """
+    rows, line, literals = [], b"", []
+    for item in data or []:
+        if isinstance(item, tuple):
+            line += re.sub(rb"\{\d+\}\Z", b"\0%d\0" % len(literals), item[0])
+            literals.append(item[1])
+            continue
+        try:
+            tokens = tokenize(line + (item or b""), literals)
+            values = tokens[1] if len(tokens) > 1 and isinstance(tokens[1], list) else []
+            rows.append({str(key).upper(): value for key, value in zip(values[::2], values[1::2])})
+        except (ValueError, IndexError, TypeError):
+            pass                               # çözülemeyen satır: mesaj eksik sayılır
+        line, literals = b"", []
+    return rows
 
 
 # ────────────────────────────────────────────────────────────────────

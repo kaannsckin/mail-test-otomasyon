@@ -141,8 +141,20 @@ def _agreement_label(status: str, entry: dict) -> str:
     return "ARAÇ KAÇIRDI" if status == "PASS" else "YANLIŞ ALARM"
 
 
+_ENGINES = {"claude": "Claude ile yapay zekâ destekli analiz", "gemini": "Gemini ile yapay zekâ destekli analiz",
+            "local": "Yerel yapay zekâ destekli analiz"}
+
+
+def _case_note(result: dict) -> str:
+    """Havuz mesajının önemi ve beklenen sonucu (senaryo koşularında boştur)."""
+    if not result.get("expected"):
+        return ""
+    return (f'<div class="case-note"><b>{_esc(result.get("severity"))}</b> · '
+            f'{_esc(result["expected"])}</div>')
+
+
 def generate_html_report(results: List[dict], output_path: str, note: str = "",
-                         manual: dict = None):
+                         manual: dict = None, provider: str = ""):
     """Test sonuçlarından profesyonel HTML rapor üretir.
 
     ``note`` doluysa (ör. koşu durduruldu) raporun başında uyarı olarak gösterilir.
@@ -214,7 +226,7 @@ def generate_html_report(results: List[dict], output_path: str, note: str = "",
             scenario_rows += f"""
             <tr class="{sc_class}-row">
               <td><span class="badge {sc_class}">{badge_label}</span></td>
-              <td>{_esc(r['scenario_type'])}</td>
+              <td>{_esc(r['scenario_type'])}{_case_note(r)}</td>
               <td class="summary-cell">{_esc(analysis.get('summary', ''))}</td>
               <td>
                 <details>
@@ -310,7 +322,8 @@ def generate_html_report(results: List[dict], output_path: str, note: str = "",
   .badge.pass {{ background: #d1fae5; color: #065f46; }}
   .badge.fail {{ background: #fee2e2; color: #991b1b; }}
   .badge.skip {{ background: #e2e8f0; color: #475569; }}
-  .summary-cell {{ max-width: 240px; }}
+  .summary-cell {{ max-width: 320px; }}
+  .case-note {{ max-width: 320px; margin-top: 4px; font-size: 12px; color: #64748b; }}
   details summary {{ cursor: pointer; color: #6366f1; font-size: 13px; font-weight: 500; }}
   .checks-list, .issues-list {{ margin-top: 8px; padding-left: 16px; font-size: 13px;
                                  color: #374151; line-height: 1.8; }}
@@ -337,7 +350,7 @@ def generate_html_report(results: List[dict], output_path: str, note: str = "",
 <div class="header">
   <h1>📧 Mail Servis Otomasyon Test Raporu</h1>
   <div class="meta">Oluşturulma: {datetime.now().strftime('%d.%m.%Y %H:%M:%S')} &nbsp;|&nbsp;
-  Claude API Destekli Analiz</div>
+  {_esc(_ENGINES.get(provider, "Yapay zekâsız, kesin doğrulama"))}</div>
 </div>
 {note_html}
 

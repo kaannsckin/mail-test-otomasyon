@@ -48,11 +48,12 @@ CATEGORIES = {
 # Etiketler (Case.tags)
 PAST_BUG = "gecmis-hata"            # sahada gerçekten yaşanmış hata
 RISKY = "riskli"                    # virüs/spam deneme dizgisi: yalnızca izinle gerçek sunucuya gider
-LARGE = "buyuk"                     # 5 MB ve üzeri
+LARGE = "buyuk"                     # sunucunun boyut sınırına takılabilir; en son gönderilir
 UTF8_SMTP = "smtputf8"              # sunucuda SMTPUTF8 desteği gerekir
 OWN_CONNECTION = "ayri-baglanti"    # bağlantıyı bozabilir; tek başına gönderilir
 SECOND_BOX = "ikinci-kutu"          # ikinci bir alıcı kutusu gerekir
 TWIN_BOX = "ikiz-kutu"              # başka alan adında aynı kullanıcı adlı kutu gerekir
+TAGS = (PAST_BUG, RISKY, LARGE, UTF8_SMTP, OWN_CONNECTION, SECOND_BOX, TWIN_BOX)
 
 MARKER_RE = re.compile(rb"MTO-([0-9a-f]{8})-([A-Z]{2,10}-\d{3,4})")
 MARKER_HEADER = "X-MTO-Case"
@@ -227,6 +228,39 @@ def user_cases(folder) -> list:
         cases.append(Case(f"KENDI-{number}", "kendi", "yuksek", path.stem[:120], "ayni",
                           _user_maker(path)))
     return cases
+
+
+_FOLD = str.maketrans("ıİğĞüÜşŞöÖçÇ", "iigguussoocc")
+
+
+def select_cases(cases: Iterable, text: str = "") -> list:
+    """Seçime uyan mesajlar; boş seçim hepsidir.
+
+    Seçim, virgülle ayrılmış kategori, önem, etiket ve mesaj kodlarıdır. Aynı türden
+    olanlar "ya da", farklı türler "ve" ile birleşir; kodlar listeye ayrıca eklenir:
+    ``yapi,ek,yuksek,YANIT-012`` → bozuk yapı ve eklerin yüksek önemlileri + YANIT-012.
+    """
+    cases = list(cases)
+    names = {**{name: ("category", key) for key, (prefix, *_) in CATEGORIES.items() for name in (key, prefix.lower())},
+             **{key: ("severity", key) for key in SEVERITIES}, **{tag: ("tag", tag) for tag in TAGS}}
+    codes, chosen, unknown = {c.code.lower(): c.code for c in cases}, {}, []
+    for word in filter(None, re.split(r"[,;\s]+", str(text or ""))):
+        key = word.translate(_FOLD).lower()
+        if key in names:
+            chosen.setdefault(names[key][0], set()).add(names[key][1])
+        elif key in codes:
+            chosen.setdefault("code", set()).add(codes[key])
+        else:
+            unknown.append(word)
+    if unknown:
+        raise ValueError(f"Havuzda böyle bir seçim yok: {', '.join(unknown)}. Kategoriler: {', '.join(CATEGORIES)}. "
+                         f"Önem: {', '.join(SEVERITIES)}. Etiketler: {', '.join(TAGS)}. Tek mesaj için kodu: YAPI-012")
+    if not chosen:
+        return cases
+    single = chosen.pop("code", set())
+    fits = lambda case: bool(chosen) and all(  # noqa: E731
+        (set(case.tags) & wanted) if kind == "tag" else getattr(case, kind) in wanted for kind, wanted in chosen.items())
+    return [case for case in cases if case.code in single or fits(case)]
 
 
 def _user_maker(path: Path) -> Callable:

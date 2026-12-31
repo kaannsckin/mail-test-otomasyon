@@ -29,7 +29,7 @@ from email.utils import formatdate, getaddresses, parsedate_to_datetime
 from typing import Callable, Optional
 
 import mime_safe
-from imap_folders import utf7_decode, utf7_encode
+from imap_folders import Quoted, tokenize, utf7_decode, utf7_encode
 from sandbox_faults import FAULTS, FaultSet, boundary_of, parse_fault_arg, split_message, split_multipart
 
 logger = logging.getLogger(__name__)
@@ -39,6 +39,7 @@ PASSWORD = "deneme"
 SERVER_LABELS = {"ems": "Deneme EMS", "gmail": "Deneme Gmail", "outlook": "Deneme Outlook"}
 EXTRA_ACCOUNTS = ("ikinci", "ucuncu")            # çok alıcılı mesajlar için
 TWIN_ADDRESS = "gmail@baska.test"                # aynı kullanıcı adı, başka alan adı
+POOL_BOXES = {"second": f"ikinci@{DOMAIN}", "third": f"ucuncu@{DOMAIN}", "twin": TWIN_ADDRESS}
 LOCAL_DOMAINS = (DOMAIN, TWIN_ADDRESS.rpartition("@")[2])
 DEFAULT_PORTS = {"smtp": 2525, "imap": 2143, "pop3": 2110}
 MAX_MESSAGE = 200 * 1024 * 1024
@@ -335,57 +336,6 @@ class _Bad(Exception):
     pass
 
 
-class _Str(bytes):
-    """Tırnaklı ya da literal değer (atomlardan ayırmak için)."""
-
-
-def _tokenize(data: bytes, literals: list) -> list:
-    """IMAP komut satırını atom (str), dizgi (_Str) ve liste olarak ayırır."""
-    pos = 0
-
-    def parse(closing: bool) -> list:
-        nonlocal pos
-        out = []
-        while pos < len(data):
-            char = data[pos:pos + 1]
-            if char == b" ":
-                pos += 1
-            elif char == b"(":
-                pos += 1
-                out.append(parse(True))
-            elif char == b")":
-                pos += 1
-                if closing:
-                    return out
-                raise _Bad("Fazladan ')'")
-            elif char == b'"':
-                match = re.compile(rb'"((?:[^"\\]|\\.)*)"', re.S).match(data, pos)
-                if not match:
-                    raise _Bad("Kapanmayan tırnak")
-                pos = match.end()
-                out.append(_Str(re.sub(rb"\\(.)", rb"\1", match.group(1), flags=re.S)))
-            elif char == b"\0":
-                end = data.index(b"\0", pos + 1)
-                out.append(_Str(literals[int(data[pos + 1:end])]))
-                pos = end + 1
-            else:
-                start = pos
-                while pos < len(data) and data[pos:pos + 1] not in b' ()"\0':
-                    if data[pos:pos + 1] == b"[":
-                        close = data.find(b"]", pos)
-                        if close < 0:
-                            raise _Bad("Kapanmayan '['")
-                        pos = close
-                    pos += 1
-                if pos == start:
-                    raise _Bad("Çözülemeyen komut")
-                out.append(data[start:pos].decode("latin-1"))
-        if closing:
-            raise _Bad("Kapanmayan '('")
-        return out
-    return parse(False)
-
-
 def _text(token) -> str:
     return token.decode("utf-8", "replace") if isinstance(token, bytes) else str(token)
 
@@ -592,8 +542,8 @@ class ImapSession(_Session):
                 self.write(b"+ Hazir\r\n")
             literals.append(self.rfile.read(int(match.group(1))))
         try:
-            tokens = _tokenize(text, literals)
-        except _Bad as e:
+            tokens = tokenize(text, literals)
+        except ValueError as e:
             self.line(f"{text.split(b' ', 1)[0].decode('latin-1') or '*'} BAD {e}")
             return self._read_command()
         if len(tokens) < 2 or not isinstance(tokens[0], str) or not isinstance(tokens[1], str):
@@ -751,7 +701,7 @@ class ImapSession(_Session):
         folder = self._folder_arg(args[0])
         flags = next((a for a in args[1:-1] if isinstance(a, list)), [])
         raw = args[-1]
-        if not isinstance(raw, _Str):
+        if not isinstance(raw, Quoted):
             raise _Bad("Mesaj literal olmali")
         with self.sandbox.lock:
             message = folder.add(bytes(raw), self._flags(flags))
@@ -1216,7 +1166,9 @@ class Sandbox:
     def log(self, sender: str, recipients=(), raw: bytes = b"", result: str = "", code: int = 0,
             faults=(), size: int = 0) -> None:
         head = mime_safe.parse(split_message(raw)[0] + b"\r\n\r\n") if raw else None
+        marker = re.search(rb"MTO-[0-9a-f]{8}-([A-Z]{2,10}-\d{3,4})", raw)
         self.events.append({
+            "case": marker.group(1).decode() if marker else "",
             "time": datetime.now().strftime("%H:%M:%S"), "from": sender, "to": list(recipients),
             "subject": mime_safe.header(head, "Subject")[:200] if head else "",
             "message_id": mime_safe.header(head, "Message-ID") if head else "",
@@ -1343,6 +1295,11 @@ def sandbox_config(ports: dict, base: Optional[dict] = None, wait_seconds: int =
     out["test"] = {**(base.get("test") or {}), "environment": "deneme", "wait_seconds": 0,
                    "max_retries": max(1, int(wait_seconds)) + 1, "retry_interval": 1,
                    "pause_seconds": 0}
+    # Mesaj havuzu: ek alıcı kutuları hazırdır, bekleme ve yavaşlatma gerekmez.
+    out["pool"] = {**{key: value for key, value in (base.get("pool") or {}).items() if key in ("own_folder", "keep")},
+                   "route": "ems:gmail", "pop3": True, "wait_seconds": max(5, int(wait_seconds)), "pause_seconds": 0}
+    for role, address in POOL_BOXES.items():
+        out["pool"].update({f"{role}_address": address, f"{role}_username": address, f"{role}_password": PASSWORD})
     return out
 
 

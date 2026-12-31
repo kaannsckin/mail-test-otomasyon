@@ -296,6 +296,9 @@ SECRET_MASK = "••••••••"
 TEST_CONNECTION_DEADLINE = 45.0
 LOG_POLL_MAX_LINES = 2000         # /api/run/logs yanıtı başına en fazla satır   # sn — bağlantı testinin toplam süre sınırı
 SERVER_KEYS = ("ems", "gmail", "outlook")
+# Sunucu bölümleri dışındaki gizli alanlar.
+SECTION_SECRETS = {"anthropic": ("api_key",), "gemini": ("api_key",),
+                   "pool": ("second_password", "third_password", "twin_password")}
 
 
 class ConfigError(ValueError):
@@ -450,9 +453,10 @@ def _mask_secrets(data: dict) -> dict:
             for key in ("password", "totp_secret"):
                 if data[srv].get(key):
                     data[srv][key] = SECRET_MASK
-    for section in ("anthropic", "gemini"):
-        if isinstance(data.get(section), dict) and data[section].get("api_key"):
-            data[section]["api_key"] = SECRET_MASK
+    for section, keys in SECTION_SECRETS.items():
+        for key in keys:
+            if isinstance(data.get(section), dict) and data[section].get(key):
+                data[section][key] = SECRET_MASK
     return data
 
 def _json_body() -> dict:
@@ -529,8 +533,7 @@ def _merge_and_save(incoming: dict):
     for section, values in incoming.items():
         old = existing.get(section, {})
         new = {**old, **values}
-        secret_keys = (("password", "totp_secret") if section in SERVER_KEYS
-                       else ("api_key",) if section in ("anthropic", "gemini") else ())
+        secret_keys = ("password", "totp_secret") if section in SERVER_KEYS else SECTION_SECRETS.get(section, ())
         for key in secret_keys:
             if key in values and values[key] is None:
                 new[key] = ""                      # formdan açıkça silindi
@@ -1259,11 +1262,12 @@ def runs_set_baseline(run_id):
 @app.route("/api/runs/diff")
 def runs_diff():
     """?new=<koşu> [&base=<koşu>] — base verilmezse referans koşu kullanılır."""
-    base_id = request.args.get("base") or run_history.get_baseline(REPORTS_DIR)
+    new = run_history.load_run(REPORTS_DIR, request.args.get("new") or "")
+    base_id = request.args.get("base") or run_history.get_baseline(
+        REPORTS_DIR, run_history.kind_of((new or {}).get("manifest")))
     if not base_id:
         return jsonify({"ok": False, "error": "Referans koşu yok — önce bir koşuyu referans işaretleyin"})
     base = run_history.load_run(REPORTS_DIR, base_id)
-    new = run_history.load_run(REPORTS_DIR, request.args.get("new") or "")
     if base is None or new is None:
         return jsonify({"ok": False, "error": "Koşu bulunamadı"}), 404
     diff = run_history.diff_runs(base, new)
@@ -1321,11 +1325,12 @@ def manual_queue():
             entry = store.get(slot_id)
             items.append({
                 "id": slot_id,
-                "code": str(r["result_id"]),
+                "code": manual_verify.search_code(r),
                 "client": client,
                 "combination": r.get("combination", ""),
                 "scenario_key": r.get("scenario_key", ""),
-                "scenario_label": scenario_label(str(r.get("scenario_key", ""))),
+                "scenario_label": (r.get("scenario_type") if r.get("category")      # havuz mesajı
+                                   else scenario_label(str(r.get("scenario_key", "")))),
                 "scenario_type": r.get("scenario_type", ""),
                 "receiver_client": (client or {}).get("name") or r.get("receiver_client", ""),
                 "receiver_server": r.get("receiver_server", ""),

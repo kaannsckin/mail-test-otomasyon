@@ -35,6 +35,9 @@ app.log
 # Yerel test ekleri — kurumsal/gerçek dokümanlar repoya girmesin
 attachments/
 
+# Havuza eklenen kendi mesajlarınız (gerçek e-posta içerir)
+kendi_mesajlarim/
+
 # Old output copies
 mnt/
 

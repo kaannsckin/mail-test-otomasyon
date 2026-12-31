@@ -109,6 +109,24 @@ test:
   # smime_cert_path: "certs/test_cert.pem"
   # smime_key_path:  "certs/test_key.pem"
 
+# Mesaj havuzu: python main.py --pool (bkz. README → Mesaj Havuzu)
+pool:
+  route: "ems:ems"                    # gönderen:alan — ems | gmail | outlook
+  wait_seconds: 120                   # bir mesajın kutuya gelmesi için en uzun süre
+  pause_seconds: 0.1                  # mesajlar arası bekleme
+  keep: "failed"                      # koşu sonunda kutuda kalacaklar: failed | all | none
+  own_folder: "kendi_mesajlarim"      # buraya koyduğunuz .eml dosyaları da gönderilir
+  risky: false                        # true: virüs/spam deneme mesajları da (EICAR, GTUBE) gönderilir
+  # pop3: true                        # varsayılan: alan sunucuda pop_host tanımlıysa okunur
+  # ── Ek alıcı kutuları (yoksa birkaç adres mesajı atlanır) ─────────
+  # Sunucu ayarları "alan" sunucudan alınır.
+  # second_address: "testuser2@sirket.local"
+  # second_password: ""
+  # third_address: "testuser3@sirket.local"
+  # third_password: ""
+  # twin_address: "testuser@baska-alan.local"   # aynı kullanıcı adı, başka alan adı
+  # twin_password: ""
+
 logging:
   level: "INFO"
   file: "logs/automation.log"

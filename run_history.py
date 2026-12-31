@@ -158,7 +158,7 @@ def finalize_run(run_dir, results: list, run_info: dict, files: dict) -> dict:
 def list_runs(reports_dir) -> list:
     """Koşular, yeniden eskiye (manifest özetleri)."""
     base = runs_dir(reports_dir)
-    baseline = get_baseline(reports_dir)
+    baselines = {get_baseline(reports_dir, kind) for kind in ("", "havuz")}
     out = []
     if not base.is_dir():
         return out
@@ -177,7 +177,8 @@ def list_runs(reports_dir) -> list:
                     "totals": manifest.get("totals") or {},
                     "evidence_files": manifest.get("evidence_files", 0),
                     "tool_version": manifest.get("tool_version", ""),
-                    "baseline": path.name == baseline})
+                    "pool": manifest.get("pool") or {},
+                    "baseline": path.name in baselines})
     return out
 
 
@@ -192,19 +193,28 @@ def load_run(reports_dir, run_id: str) -> Optional[dict]:
             "results": [r for r in data.get("results") or [] if isinstance(r, dict)]}
 
 
-def get_baseline(reports_dir) -> str:
+def kind_of(run_info: Optional[dict]) -> str:
+    """Koşunun türü: "" (senaryolar) ya da "havuz". Her türün referansı ayrıdır."""
+    return "havuz" if (run_info or {}).get("pool") else ""
+
+
+def _baseline_file(reports_dir, kind: str) -> Path:
+    return runs_dir(reports_dir) / (f"baseline-{kind}.txt" if kind else "baseline.txt")
+
+
+def get_baseline(reports_dir, kind: str = "") -> str:
     try:
-        value = (runs_dir(reports_dir) / "baseline.txt").read_text(encoding="utf-8").strip()
+        value = _baseline_file(reports_dir, kind).read_text(encoding="utf-8").strip()
     except OSError:
         return ""
     return value if RUN_ID_RE.match(value) else ""
 
 
 def set_baseline(reports_dir, run_id: str) -> bool:
-    if load_run(reports_dir, run_id) is None:
+    run = load_run(reports_dir, run_id)
+    if run is None:
         return False
-    path = runs_dir(reports_dir) / "baseline.txt"
-    path.write_text(run_id, encoding="utf-8")
+    _baseline_file(reports_dir, kind_of(run["manifest"])).write_text(run_id, encoding="utf-8")
     return True
 
 
