@@ -6,7 +6,10 @@ Senaryo koşusu (main.py) ile havuz koşusu (pool/command.py) aynı kodu kullan�
 """
 from __future__ import annotations
 
+import json
 import logging
+import os
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Iterable, Optional
@@ -22,6 +25,19 @@ EXIT_OK = 0              # tüm (atlanmayan) senaryolar PASS
 EXIT_ERROR = 1           # araç/config hatası ya da hiç sonuç üretilemedi
 EXIT_TEST_FAILURES = 2   # koşu tamamlandı, en az bir senaryo FAIL
 EXIT_INTERRUPTED = 130   # Ctrl-C / arayüzden durdurma (kısmi rapor yazılır)
+
+# Arayüz, başlattığı koşunun çıktısında bu işaretle başlayan satırları ilerleme sayar.
+PROGRESS_MARK, PROGRESS_ENV = "@@ilerleme ", "MTO_PROGRESS"
+
+
+def parse_progress(line: str) -> Optional[dict]:
+    """Çıktı satırı bir ilerleme bildirimiyse durumu, değilse None."""
+    if line.startswith(PROGRESS_MARK):
+        try:
+            return json.loads(line[len(PROGRESS_MARK):])
+        except ValueError:
+            pass
+    return None
 
 
 def _now() -> str:
@@ -61,6 +77,13 @@ class RunOutput:
             manual_verify.write_results_json(results, self.json, self.info)
         except Exception as e:  # noqa: BLE001 — yan dosya koşuyu düşürmesin
             logger.warning(f"Sonuç JSON'u yazılamadı ({self.json}): {e}")
+
+    def report(self, state: dict) -> None:
+        """Koşunun nerede olduğunu arayüze bildirir (komut satırında bir şey yazmaz)."""
+        if os.environ.get(PROGRESS_ENV):
+            # Tek yazım: araya başka bir log satırı giremesin.
+            sys.stdout.write(f"{PROGRESS_MARK}{json.dumps({**state, 'run_id': self.dir.name}, ensure_ascii=False)}\n")
+            sys.stdout.flush()
 
     def finish(self, results: list, note: str = "", interrupted: bool = False, incomplete: bool = False,
                baseline: bool = False) -> int:

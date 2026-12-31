@@ -3,7 +3,7 @@ app.py — Mail Otomasyon Web Arayüzü (Flask)
 Çalıştır: python app.py  →  http://localhost:5000 (boşsa) / otomatik alternatif port
 """
 
-import csv, errno, hmac, ipaddress, json, logging, os, signal, socket, subprocess, sys, threading, time, uuid
+import errno, hmac, ipaddress, json, logging, os, signal, socket, subprocess, sys, threading, time, uuid
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -77,8 +77,12 @@ from ai_provider import provider_of  # noqa: E402
 from auth_manager import mfa_manager, generate_totp, totp_remaining_seconds  # noqa: E402
 import local_ai  # noqa: E402
 import manual_verify  # noqa: E402
+import pool_api  # noqa: E402
+import results_api  # noqa: E402
 import run_history  # noqa: E402
 import sandbox_api  # noqa: E402
+from pool.command import OWN_FOLDER  # noqa: E402
+from run_output import PROGRESS_ENV, parse_progress  # noqa: E402
 from scenario_catalog import (  # noqa: E402
     GROUP_LABELS, catalog as scenario_catalog_items, is_valid_scenario_filter,
     scenario_label,
@@ -88,6 +92,8 @@ run_state = {
     "running": False,
     "process": None,
     "run_id": None,
+    "kind": "",             # senaryo | havuz | baglanti | temizlik
+    "progress": None,       # {done, total, passed, failed, skipped, phase, current}
     "stopped": False,
     "pump_done": True,      # log okuyucu bu koşunun son satırını dosyaya yazdı mı
     "started_at": None,
@@ -290,7 +296,8 @@ def _security_gate():
 
 @app.errorhandler(413)
 def _too_large(_e):
-    return jsonify({"ok": False, "error": "İstek çok büyük (en fazla 2 MB)"}), 413
+    limit = (request.max_content_length or 0) // (1024 * 1024)
+    return jsonify({"ok": False, "error": f"İstek çok büyük (en fazla {limit} MB)"}), 413
 
 
 # ── CONFIG ──────────────────────────────────────────────────────
@@ -354,7 +361,7 @@ def _normalize_config(data) -> dict:
     return out
 
 
-PORT_KEYS = ("smtp_port", "imap_port")
+PORT_KEYS = ("smtp_port", "imap_port", "pop_port")
 
 
 def _safe_port(value):
@@ -490,6 +497,19 @@ def _child_options() -> dict:
 sandbox_manager = sandbox_api.SandboxManager(_main_command, _child_options)
 app.register_blueprint(sandbox_api.create_blueprint(
     sandbox_manager, _json_body, lambda: _is_serverless()))
+
+
+def _own_messages() -> Path:
+    """Kullanıcının havuza eklediği .eml dosyalarının klasörü."""
+    try:
+        folder = (_read_config().get("pool") or {}).get("own_folder")
+    except ConfigError:
+        folder = None
+    return DATA_DIR / str(folder or OWN_FOLDER)
+
+
+app.register_blueprint(pool_api.create_blueprint(_own_messages, lambda: REPORTS_DIR))
+app.register_blueprint(results_api.create_blueprint(lambda: REPORTS_DIR, lambda: _manual_paths()))
 
 
 @app.route("/api/config", methods=["GET"])
@@ -1039,6 +1059,33 @@ def _reap_orphan_run() -> None:
         pass
 
 
+def _scenario_arguments(body: dict) -> list:
+    """Senaryo koşusunun ``main.py`` seçenekleri. Geçersiz istekte ValueError."""
+    try:
+        combos = _parse_combos(body.get("combo", body.get("combos")))
+    except (TypeError, ValueError):
+        raise ValueError("Geçersiz kombinasyon seçimi") from None
+    scenario = body.get("scenario")
+    # Tek anahtar, virgüllü liste ya da grup ('group:kodlama') kabul edilir.
+    if scenario is not None and (not isinstance(scenario, str) or (
+            scenario and not is_valid_scenario_filter(scenario, _supported_scenarios()))):
+        raise ValueError("Geçersiz senaryo tipi")
+
+    tier, impact = body.get("tier") or None, body.get("impact") or None
+    if tier or impact:
+        plan, plan_error = _active_plan()
+        if plan is None:
+            raise ValueError(plan_error or "Kademe/etki seçimi için test planı gerekli (test.plan)")
+        from plan_model import TIERS
+        if tier and tier not in TIERS:
+            raise ValueError("Geçersiz kademe")
+        if impact and impact not in plan.impact_keys():
+            raise ValueError("Geçersiz etki seçimi")
+    return [*(["--tier", tier] if tier else []), *(["--impact", impact] if impact else []),
+            *(["--combo", ",".join(str(c) for c in combos)] if combos else []),
+            *(["--scenario", scenario] if scenario else [])]
+
+
 @app.route("/api/run/start", methods=["POST"])
 def start_run():
     if _is_serverless():
@@ -1052,35 +1099,18 @@ def start_run():
         }), 400
 
     body = _json_body()
+    environment, labels = body.get("environment") or "", body.get("labels") or []
+    pool = body.get("pool")
     try:
-        combos = _parse_combos(body.get("combo", body.get("combos")))
-    except (TypeError, ValueError):
-        return jsonify({"ok": False, "error": "Geçersiz kombinasyon seçimi"}), 400
-    scenario = body.get("scenario")
-    # Tek anahtar, virgüllü liste ya da grup ('group:kodlama') kabul edilir.
-    if scenario is not None and (not isinstance(scenario, str) or (
-            scenario and not is_valid_scenario_filter(scenario, _supported_scenarios()))):
-        return jsonify({"ok": False, "error": "Geçersiz senaryo tipi"}), 400
-
-    tier, impact = body.get("tier") or None, body.get("impact") or None
-    if tier or impact:
-        plan, plan_error = _active_plan()
-        if plan is None:
-            return jsonify({"ok": False, "error": plan_error or
-                            "Kademe/etki seçimi için test planı gerekli (test.plan)"}), 400
-        from plan_model import TIERS
-        if tier and tier not in TIERS:
-            return jsonify({"ok": False, "error": "Geçersiz kademe"}), 400
-        if impact and impact not in plan.impact_keys():
-            return jsonify({"ok": False, "error": "Geçersiz etki seçimi"}), 400
-
-    labels = body.get("labels") or []
-    if not isinstance(labels, list) or not all(isinstance(x, str) for x in labels):
-        return jsonify({"ok": False, "error": "labels bir metin listesi olmalı"}), 400
-
-    environment = body.get("environment") or ""
-    if environment not in ("", "deneme"):
-        return jsonify({"ok": False, "error": "Geçersiz ortam"}), 400
+        if environment not in ("", "deneme"):
+            raise ValueError("Geçersiz ortam")
+        if not isinstance(labels, list) or not all(isinstance(x, str) for x in labels):
+            raise ValueError("labels bir metin listesi olmalı")
+        chosen = _scenario_arguments(body) if pool is None else pool_api.run_arguments(pool, _own_messages())
+    except ValueError as e:
+        return jsonify({"ok": False, "error": str(e)}), 400
+    kind = "baglanti" if body.get("dry_run") else "senaryo" if pool is None else \
+        "temizlik" if pool.get("action") == "clean" else "havuz"
 
     cmd = [*_main_command(), "--config", str(CONFIG_PATH)]
     if environment == "deneme":
@@ -1092,14 +1122,7 @@ def start_run():
     cmd += [f"--label={label}" for label in run_history.clean_labels(labels)]
     if body.get("baseline") is True:
         cmd += ["--baseline"]
-    if tier:
-        cmd += ["--tier", tier]
-    if impact:
-        cmd += ["--impact", impact]
-    if combos:
-        cmd += ["--combo", ",".join(str(c) for c in combos)]
-    if scenario:
-        cmd += ["--scenario", scenario]
+    cmd += chosen
     if body.get("dry_run"):
         cmd += ["--dry-run"]
 
@@ -1113,7 +1136,7 @@ def start_run():
         # MFA_INTERACTIVE=1: subprocess'teki sender/receiver, TOTP secret yoksa
         # kodu köprü üzerinden arayüz modal'ından ister.
         options = _child_options()
-        options["env"]["MFA_INTERACTIVE"] = "1"
+        options["env"].update({"MFA_INTERACTIVE": "1", PROGRESS_ENV: "1"})
         try:
             proc = subprocess.Popen(
                 cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -1122,7 +1145,8 @@ def start_run():
         except OSError as e:
             return jsonify({"ok": False, "error": f"Test süreci başlatılamadı: {e}"}), 500
         run_state.update({"pump_done": False, "running": True, "process": proc,
-                          "run_id": run_id, "stopped": False, "log_file": str(log_file),
+                          "run_id": run_id, "kind": kind, "progress": None,
+                          "stopped": False, "log_file": str(log_file),
                           "started_at": datetime.now().isoformat(),
                           "finished_at": None, "exit_code": None})
         try:
@@ -1136,6 +1160,11 @@ def start_run():
         try:
             with open(log_file, "w", encoding="utf-8") as lf:
                 for line in proc.stdout:
+                    progress = parse_progress(line)
+                    if progress is not None:
+                        if run_state.get("run_id") == run_id:
+                            run_state["progress"] = progress
+                        continue
                     lf.write(line.rstrip() + "\n")
                     lf.flush()
         except Exception as e:  # noqa: BLE001 — log okuyucu asla sessizce ölmesin
@@ -1162,7 +1191,7 @@ def start_run():
                         pass
 
     threading.Thread(target=_pump, daemon=True).start()
-    return jsonify({"ok": True, "cmd": " ".join(cmd)})
+    return jsonify({"ok": True, "cmd": " ".join(cmd), "kind": kind})
 
 @app.route("/api/run/stop", methods=["POST"])
 def stop_run():
@@ -1189,7 +1218,8 @@ def stop_run():
 def run_status():
     return jsonify({"running": run_state["running"], "started_at": run_state["started_at"],
                     "finished_at": run_state["finished_at"], "exit_code": run_state["exit_code"],
-                    "stopped": run_state.get("stopped", False)})
+                    "stopped": run_state.get("stopped", False), "kind": run_state["kind"],
+                    "progress": run_state["progress"]})
 
 @app.route("/api/run/logs")
 def poll_logs():
@@ -1279,33 +1309,12 @@ def _results_csv_name() -> str:
         raw = None
     return Path(str(raw or "test_results.csv")).name
 
-@app.route("/api/results/latest")
-def latest_results():
-    # Önce yapılandırılmış sonuç dosyası; yoksa en yeni CSV (eskiden raporlar
-    # dizinindeki HERHANGİ bir en yeni CSV seçiliyordu).
-    preferred = REPORTS_DIR / _results_csv_name()
-    files = [f for f, _ in _report_files("*.csv")]
-    if preferred in files:
-        files.remove(preferred)
-        files.insert(0, preferred)
-    if not files:
-        return jsonify({"ok": False, "error": "Henüz sonuç yok"})
-    rows = []
-    try:
-        with open(files[0], "r", encoding="utf-8-sig", errors="replace", newline="") as f:
-            reader = csv.DictReader(f, restkey="_fazla", restval="")
-            for row in reader:
-                row.pop("_fazla", None)          # fazla sütunlu satır 500'e yol açıyordu
-                rows.append({str(k): v for k, v in row.items() if k is not None})
-    except (OSError, csv.Error) as e:
-        return jsonify({"ok": False, "error": f"Sonuç dosyası okunamadı ({files[0].name}): {e}"})
-    return jsonify({"ok": True, "results": rows, "file": files[0].name})
-
 # ── KOŞU GEÇMİŞİ · REFERANS · FARK ──────────────────────────────
 @app.route("/api/runs")
 def runs_list():
+    # Senaryo ("") ve havuz koşularının referansı ayrıdır.
     return jsonify({"ok": True, "runs": run_history.list_runs(REPORTS_DIR),
-                    "baseline": run_history.get_baseline(REPORTS_DIR)})
+                    "baselines": {kind: run_history.get_baseline(REPORTS_DIR, kind) for kind in ("", "havuz")}})
 
 
 @app.route("/api/runs/<run_id>/baseline", methods=["POST"])
@@ -1341,6 +1350,8 @@ def runs_file(run_id, filename):
     directory = run_history.runs_dir(REPORTS_DIR) / run_id
     if not _inside_reports(directory / filename):
         return jsonify({"ok": False}), 404
+    if request.args.get("preview"):
+        return jsonify(results_api.source_preview((directory / filename).read_bytes()))
     return send_from_directory(directory, filename,
                                as_attachment=filename.endswith(".eml"))
 
@@ -1442,7 +1453,8 @@ def manual_submit():
         manual = manual_verify.for_results(store, data["results"])
         try:
             generate_html_report(data["results"], str(REPORTS_DIR / _report_html_name()),
-                                 note=str(data["run"].get("note") or ""), manual=manual)
+                                 note=str(data["run"].get("note") or ""), manual=manual,
+                                 provider=str(data["run"].get("analysis_provider") or ""))
             generate_csv_results(data["results"], str(REPORTS_DIR / _results_csv_name()),
                                  manual=manual)
         except Exception as e:  # noqa: BLE001 — kayıt alındı; rapor hatası ayrıca bildirilir
@@ -1454,7 +1466,7 @@ def manual_submit():
 
 @app.route("/")
 def index():
-    resp = app.make_response(render_template("index.html"))
+    resp = app.make_response(render_template("index.html", version=run_history.TOOL_VERSION))
     resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
     return resp
 

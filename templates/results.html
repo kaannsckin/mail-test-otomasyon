@@ -1,0 +1,232 @@
+    <!-- SONUÇLAR (index.html içine eklenir) -->
+    <div class="page" id="page-results">
+      <div class="stats-row" id="resStats">
+        <div class="stat-box"><div class="stat-val blue" id="rs-total">—</div><div class="stat-lbl">Toplam</div></div>
+        <div class="stat-box"><div class="stat-val green" id="rs-passed">—</div><div class="stat-lbl">✅ Geçti</div></div>
+        <div class="stat-box"><div class="stat-val red" id="rs-failed">—</div><div class="stat-lbl">❌ Kaldı</div></div>
+        <div class="stat-box"><div class="stat-val gray" id="rs-skipped">—</div><div class="stat-lbl">⏭ Atlandı</div></div>
+        <div class="stat-box"><div class="stat-val yellow" id="rs-rate">—</div><div class="stat-lbl">Başarı</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📈 Sonuçlar</span>
+          <div class="input-row">
+            <select class="env-select" id="resRun" onchange="resReset(); loadResults()" aria-label="Koşu"><option value="">Son koşu</option></select>
+            <button class="btn btn-ghost btn-sm" onclick="loadResults()">↻ Yenile</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="sb-text" id="resInfo"></p>
+          <div class="btn-row" id="resActions" hidden></div>
+          <div id="resFilters" hidden>
+            <div class="scenario-pills" id="resStatus"></div>
+            <div class="sb-filter">
+              <select id="resGroup" onchange="renderResults()" aria-label="Grup"></select>
+              <select id="resSeverity" onchange="renderResults()" aria-label="Önem"></select>
+              <input id="resSearch" oninput="renderResults()" placeholder="Sonuçlarda ara" aria-label="Sonuçlarda ara">
+            </div>
+            <div id="resReasons"></div>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="results-table">
+            <thead><tr><th>Durum</th><th>Senaryo / Mesaj</th><th id="resGroupHead">Kombinasyon</th><th>Özet</th><th>Manuel</th><th>Zaman</th></tr></thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+<script>
+// ── SONUÇLAR ───────────────────────────────────────────────────────
+// Satırlar /api/results'tan gelir; satıra tıklanınca ayrıntısı açılır.
+const STATUS = {FAIL: ['KALDI', 'badge-fail'], SKIP: ['ATLANDI', 'badge-skip'], PASS: ['GEÇTİ', 'badge-pass']};
+const MANUAL_LABEL = {pass: '👁 Geçti', fail: '👁 Kaldı', na: '👁 Uygulanamaz'};
+let results = null, resStatus = '', resReason = '';
+
+const badge = status => `<span class="${STATUS[status][1]}">${STATUS[status][0]}</span>`;
+const passRate = t => t.total - t.skipped ? Math.floor(t.passed / (t.total - t.skipped) * 1000) / 10 : 0;
+function showTotals(prefix, t) {
+  for (const key of ['total', 'passed', 'failed', 'skipped']) document.getElementById(prefix + key).textContent = t.total ? t[key] : '—';
+  document.getElementById(prefix + 'rate').textContent = t.total ? '%' + String(passRate(t)).replace('.', ',') : '—';
+}
+
+// Kaynak: ham mesajı düğmenin altında gösterir ya da gizler
+async function showSource(button, url) {
+  const row = button.closest('.source-row'), open = row.nextElementSibling;
+  if (open && open.classList.contains('source')) {
+    open.remove();
+    if (open.dataset.url === url) return;
+  }
+  const res = await api(url + '?preview=1');
+  const pre = document.createElement('pre');
+  pre.className = 'source'; pre.dataset.url = url;
+  pre.textContent = res.ok ? res.text + (res.cut ? `\n… (mesaj ${kb(res.size)}; tamamı için indirin)` : '') : res.error;
+  row.after(pre);
+}
+const kb = size => size < 1024 ? `${size} bayt` : size < 1048576 ? `${Math.round(size / 1024)} KB` : `${(size / 1048576).toFixed(1).replace('.', ',')} MB`;
+
+async function openResults() {
+  const select = document.getElementById('resRun'), chosen = select.value, res = await api('/api/runs');
+  if (res.ok) {
+    select.innerHTML = '<option value="">Son koşu</option>' + res.runs.map(r =>
+      `<option value="${esc(r.run_id)}">${esc(r.started_at)} · ${esc(r.title)}</option>`).join('');
+    select.value = res.runs.some(r => r.run_id === chosen) ? chosen : '';
+  }
+  await loadResults();
+}
+async function showRunResults(id) {
+  resReset();
+  const select = document.getElementById('resRun');
+  if (![...select.options].some(o => o.value === id)) select.add(new Option(id, id));
+  select.value = id;
+  openPage('results');
+}
+function showLastRun() {
+  resReset();
+  document.getElementById('resRun').value = '';
+  openPage('results');
+}
+function resReset() {
+  resStatus = resReason = '';
+  for (const id of ['resGroup', 'resSeverity', 'resSearch']) document.getElementById(id).value = '';
+}
+
+async function loadResults() {
+  const run = document.getElementById('resRun').value;
+  const res = await api('/api/results' + (run ? '?run=' + encodeURIComponent(run) : ''));
+  if (!res.ok) { toast('❌ ' + res.error, 'err'); return; }
+  // Yeni başlayan koşu ilk sonucunu yazana kadar dosyada önceki koşu durur
+  const live = running && ['senaryo', 'havuz'].includes(runInfo.kind) ? (runInfo.progress || {}).run_id || '?' : '';
+  results = run || !live || (res.run && res.run.run_id === live) ? res
+    : {run: null, rows: [], totals: {total: 0}, empty: 'Koşu başladı; sonuçlar geldikçe burada görünecek.'};
+  showTotals('rs-', results.totals);
+  renderResults();
+}
+
+function renderResults() {
+  const {rows, run} = results, body = document.getElementById('resultsBody');
+  document.getElementById('resFilters').hidden = !rows.length;
+  if (!rows.length) {
+    document.getElementById('resInfo').textContent = '';
+    document.getElementById('resActions').hidden = true;
+    body.innerHTML = `<tr><td colspan="6" class="empty">${results.empty || 'Henüz sonuç yok.'}</td></tr>`;
+    return;
+  }
+  const pool = run.kind === 'havuz';
+  document.getElementById('resGroupHead').textContent = pool ? 'Kategori' : 'Kombinasyon';
+  document.getElementById('resInfo').innerHTML = `<b>${esc(run.title)}</b> · ${esc(run.started_at)}`
+    + run.labels.map(l => ` <span class="sec-badge gray">${esc(l)}</span>`).join('')
+    + (run.note ? `<br><span style="color:var(--warn)">⚠️ ${esc(run.note)}</span>` : '');
+  resActions(run);
+
+  // Süzgeçler
+  const count = {'': rows.length};
+  rows.forEach(r => count[r.status] = (count[r.status] || 0) + 1);
+  document.getElementById('resStatus').innerHTML = [['', 'Tümü'], ['FAIL', 'Kalanlar'], ['PASS', 'Geçenler'], ['SKIP', 'Atlananlar']]
+    .filter(([key]) => count[key]).map(([key, name]) => pill(name, count[key], resStatus === key, `data-status="${key}"`)).join('');
+  options('resGroup', pool ? 'Bütün kategoriler' : 'Bütün kombinasyonlar', rows.map(r => r.group));
+  options('resSeverity', 'Bütün önemler', rows.map(r => r.severity));
+  const inScope = rows.filter(resFits), reasons = {};
+  inScope.filter(r => r.reason).forEach(r => reasons[r.reason] = (reasons[r.reason] || 0) + 1);
+  const failed = Object.entries(reasons).sort((a, b) => b[1] - a[1]);
+  if (!reasons[resReason]) resReason = '';
+  document.getElementById('resReasons').innerHTML = failed.length < 2 ? '' : '<div class="pill-group-title">Neden kaldı</div><div class="scenario-pills">'
+    + failed.map(([name, n]) => pill(name, n, resReason === name, `data-reason="${esc(name)}"`)).join('') + '</div>';
+
+  const order = {FAIL: 0, SKIP: 1, PASS: 2};
+  const opened = [...body.querySelectorAll('.res-detail')].map(detail => [detail.previousElementSibling.dataset.id, detail]);
+  const shown = inScope.filter(r => (!resStatus || r.status === resStatus) && (!resReason || r.reason === resReason))
+    .sort((a, b) => order[a.status] - order[b.status]);
+  body.innerHTML = shown.map(r => `<tr class="res-row" data-id="${esc(r.id)}" tabindex="0">
+      <td>${badge(r.status)}</td>
+      <td>${esc(r.title)}${r.severity ? ` <span class="sev">${esc(r.severity)}</span>` : ''}</td>
+      <td class="small">${esc(r.group)}</td>
+      <td class="small muted">${esc(r.summary.slice(0, 160))}${r.doubt ? ' <span style="color:var(--warn)">🧠 yapay zekâ farklı görüşte</span>' : ''}</td>
+      <td class="small">${MANUAL_LABEL[r.manual] || '—'}${r.agreement && r.agreement !== 'UYUMLU' ? ` <span style="color:var(--warn)">⚠ ${esc(r.agreement)}</span>` : ''}</td>
+      <td class="small muted">${esc(r.time)}</td></tr>`).join('')
+    || '<tr><td colspan="6" class="empty">Bu süzgece uyan sonuç yok.</td></tr>';
+  for (const [id, detail] of opened) {                       // yenilenince açık ayrıntılar kapanmasın
+    const row = body.querySelector(`[data-id="${CSS.escape(id)}"]`);
+    if (row) row.after(detail);
+  }
+}
+const pill = (name, count, on, data) => `<button type="button" class="pill${on ? ' selected' : ''}" ${data}>${esc(name)} <b>${count}</b></button>`;
+function options(id, all, values) {
+  const select = document.getElementById(id), chosen = select.value, names = [...new Set(values.filter(Boolean))];
+  select.innerHTML = `<option value="">${all}</option>` + names.map(n => `<option>${esc(n)}</option>`).join('');
+  select.value = names.includes(chosen) ? chosen : '';
+  select.hidden = names.length < 2;
+}
+function resFits(r) {
+  const value = id => document.getElementById(id).value, words = fold(value('resSearch')).split(/\s+/).filter(Boolean);
+  const text = fold(`${r.title} ${r.key} ${r.group} ${r.summary}`);
+  return (!value('resGroup') || r.group === value('resGroup')) && (!value('resSeverity') || r.severity === value('resSeverity'))
+    && words.every(w => text.includes(w));
+}
+
+// Havuz koşusu: kalanları yeniden dene, yarıda kaldıysa sürdür
+function resActions(run) {
+  const box = document.getElementById('resActions'), failed = results.totals.failed;
+  const resume = run.resumable, retry = run.kind === 'havuz' && run.finished && failed;
+  box.hidden = !resume && !retry;
+  box.innerHTML = (resume ? '<button class="btn btn-primary btn-sm" data-action="resume">⏯ Kaldığı yerden sürdür</button>' : '')
+    + (retry ? `<button class="btn btn-ghost btn-sm" data-action="failed">↻ Kalan ${failed} mesajı yeniden dene</button>` : '');
+  box.querySelectorAll('button').forEach(b => b.onclick = () => poolAgain(b.dataset.action, run.run_id, run.environment));
+}
+
+// ── Ayrıntı ──
+async function toggleResult(tr) {
+  const next = tr.nextElementSibling;
+  if (next && next.classList.contains('res-detail')) { next.remove(); return; }
+  const run = document.getElementById('resRun').value;
+  const res = await api(`/api/results/${encodeURIComponent(tr.dataset.id)}${run ? '?run=' + encodeURIComponent(run) : ''}`);
+  if (!res.ok) { toast('❌ ' + res.error, 'err'); return; }
+  const row = document.createElement('tr');
+  row.className = 'res-detail';
+  row.innerHTML = `<td colspan="6">${resultDetail(res.result, res.run_id, !run)}</td>`;
+  row.querySelectorAll('[data-source]').forEach(b => b.onclick = () => showSource(b, b.dataset.source));
+  const retry = row.querySelector('[data-retry]'), look = row.querySelector('[data-slot]');
+  if (retry) retry.onclick = async () => { if (await launch(res.result.retry, '▶ Yeniden deneniyor')) showLastRun(); };
+  if (look) look.onclick = () => openManual(look.dataset.slot);
+  tr.after(row);
+}
+
+function resultDetail(r, runId, last) {
+  const of = kind => r.checks.filter(c => c.kind === kind);
+  const line = (icon, c) => `<li>${icon} <b>${esc(c.name)}</b>${c.detail ? ': ' + esc(c.detail) : ''}</li>`;
+  const list = (title, items) => items.length ? `<div class="pill-group-title">${title}</div><ul class="check-list">${items.join('')}</ul>` : '';
+  const mark = c => c.passed ? '✅' : '❌';
+  const facts = [r.smtp && `Sunucunun yanıtı: ${esc(r.smtp)}`, r.search && `Kutuda aranacak kod: <code>${esc(r.search)}</code>`].filter(Boolean);
+  return `<p>${esc(r.summary)}</p>
+    ${r.expected ? `<p class="muted"><b>Beklenen:</b> ${esc(r.expected)}</p>` : ''}
+    ${facts.length ? `<p class="muted">${facts.join(' · ')}</p>` : ''}
+    ${list('Kesin kontroller', of('kesin').sort((a, b) => a.passed - b.passed).map(c => line(mark(c), c)))}
+    ${list('Notlar (kararı etkilemez)', of('bilgi').sort((a, b) => b.diff - a.diff).map(c => line(c.diff ? '≠' : '·', c)))}
+    ${r.ai_summary || of('yorum').length ? `<div class="pill-group-title">🧠 Yapay zekâ yorumu (kararı etkilemez)</div>
+      <p>${esc(r.ai_summary)}</p><ul class="check-list">${of('yorum').map(c => line(mark(c), c)).join('')}</ul>` : ''}
+    ${list('Öneriler', r.recommendations.map(x => `<li>💡 ${esc(x)}</li>`))}
+    ${r.manual_note ? `<p class="muted"><b>Manuel not:</b> ${esc(r.manual_note)}</p>` : ''}
+    <div class="btn-row source-row">
+      ${r.retry ? '<button class="btn btn-ghost btn-sm" data-retry>↻ Yeniden dene</button>' : ''}
+      ${last && r.manual_slot ? `<button class="btn btn-ghost btn-sm" data-slot="${esc(r.manual_slot)}">👁 Elle doğrula</button>` : ''}
+      ${r.evidence.map(e => { const url = `/api/runs/${encodeURIComponent(runId)}/files/evidence/${encodeURIComponent(e.file)}`;
+        return `<span class="btn-pair"><button class="btn btn-ghost btn-sm" data-source="${esc(url)}">${esc(e.label)} mesaj (${kb(e.size)})</button><a class="btn btn-ghost btn-sm" href="${esc(url)}" download title=".eml olarak indir" aria-label="${esc(e.label)} mesajı indir">⬇</a></span>`; }).join('')}
+    </div>`;
+}
+
+document.getElementById('resultsBody').addEventListener('click', e => {
+  const row = e.target.closest('.res-row');
+  if (row) toggleResult(row);
+});
+document.getElementById('resultsBody').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.classList.contains('res-row')) toggleResult(e.target);
+});
+document.getElementById('resFilters').addEventListener('click', e => {
+  const b = e.target.closest('.pill');
+  if (!b) return;
+  if (b.dataset.status !== undefined) { resStatus = b.dataset.status; resReason = ''; }
+  else resReason = resReason === b.dataset.reason ? '' : b.dataset.reason;
+  renderResults();
+});
+</script>

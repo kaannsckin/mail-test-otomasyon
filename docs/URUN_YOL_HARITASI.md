@@ -14,6 +14,8 @@ Bu belge bir tartışma taslağıdır; fazların sırası değişebilir.
 - **Cihaz:** iPad Pro var (manuel doğrulama için yeterli); Mac yok → iOS
   cihaz otomasyonu (L3) kapsam dışı.
 - **Yapay zekâ:** isteğe bağlı; yerel model, Claude ya da Gemini. Karar her zaman kesin kontrollerdedir.
+- **OAuth2 yapılmayacak:** Gmail'de uygulama parolası kullanılır. Microsoft 365 IMAP/POP3'e
+  parolayla girişi kapattığı için bu kutular araçla sınanamaz.
 - **Hedef:** kurum içi kullanım → çok kiracılı yapı, lisanslama, EN arayüz plandan çıktı.
 - **Kombinasyonlar:** 18 satırlık CSV yerine test planı (yol · istemci · kademe ·
   etki) — uygulandı, bkz. README → Test Planı. Gmail ve Outlook/O365 dış
@@ -57,8 +59,8 @@ sürümü, cihaz ilkesi akışı, Z-Push'ın MIME ve HTML gövdeyi döndürme bi
 | Katman | Durum | Açıklama |
 | --- | --- | --- |
 | Sunucu → sunucu taşıma (SMTP ile gönder, IMAP ile oku) | ✅ Otomatik | Mesajın MIME yapısı, başlıkları, ekleri sunucu çiftinden geçince bozuluyor mu |
-| Bayt düzeyinde doğrulama | ✅ 15 katalog senaryosu | Gövde metni, ek SHA-256, başlık eşitliği — her koşuda aynı sonuç |
-| Yapay zekâ yorumu | ✅ 26 senaryonun tamamı | Yerel model, Claude ya da Gemini; karar vermez, yorum ve öneri ekler |
+| Bayt düzeyinde doğrulama | ✅ 33 senaryo ve 1167 mesajlık havuz | Gövde metni, ek SHA-256, başlık eşitliği — her koşuda aynı sonuç |
+| Yapay zekâ yorumu | ✅ 33 senaryonun tamamı | Yerel model, Claude ya da Gemini; karar vermez, yorum ve öneri ekler |
 | Alıcı **istemcinin** gösterimi (iOS Mail, Outlook…) | 👁 Yalnızca manuel | Manuel Doğrulama sihirbazı; otomasyon ekranı göremez |
 | Gönderen **istemcinin** ürettiği MIME | ❌ | Mesajı Python kurar; iOS Mail / Gmail Android'in gerçek çıktısı test edilmez |
 
@@ -67,14 +69,13 @@ Dürüstçe söylenmesi gereken dört boşluk:
 1. **"İstemci" bugün yalnızca bir etiket.** Checklist'teki 18 kombinasyon
    yalnızca **8 farklı sunucu yolu** içeriyor (ör. Gmail → EMS 6 kez). İstemci
    adı değişen kombinasyonlar otomasyon açısından aynı testi tekrar ediyor;
-   fark yalnızca manuel adımda ortaya çıkıyor. Tam koşu 468 mesaj gönderir,
-   bunların ~260'ı otomasyon için tekrardır.
+   fark yalnızca manuel adımda ortaya çıkıyor. Tam koşu 594 mesaj gönderir,
+   bunların 330'u otomasyon için tekrardır.
 2. ~~Kanıt saklanmıyor.~~ Giderildi: koşu geçmişi, ham mesaj kanıtı ve
    referans koşuyla fark eklendi (README → Koşu Geçmişi).
 3. ~~Yalnızca INBOX'a bakılıyor.~~ Giderildi: Junk/Spam klasörleri de taranır.
-4. **Kimlik doğrulama yalnızca parola tabanlı.** Gmail ve Microsoft 365 temel
-   kimlik doğrulamayı aşamalı olarak kapatıyor; OAuth2 (XOAUTH2) olmadan bu
-   iki sunucu ürün kullanıcılarının çoğunda bağlanamayacak.
+4. **Kimlik doğrulama yalnızca parola tabanlı.** Gmail uygulama parolasıyla
+   çalışır; Microsoft 365 kutularına bağlanılamaz (OAuth2 yapılmayacak, bkz. kararlar).
 
 ---
 
@@ -127,22 +128,23 @@ Hedef: iki koşu arasındaki farkı gösterebilmek.
 - [x] Gereksiz klasörü taraması
 - [ ] Teslim süresi ölçümü ve eşik (SLA)
 - [ ] Kararsızlık yönetimi: geçici hatalarda yeniden deneme, "kararsız" etiketi
-- [ ] Test mesajlarını koşu sonunda temizleme (posta kutusu şişmesin)
+- [ ] Test mesajlarını koşu sonunda temizleme (posta kutusu şişmesin) — havuzda **var**, senaryolarda yok
 - [x] Kombinasyon tekilleştirme: test planı (yol · istemci · kademe · etki)
 - [x] POP3 okuma kanalı (Outlook masaüstü yolu)
 
 ### Faz 2 — Kapsam ve istemci gerçekçiliği
 
-- [ ] Negatif senaryolar: olmayan alıcı → NDR; boyut sınırı aşımı → 552;
-      yasaklı uzantı / EICAR politikası; hatalı kimlikle reddedilme
+- [x] Negatif senaryolar: olmayan alıcı → NDR; boyut sınırı aşımı → 552;
+      yasaklı uzantı / EICAR politikası (mesaj havuzu)
 - [ ] Kimlik doğrulama sonuçları: `Authentication-Results` (SPF/DKIM/DMARC), DKIM imzasının korunumu
-- [ ] S/MIME şifreli mesaj, PGP/MIME; imza doğrulamasını araç içinde yapma
-- [ ] Yanıt/iletme zincirlerinde gerçek istemci alıntı biçimleri; `format=flowed`
-- [ ] Takvim: güncelleme / iptal (`METHOD:CANCEL`), yinelenen etkinlik, saat dilimi
+- [x] S/MIME şifreli mesaj, PGP/MIME (mesaj havuzu). Kalan: imza doğrulamasını araç içinde yapma
+- [x] Yanıt/iletme zincirlerinde gerçek istemci alıntı biçimleri; `format=flowed` (mesaj havuzu)
+- [x] Takvim: güncelleme / iptal (`METHOD:CANCEL`), yinelenen etkinlik, saat dilimi (mesaj havuzu)
 - [x] Klasör ve bayrak eşitlemesi (okundu, bayrak, taşıma, silme, taslak)
 - [ ] Sunucu tarafı kurallar, otomatik yanıt
 - [ ] Yük: art arda N mesaj, eşzamanlı gönderim, sıra korunumu
-- [ ] "Altın örnek" `.eml` yeniden oynatma (gönderen istemci gerçekçiliği)
+- [x] "Altın örnek" `.eml` yeniden oynatma: gerçek istemciden alınan mesaj *Mesaj Havuzu → Kendi
+      mesajlarım*a eklenir. Kalan: her istemciden örnek toplanması
 - [x] L1 protokol adaptörü: ActiveSync (Z-Push) — yazıldı, sahada doğrulanacak
 - [ ] L2 WebKit render + görsel fark
 
@@ -150,7 +152,6 @@ Hedef: iki koşu arasındaki farkı gösterebilmek.
 
 - [ ] **Genel sunucu modeli**: sabit `ems/gmail/outlook` yerine adlandırılmış
       N uç nokta; kombinasyon matrisi ve test planı arayüzden (CSV yerine)
-- [ ] **OAuth2 / XOAUTH2** (Gmail, Microsoft 365)
 - [ ] **Sır yönetimi**: `config.yaml`'daki düz metin parolalar → ortam
       değişkeni / işletim sistemi anahtarlığı / şifreli kasa
 - [ ] İlk çalıştırma sihirbazı: uç nokta ekle → bağlantı testi → örnek koşu
@@ -159,8 +160,8 @@ Hedef: iki koşu arasındaki farkı gösterebilmek.
 - [ ] Çok kullanıcı: roller, manuel onayda "kim, ne zaman" denetim izi
 - [ ] Kapalı ağ: yapay zekâsız kip (**var**), yerel yapay zekâ (**var**), arayüzde dış
       kaynak (web fontu) bağımlılığını kaldırma
-- [ ] Arayüz/kod bakımı: tek dosyalık `app.py` ve `index.html`'in bölünmesi;
-      uygulama içi kılavuzun güncellenmesi (hâlâ "5 senaryo" yazıyor); TR/EN arayüz
+- [ ] Arayüz/kod bakımı: `app.py` ve `index.html`'in kalanının bölünmesi (havuz, sonuç, deneme
+      ortamı ve kılavuz ayrı dosyalarda)
 
 ---
 
@@ -179,5 +180,4 @@ Faz 1 tamamlandığında bu protokolün 1., 3. ve 5. adımları tek komut olur.
 
 ## Açık kararlar
 
-2. Outlook masaüstü otomasyonu (Windows üzerinde arayüz otomasyonu) istenir mi, yoksa POP3 kanalı + manuel doğrulama yeterli mi?
-3. Outlook/O365 ve Gmail için OAuth2 gerekli mi (hesaplarda uygulama parolası kullanılabiliyor mu)?
+- Outlook masaüstü otomasyonu (Windows üzerinde arayüz otomasyonu) istenir mi, yoksa POP3 kanalı + manuel doğrulama yeterli mi?

@@ -401,18 +401,21 @@ class TestAnalysisProviderUi:
 #  Test matrisi
 # ═══════════════════════════════════════════════════════════════════
 
+@pytest.fixture
+def trial(monkeypatch, tmp_path):
+    """Boş deneme ortamı; testten sonra kapatılır."""
+    monkeypatch.setattr(app_mod.sandbox_manager.sandbox, "wanted", {})
+    monkeypatch.setattr(app_mod, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(app_mod, "LOGS_DIR", tmp_path)
+    yield app_mod.sandbox_manager.sandbox
+    app_mod.sandbox_manager.stop()
+    app_mod.sandbox_manager.sandbox.reset()
+    app_mod.sandbox_manager.sandbox.faults.clear()
+
+
+@pytest.mark.usefixtures("trial")
 class TestSandboxUi:
     """Hesap girmeden: ortamı aç, hata aç, testi koş, sonucu gör."""
-
-    @pytest.fixture(autouse=True)
-    def _clean(self, monkeypatch, tmp_path):
-        monkeypatch.setattr(app_mod.sandbox_manager.sandbox, "wanted", {})
-        monkeypatch.setattr(app_mod, "DATA_DIR", tmp_path)
-        monkeypatch.setattr(app_mod, "LOGS_DIR", tmp_path)
-        yield
-        app_mod.sandbox_manager.stop()
-        app_mod.sandbox_manager.sandbox.reset()
-        app_mod.sandbox_manager.sandbox.faults.clear()
 
     def test_fault_is_caught_end_to_end(self, ui):
         ui.click('.nav-item[data-page="sandbox"]')
@@ -428,8 +431,13 @@ class TestSandboxUi:
         ui.click(".combo-card >> nth=0")
         ui.click('.pill[data-sc="nested_multipart"]')
         ui.click("#runBtn")
-        ui.wait_for_selector("#resultsBody .badge-fail", state="attached", timeout=30000)
-        assert "Ek bütünlüğü" in ui.inner_html("#resultsBody")
+        ui.wait_for_selector("#runWhat:has-text('Koşu bitti, kalan var')", timeout=30000)
+        assert ui.inner_text("#runDetail") == "1 / 1 · ✅ 0 geçti · ❌ 1 kaldı"
+        ui.click("#runShow")
+        ui.click(".res-row:has(.badge-fail)")
+        assert "❌ Ek bütünlüğü" in ui.inner_text(".res-detail")
+        ui.click(".res-detail >> text=IMAP'ten okunan mesaj")
+        ui.wait_for_selector(".source:has-text('Message-ID')")
 
         ui.click('.nav-item[data-page="sandbox"]')
         ui.wait_for_selector("#sbMessages a[download]")
@@ -464,6 +472,129 @@ class TestSandboxUi:
         ui.click("#quickRunBtn")
         ui.wait_for_selector(".toast.err")
         assert sent == [{"environment": "deneme"}]
+
+
+class TestPoolUi:
+    """Havuz: seç, koş, sonucu gör, kalanı yeniden dene, kendi mesajını ekle."""
+
+    @pytest.fixture
+    def pool(self, ui, trial):
+        ui.select_option("#runEnv", "deneme")
+        ui.click('.nav-item[data-page="pool"]')
+        ui.wait_for_selector(".pool-row")
+        return ui
+
+    @staticmethod
+    def _rows(page):
+        return [r.get_attribute("data-code") for r in page.locator(".pool-row").all()]
+
+    def test_selection(self, pool):
+        total = len(self._rows(pool))
+        assert total > 1000 and f"Bütün havuzu koş ({total} mesaj)" in pool.inner_text("#poolRun")
+        pool.click('#poolCategories .pill[data-key="imza"]')
+        both = len(self._rows(pool))
+        pool.click('#poolSeverities .pill[data-key="yuksek"]')
+        codes = self._rows(pool)
+        assert 0 < len(codes) < both and {c.split("-")[0] for c in codes} == {"IMZA"}
+        assert pool.evaluate("poolChoice()") == {"selection": "imza,yuksek", "count": len(codes)}
+        pool.fill("#poolSearch", "ŞIFRELI")                                # büyük harf ve Türkçe harf farkı gözetilmez
+        found = self._rows(pool)
+        assert 0 < len(found) < len(codes) and pool.evaluate("poolChoice().selection") == ",".join(found)
+        pool.check(f'.pool-row[data-code="{found[0]}"] input')
+        pool.fill("#poolSearch", "")
+        assert "1 işaretli mesajı koş" in pool.inner_text("#poolRun") and pool.evaluate("poolChoice().selection") == found[0]
+        pool.click("text=Seçimi temizle")
+        assert len(self._rows(pool)) == total and pool.evaluate("poolChoice().selection") == ""
+
+    def test_details_and_source(self, pool):
+        pool.click('.pool-row[data-code="YAPI-001"] .pool-title')
+        assert "Beklenen:" in pool.inner_text(".detail-box")
+        pool.click("text=Kaynağını göster")
+        pool.wait_for_selector(".source:has-text('YAPI-001')")
+        pool.click("text=Kaynağını göster")
+        pool.wait_for_selector(".source", state="detached")
+        pool.fill("#poolSearch", "eicar")
+        pool.click(".pool-title >> nth=0")
+        assert pool.locator(".detail-box >> text=Kaynağını göster").count() == 0
+
+    def test_run_then_retry_the_failed_ones(self, pool, trial):
+        trial.faults.set("double_subject", True)
+        pool.fill("#poolSearch", "EK-00")
+        codes = self._rows(pool)
+        pool.click("#poolRun")
+        pool.wait_for_selector("#page-results.active")
+        pool.wait_for_selector("#runWhat:has-text('kalan var')", timeout=60000)
+        pool.wait_for_selector(".res-row >> nth=%d" % (len(codes) - 1))
+        assert pool.inner_text("#rs-total") == pool.inner_text("#rs-failed") == str(len(codes))
+        assert pool.is_visible("#resActions >> text=yeniden dene")
+
+        trial.faults.set("double_subject", False)
+        pool.click(".res-row >> nth=0")
+        pool.click(".res-detail >> text=Yeniden dene")                      # yalnızca bu mesaj
+        pool.wait_for_selector("#runWhat:has-text('kalan yok')", timeout=60000)
+        pool.wait_for_function("document.getElementById('rs-total').textContent === '1'")
+        pool.click('.nav-item[data-page="history"]')
+        pool.click("#historyBody tr >> nth=1 >> text=Sonuçlar")             # ilk koşu
+        pool.wait_for_selector("#resActions >> text=yeniden dene")
+        pool.click("#resActions >> text=yeniden dene")
+        pool.wait_for_selector("#runWhat:has-text('kalan yok')", timeout=60000)
+        pool.wait_for_function(f"document.getElementById('rs-passed').textContent === '{len(codes)}'")
+        assert "koşusunda kalanlar" in pool.inner_text("#resInfo")
+
+    def test_stopped_run_is_resumed(self, pool, trial):
+        trial.faults.set("delay", True, value=3)
+        pool.fill("#poolSearch", "EK-0")
+        count = len(self._rows(pool))
+        pool.click("#poolRun")
+        pool.wait_for_function("runInfo?.progress?.sent > 5", timeout=30000)
+        pool.click("#topStopBtn")
+        pool.wait_for_selector("#runWhat:has-text('Durduruldu')", timeout=30000)
+        trial.faults.set("delay", False)
+        pool.click('.nav-item[data-page="pool"]')
+        pool.click("#poolLast >> text=Kaldığı yerden sürdür")
+        pool.wait_for_selector("#runWhat:has-text('kalan yok')", timeout=60000)
+        pool.wait_for_function(f"document.getElementById('rs-passed').textContent === '{count}'")
+
+    def test_own_message_and_cleanup(self, pool, trial, tmp_path):
+        pool.set_input_files("#poolFile", {"name": "müşteri.eml", "mimeType": "message/rfc822",
+                                           "buffer": b"From: a@b.test\r\nSubject: Ornek\r\n\r\ngun\r\n"})
+        pool.wait_for_function("document.querySelectorAll('.pool-row').length === 1")
+        assert pool.inner_text(".pool-title") == "müşteri" and "1 mesajı koş" in pool.inner_text("#poolRun")
+        pool.select_option("#pool_keep", "all")
+        pool.click("#poolRun")
+        pool.wait_for_selector("#runWhat:has-text('kalan yok')", timeout=60000)
+        assert len(trial.mailbox("gmail@deneme.test").folders["INBOX"].messages) == 1
+
+        pool.on("dialog", lambda d: d.accept())
+        pool.click('.nav-item[data-page="pool"]')
+        pool.click("text=Test mesajlarını sil")
+        pool.wait_for_selector("#runWhat:has-text('Test mesajları silindi')", timeout=30000)
+        assert not trial.mailbox("gmail@deneme.test").folders["INBOX"].messages
+        pool.click('.nav-item[data-page="pool"]')
+        pool.click(".pool-title")
+        pool.click("text=Havuzdan sil")
+        pool.wait_for_function("document.querySelectorAll('.pool-row').length > 1000")
+        assert not list((tmp_path / "kendi_mesajlarim").iterdir())
+
+    def test_settings_are_saved_and_passwords_stay_on_the_server(self, ui, tmp_path):
+        ui.click('.nav-item[data-page="pool"]')
+        ui.click("#page-pool details summary")
+        ui.select_option("#pool_to", "gmail")
+        assert "kısıtlanmasına yol açabilir" in ui.inner_text("#poolRouteHint")
+        ui.fill("#pool_second_address", "iki@kurum.local")
+        ui.fill("#pool_second_password", "gizli-iki")
+        ui.fill("#pool_wait_seconds", "45")
+        ui.evaluate("saveConfig()")
+        ui.wait_for_selector(".toast.ok")
+        saved = yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))["pool"]
+        assert saved["route"] == "ems:gmail" and saved["wait_seconds"] == 45 and saved["second_password"] == "gizli-iki"
+        assert "gizli-iki" not in ui.evaluate("JSON.stringify(localStorage)")
+        ui.reload()
+        ui.wait_for_function("document.getElementById('pool_second_address').value === 'iki@kurum.local'")
+        assert ui.input_value("#pool_to") == "gmail" and set(ui.input_value("#pool_second_password")) == {"•"}
+        ui.select_option("#runEnv", "deneme")                              # deneme ortamında bunlar hazırdır
+        ui.click('.nav-item[data-page="pool"]')
+        assert not ui.is_visible("#pool_to") and ui.is_visible("#poolRun")
 
 
 class TestCombinationsUi:
@@ -551,14 +682,37 @@ class TestMfaModal:
 
 class TestResultsAndReports:
 
-    def test_results_table_renders_csv(self, ui, tmp_path):
-        (tmp_path / "reports" / "sonuc.csv").write_text(
-            "Kombinasyon,Senaryo,Sonuç,Güven,Özet\n"
-            "EMS/iOS ← Gmail/Android,plain_text,PASS,HIGH,Tamam\n",
-            encoding="utf-8")
+    @staticmethod
+    def _result(rid, passed, name="[Kesin] Konu", combo="EMS/iOS ← Gmail/Android", **extra):
+        return {"result_id": rid, "combination": combo, "scenario_key": "plain_text", "skipped": passed is None, "send_meta": {},
+                "analysis": {"passed": passed, "summary": f"özet-{rid}", "checks": [{"name": name, "passed": bool(passed), "detail": "<b>x</b>"}]}, **extra}
+
+    def test_skipped_is_counted_apart_and_failures_come_first(self, ui, tmp_path):
+        rows = [self._result("a", True), self._result("b", None), self._result("c", False), self._result("d", False, "[Kesin] Ek", "EMS/Web ← EMS/iOS"),
+                self._result("e", True), self._result("f", True)]
+        (tmp_path / "reports" / "test_results.json").write_text(
+            json.dumps({"run": {"run_id": "20261113-100000-aaaaaa", "finished": True}, "results": rows}), encoding="utf-8")
         ui.click('.nav-item[data-page="results"]')
-        ui.wait_for_timeout(800)
-        assert "EMS/iOS" in ui.locator("#resultsBody").inner_text()
+        ui.wait_for_selector(".res-row")
+        shown = lambda: [r.get_attribute("data-id") for r in ui.locator(".res-row").all()]
+        assert shown() == ["c", "d", "b", "a", "e", "f"] and "ATLANDI" in ui.inner_text(".res-row >> nth=2")
+        assert [ui.inner_text(f"#rs-{k}") for k in ("total", "passed", "failed", "skipped", "rate")] == ["6", "3", "2", "1", "%60"]
+        ui.click('.res-row[data-id="c"]')
+        assert "<b>x</b>" in ui.inner_text(".res-detail")                  # HTML olarak yorumlanmaz
+        ui.click('#resReasons .pill:has-text("Ek")')
+        assert shown() == ["d"]
+        ui.click('#resStatus .pill:has-text("Geçenler")')
+        assert shown() == ["a", "e", "f"]
+        ui.click('#resStatus .pill:has-text("Tümü")')
+        ui.fill("#resSearch", "OZET-E")
+        assert shown() == ["e"]
+        ui.fill("#resSearch", "")
+        ui.select_option("#resGroup", "EMS/Web ← EMS/iOS")
+        assert shown() == ["d"]
+
+        ui.click('.nav-item[data-page="dashboard"]')
+        ui.wait_for_selector("#dashResults .badge-fail")
+        assert ui.inner_text("#st-skipped") == "1" and ui.locator("#dashResults .badge-fail").count() == 2
 
     def test_report_list_shows_html_file(self, ui, tmp_path):
         (tmp_path / "reports" / "rapor.html").write_text("<h1>Rapor</h1>", encoding="utf-8")

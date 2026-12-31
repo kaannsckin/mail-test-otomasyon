@@ -129,7 +129,7 @@ def phase_functional(c: Client, password: str, secrets: list[str]):
     # Secret sızıntısı: bilinen secret'lar hiçbir GET yanıtında görünmemeli
     if secrets:
         leaked = []
-        for path in ("/api/config", "/api/reports", "/api/results/latest"):
+        for path in ("/api/config", "/api/reports", "/api/results"):
             try:
                 body = c.get(path).text
                 leaked += [s for s in secrets if s and s in body]
@@ -197,10 +197,9 @@ def phase_user_flow(c: Client, cfg: dict, combos) -> None:
     for ln in run["lines"][-12:]:
         print(f"   {ln}")
 
-    r = c.get("/api/results/latest")
-    ok = r.status_code == 200 and r.json().get("ok")
-    record("Sonuç CSV'si üretildi", bool(ok),
-           f"{len(r.json().get('results', []))} satır" if ok else "")
+    r = c.get("/api/results")
+    rows = r.json().get("rows", []) if r.status_code == 200 else []
+    record("Sonuçlar yazıldı", bool(rows), f"{len(rows)} satır")
     r = c.get("/api/reports")
     names = [f["name"] for f in r.json().get("reports", [])] if r.status_code == 200 else []
     record("HTML rapor üretildi", "test_report.html" in names)

@@ -90,7 +90,7 @@ _MANUAL_BADGES = {
 }
 
 
-def _manual_entry(manual, result) -> dict:
+def manual_entry(manual, result) -> dict:
     """Sonucun manuel doğrulama kaydı (yoksa boş sözlük)."""
     if not isinstance(manual, dict) or not isinstance(result, dict):
         return {}
@@ -118,7 +118,7 @@ def _manual_entry(manual, result) -> dict:
             "note": "; ".join(notes), "steps": steps}
 
 
-def _manual_note(entry: dict) -> str:
+def manual_note(entry: dict) -> str:
     parts = [_text(entry.get("note"))]
     steps = entry.get("steps") if isinstance(entry.get("steps"), list) else []
     for i, step in enumerate(steps, start=1):
@@ -132,7 +132,7 @@ def _manual_note(entry: dict) -> str:
     return " | ".join(p for p in parts if p)
 
 
-def _agreement_label(status: str, entry: dict) -> str:
+def agreement_label(status: str, entry: dict) -> str:
     """Otomatik ve manuel karar uyumu — aracın kendi doğrulaması."""
     overall = entry.get("overall")
     if overall not in ("pass", "fail") or status == "SKIP":
@@ -213,11 +213,11 @@ def generate_html_report(results: List[dict], output_path: str, note: str = "",
             ai_summary = analysis.get("ai_summary")
             advice_html = "".join(f"<li>💡 {_esc(i)}</li>" for i in analysis.get("recommendations") or [])
 
-            entry = _manual_entry(manual, r)
+            entry = manual_entry(manual, r)
             if entry.get("overall") in _MANUAL_BADGES:
                 m_class, m_label = _MANUAL_BADGES[entry["overall"]]
-                agree = _agreement_label(status, entry)
-                m_note = _manual_note(entry)
+                agree = agreement_label(status, entry)
+                m_note = manual_note(entry)
                 manual_html = (
                     f'<span class="badge {m_class}">{m_label}</span>'
                     + (f'<div class="agree agree-{"ok" if agree == "UYUMLU" else "bad"}">'
@@ -263,9 +263,9 @@ def generate_html_report(results: List[dict], output_path: str, note: str = "",
           </table>
         </div>"""
 
-    m_entries = [(r, _manual_entry(manual, r)) for r in results]
+    m_entries = [(r, manual_entry(manual, r)) for r in results]
     m_entries = [(r, e) for r, e in m_entries if e.get("overall") in _MANUAL_BADGES]
-    m_labels = [_agreement_label(_status_of(r), e) for r, e in m_entries]
+    m_labels = [agreement_label(_status_of(r), e) for r, e in m_entries]
     m_missed = m_labels.count("ARAÇ KAÇIRDI")
     m_alarm = m_labels.count("YANLIŞ ALARM")
     manual_cards = (
@@ -394,7 +394,7 @@ def generate_csv_results(results: List[dict], output_path: str, manual: dict = N
         ])
         for r in (_normalize(x) for x in results or []):
             analysis = r["analysis"]
-            entry = _manual_entry(manual, r)
+            entry = manual_entry(manual, r)
             manual_label = {"pass": "GEÇTİ", "fail": "KALDI", "na": "UYGULANAMAZ"}.get(
                 entry.get("overall"), "")
             writer.writerow([_csv_cell(v) for v in (
@@ -408,7 +408,7 @@ def generate_csv_results(results: List[dict], output_path: str, manual: dict = N
                 r["test_time"],
                 r.get("result_id") or "",
                 manual_label,
-                _manual_note(entry) if manual_label else "",
-                _agreement_label(_status_of(r), entry),
+                manual_note(entry) if manual_label else "",
+                agreement_label(_status_of(r), entry),
             )])
     logger.info(f"CSV sonuçları oluşturuldu: {output_path}")

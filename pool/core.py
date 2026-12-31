@@ -53,7 +53,10 @@ UTF8_SMTP = "smtputf8"              # sunucuda SMTPUTF8 desteği gerekir
 OWN_CONNECTION = "ayri-baglanti"    # bağlantıyı bozabilir; tek başına gönderilir
 SECOND_BOX = "ikinci-kutu"          # ikinci bir alıcı kutusu gerekir
 TWIN_BOX = "ikiz-kutu"              # başka alan adında aynı kullanıcı adlı kutu gerekir
-TAGS = (PAST_BUG, RISKY, LARGE, UTF8_SMTP, OWN_CONNECTION, SECOND_BOX, TWIN_BOX)
+TAGS = {
+    PAST_BUG: "Sahada yaşanmış hata", RISKY: "Virüs/spam denemesi", LARGE: "Büyük mesaj",
+    UTF8_SMTP: "Türkçe karakterli adres", OWN_CONNECTION: "Ayrı bağlantıyla gönderilir",
+    SECOND_BOX: "Ek alıcı kutusu ister", TWIN_BOX: "İkiz alıcı kutusu ister"}
 
 MARKER_RE = re.compile(rb"MTO-([0-9a-f]{8})-([A-Z]{2,10}-\d{3,4})")
 MARKER_HEADER = "X-MTO-Case"
@@ -216,21 +219,37 @@ def load_cases() -> list:
     return list(_loaded)
 
 
-def user_cases(folder) -> list:
-    """Kullanıcının klasöründeki .eml dosyaları. Kod, dosya adından türetilir ki
-    klasöre yeni dosya eklenince eskilerin kodu değişmesin."""
-    cases, used = [], set()
+def user_files(folder) -> dict:
+    """Kullanıcının klasöründeki .eml dosyaları: kod → dosya. Kod, dosya adından
+    türetilir ki klasöre yeni dosya eklenince eskilerin kodu değişmesin."""
+    files = {}
     for path in sorted(Path(folder).glob("*.eml")) if folder and Path(folder).is_dir() else []:
         number = int(hashlib.sha256(path.name.encode("utf-8", "surrogateescape")).hexdigest(), 16) % 9000 + 1000
-        while number in used:
+        while f"KENDI-{number}" in files:
             number = number + 1 if number < 9999 else 1000
-        used.add(number)
-        cases.append(Case(f"KENDI-{number}", "kendi", "yuksek", path.stem[:120], "ayni",
-                          _user_maker(path)))
-    return cases
+        files[f"KENDI-{number}"] = path
+    return files
+
+
+def user_cases(folder) -> list:
+    """Kullanıcının .eml dosyalarından havuz mesajları."""
+    return [Case(code, "kendi", "yuksek", path.stem[:120], "ayni", _user_maker(path))
+            for code, path in user_files(folder).items()]
 
 
 _FOLD = str.maketrans("ıİğĞüÜşŞöÖçÇ", "iigguussoocc")
+
+
+def _words(text: str) -> list:
+    """Seçim metninin sözcükleri: (yazıldığı gibi, karşılaştırma için sadeleştirilmiş)."""
+    return [(word, word.translate(_FOLD).lower()) for word in re.split(r"[,;\s]+", str(text or "")) if word]
+
+
+def selection_label(text: str = "") -> str:
+    """Seçimin okunur adı: ``yapi,yuksek`` → "Bozuk yapı, Yüksek"."""
+    names = {**{key: name for key, (_, name, _) in CATEGORIES.items()}, **SEVERITIES, **TAGS}
+    words = [names.get(key, word.upper()) for word, key in _words(text)]
+    return ", ".join(words[:4]) + (f" ve {len(words) - 4} seçim daha" if len(words) > 4 else "") or "bütün havuz"
 
 
 def select_cases(cases: Iterable, text: str = "") -> list:
@@ -244,8 +263,7 @@ def select_cases(cases: Iterable, text: str = "") -> list:
     names = {**{name: ("category", key) for key, (prefix, *_) in CATEGORIES.items() for name in (key, prefix.lower())},
              **{key: ("severity", key) for key in SEVERITIES}, **{tag: ("tag", tag) for tag in TAGS}}
     codes, chosen, unknown = {c.code.lower(): c.code for c in cases}, {}, []
-    for word in filter(None, re.split(r"[,;\s]+", str(text or ""))):
-        key = word.translate(_FOLD).lower()
+    for word, key in _words(text):
         if key in names:
             chosen.setdefault(names[key][0], set()).add(names[key][1])
         elif key in codes:

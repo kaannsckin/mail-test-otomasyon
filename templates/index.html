@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mail Test Otomasyon</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📧%3C/text%3E%3C/svg%3E">
 <!-- Fontlar render'ı bloklamasın: kapalı/yavaş ağda sayfa sistem fontuyla hemen açılır -->
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -14,6 +15,10 @@
   --mono:'JetBrains Mono',monospace;--sans:'Syne',sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+.muted{color:var(--muted)}.small{font-size:12px}
+.empty{text-align:center;color:var(--muted);padding:32px;font-size:13px}
+.plain{text-transform:none;letter-spacing:0}
 html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden}
 
 /* LAYOUT */
@@ -63,7 +68,7 @@ input[type=checkbox]{width:auto;accent-color:var(--accent)}
 input.has-value{border-color:rgba(0,255,148,.4)}
 
 /* BUTTONS */
-.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:var(--sans);transition:all .15s;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:var(--sans);transition:all .15s;white-space:nowrap;text-decoration:none}
 .btn-primary{background:var(--accent);color:#000}
 .btn-primary:hover{background:#33deff;transform:translateY(-1px)}
 .btn-success{background:var(--accent2);color:#000}
@@ -74,7 +79,9 @@ input.has-value{border-color:rgba(0,255,148,.4)}
 .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
 .btn-sm{padding:6px 12px;font-size:12px}
-.btn[hidden]{display:none}
+.btn-pair{display:inline-flex}
+.btn-pair .btn:first-child{border-radius:7px 0 0 7px}
+.btn-pair .btn:last-child{border-radius:0 7px 7px 0;margin-left:-1px}
 .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 
 /* AUTH METHOD TABS */
@@ -130,7 +137,8 @@ input.has-value{border-color:rgba(0,255,148,.4)}
 
 /* PILLS */
 .scenario-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.pill{padding:6px 14px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:600;border:1px solid var(--border);color:var(--muted);transition:all .15s}
+.pill{padding:6px 14px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;background:transparent;border:1px solid var(--border);color:var(--muted);transition:all .15s}
+.pill b{font-family:var(--mono);font-weight:400;font-size:11px;opacity:.7;margin-left:3px}
 .pill:hover{border-color:var(--accent2);color:var(--text)}
 .pill.selected{background:rgba(0,255,148,.12);border-color:var(--accent2);color:var(--accent2)}
 .pill.disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
@@ -174,7 +182,7 @@ input.has-value{border-color:rgba(0,255,148,.4)}
 .ai-advanced{margin-top:14px}
 .ai-advanced summary{cursor:pointer;font-size:12px;color:var(--accent);margin-bottom:12px}
 .ai-models{display:flex;gap:6px;flex-wrap:wrap;max-height:150px;overflow:auto}
-.ai-models .pill{background:transparent;font-family:var(--mono);padding:4px 12px}
+.ai-models .pill{font-family:var(--mono);padding:4px 12px}
 .ok-text{color:var(--accent2)}.err-text{color:var(--danger)}
 
 /* DENEME ORTAMI */
@@ -195,6 +203,7 @@ input.has-value{border-color:rgba(0,255,148,.4)}
 .fault-expect{font-size:11px;color:var(--muted);margin:8px 0 0 24px;line-height:1.5}
 .sb-filter{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .sb-filter select{width:auto;min-width:200px}
+.sb-filter input{width:auto;flex:1;min-width:200px}
 .sb-scroll{max-height:380px;overflow:auto}
 
 /* TERMINAL */
@@ -213,15 +222,38 @@ input.has-value{border-color:rgba(0,255,148,.4)}
 .results-table th{text-align:left;padding:10px 14px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
 .results-table td{padding:11px 14px;border-bottom:1px solid rgba(30,58,95,.5)}
 .results-table tr:hover td{background:rgba(0,212,255,.03)}
-.badge-pass{background:rgba(0,255,148,.15);color:var(--accent2);padding:3px 10px;border-radius:5px;font-size:11px;font-weight:700;font-family:var(--mono)}
-.badge-fail{background:rgba(255,69,96,.15);color:var(--danger);padding:3px 10px;border-radius:5px;font-size:11px;font-weight:700;font-family:var(--mono)}
+.badge-pass,.badge-fail,.badge-skip{padding:3px 10px;border-radius:5px;font-size:11px;font-weight:700;font-family:var(--mono);white-space:nowrap}
+.badge-pass{background:rgba(0,255,148,.15);color:var(--accent2)}
+.badge-fail{background:rgba(255,69,96,.15);color:var(--danger)}
+.badge-skip{background:rgba(139,163,187,.15);color:var(--muted)}
+.sev{border:1px solid var(--border);border-radius:4px;padding:1px 7px;font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap}
+.res-row{cursor:pointer}
+.res-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.results-table .res-detail td{background:var(--bg);padding:14px 20px 18px;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.check-list{list-style:none;margin-bottom:10px}
+.source{background:#050a10;border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-top:12px;font-family:var(--mono);font-size:11px;line-height:1.6;max-height:360px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* MESAJ HAVUZU */
+.pool-list{max-height:440px;overflow:auto;border:1px solid var(--border);border-radius:10px;margin-top:12px}
+.pool-row{display:flex;gap:12px;align-items:center;padding:7px 14px;border-bottom:1px solid rgba(30,58,95,.5);cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 36px}
+.pool-row:hover{background:rgba(0,212,255,.04)}
+.pool-code{font-family:var(--mono);font-size:11px;color:var(--muted);width:96px;flex-shrink:0}
+.pool-row .sev{width:62px;text-align:center;flex-shrink:0}
+.sev.kritik{color:var(--danger)}.sev.yuksek{color:var(--warn)}
+.pool-title{flex:1;min-width:0;text-align:left;background:none;border:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.detail-box{background:var(--bg);border-bottom:1px solid var(--border);padding:12px 16px 16px 40px;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+
+/* KOŞU ŞERİDİ */
+.run-strip{flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--border);padding:10px 28px 12px;font-size:13px}
+.run-line{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;min-height:30px}
+.run-line .run-buttons{margin-left:auto;display:flex;gap:8px}
 
 /* STATS */
 .stats-row{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap}
 .stat-box{flex:1;min-width:120px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px 20px}
 .stat-val{font-size:36px;font-weight:800;line-height:1}
 .stat-lbl{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
-.stat-val.green{color:var(--accent2)}.stat-val.red{color:var(--danger)}.stat-val.blue{color:var(--accent)}.stat-val.yellow{color:var(--warn)}
+.stat-val.green{color:var(--accent2)}.stat-val.red{color:var(--danger)}.stat-val.blue{color:var(--accent)}.stat-val.yellow{color:var(--warn)}.stat-val.gray{color:var(--muted)}
 
 /* PROGRESS */
 .progress-bar-bg{background:var(--bg);border-radius:999px;height:6px;overflow:hidden;margin-top:8px}
@@ -294,7 +326,7 @@ input.has-value{border-color:rgba(0,255,148,.4)}
   <div class="logo">
     <div class="logo-icon">📧</div>
     <div class="logo-title">Mail<br>Otomasyon</div>
-    <div class="logo-sub">v2.0 · Claude API</div>
+    <div class="logo-sub">v{{ version }}</div>
   </div>
   <nav>
     <div class="nav-item active" data-page="dashboard"><span class="nav-icon">⬡</span>Dashboard</div>
@@ -302,6 +334,7 @@ input.has-value{border-color:rgba(0,255,148,.4)}
     <div class="nav-item" data-page="security"><span class="nav-icon">🔐</span>Güvenlik & 2FA</div>
     <div class="nav-item" data-page="sandbox"><span class="nav-icon">🧪</span>Deneme Ortamı</div>
     <div class="nav-item" data-page="runner"><span class="nav-icon">▶</span>Test Çalıştır</div>
+    <div class="nav-item" data-page="pool"><span class="nav-icon">📚</span>Mesaj Havuzu</div>
     <div class="nav-item" data-page="logs"><span class="nav-icon">≡</span>Canlı Loglar</div>
     <div class="nav-item" data-page="manual"><span class="nav-icon">👁</span>Manuel Doğrulama</div>
     <div class="nav-item" data-page="results"><span class="nav-icon">◈</span>Sonuçlar</div>
@@ -329,8 +362,19 @@ input.has-value{border-color:rgba(0,255,148,.4)}
       </select>
       <button class="btn btn-ghost btn-sm" onclick="refreshAll()">↻ Yenile</button>
       <button class="btn btn-success btn-sm" id="quickRunBtn" onclick="quickRun()">▶ Hızlı Başlat</button>
-      <button class="btn btn-danger btn-sm" id="topStopBtn" style="display:none" onclick="stopRun()">■ Durdur</button>
+      <button class="btn btn-danger btn-sm run-stop" id="topStopBtn" hidden onclick="stopRun()">■ Durdur</button>
     </div>
+  </div>
+
+  <div class="run-strip" id="runStrip" role="status" hidden>
+    <div class="run-line">
+      <b id="runWhat"></b><span class="muted" id="runDetail"></span>
+      <span class="run-buttons">
+        <button class="btn btn-ghost btn-sm" id="runShow"></button>
+        <button class="btn btn-ghost btn-sm" id="runHide" onclick="document.getElementById('runStrip').hidden = true" aria-label="Şeridi kapat">✕</button>
+      </span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
   </div>
 
   <div class="content">
@@ -338,19 +382,19 @@ input.has-value{border-color:rgba(0,255,148,.4)}
     <!-- DASHBOARD -->
     <div class="page active" id="page-dashboard">
       <div class="stats-row">
-        <div class="stat-box"><div class="stat-val blue" id="st-total">—</div><div class="stat-lbl">Toplam Senaryo</div></div>
-        <div class="stat-box"><div class="stat-val green" id="st-pass">—</div><div class="stat-lbl">✅ Başarılı</div></div>
-        <div class="stat-box"><div class="stat-val red" id="st-fail">—</div><div class="stat-lbl">❌ Başarısız</div></div>
-        <div class="stat-box"><div class="stat-val yellow" id="st-rate">—</div><div class="stat-lbl">Başarı Oranı</div></div>
-        <div class="stat-box"><div class="stat-val blue" id="st-combos">—</div><div class="stat-lbl">Kombinasyon</div></div>
+        <div class="stat-box"><div class="stat-val blue" id="st-total">—</div><div class="stat-lbl">Toplam</div></div>
+        <div class="stat-box"><div class="stat-val green" id="st-passed">—</div><div class="stat-lbl">✅ Geçti</div></div>
+        <div class="stat-box"><div class="stat-val red" id="st-failed">—</div><div class="stat-lbl">❌ Kaldı</div></div>
+        <div class="stat-box"><div class="stat-val gray" id="st-skipped">—</div><div class="stat-lbl">⏭ Atlandı</div></div>
+        <div class="stat-box"><div class="stat-val yellow" id="st-rate">—</div><div class="stat-lbl">Başarı</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">📊 Son koşu</span><button class="btn btn-ghost btn-sm" id="dashOpen" hidden onclick="showLastRun()">Sonuçları aç</button></div>
+        <div class="card-body" id="dashResults"><p class="sb-text">Henüz sonuç yok.</p></div>
       </div>
       <div class="card">
         <div class="card-header"><span class="card-title">📋 Test Matrisi</span><button class="btn btn-ghost btn-sm" onclick="loadCombinations()">↻</button></div>
         <div class="card-body"><div id="dashCombosTable" style="color:var(--muted);font-size:13px">Yükleniyor...</div></div>
-      </div>
-      <div class="card">
-        <div class="card-header"><span class="card-title">📊 Son Sonuçlar</span></div>
-        <div class="card-body" id="dashResults"><span style="color:var(--muted);font-size:13px">Henüz sonuç yok.</span></div>
       </div>
     </div>
 
@@ -371,6 +415,8 @@ input.has-value{border-color:rgba(0,255,148,.4)}
               <div class="form-group"><label>SMTP Port</label><input id="ems_smtp_port" type="number" placeholder="587"></div>
               <div class="form-group"><label>IMAP Host</label><input id="ems_imap_host" placeholder="ems.sirket.local"></div>
               <div class="form-group"><label>IMAP Port</label><input id="ems_imap_port" type="number" placeholder="993"></div>
+              <div class="form-group"><label for="ems_pop_host">POP3 Host (isteğe bağlı)</label><input id="ems_pop_host" placeholder="yazılırsa mesajlar POP3'ten de okunur"></div>
+              <div class="form-group"><label for="ems_pop_port">POP3 Port</label><input id="ems_pop_port" type="number" placeholder="995"></div>
               <div class="form-group"><label>Kullanıcı Adı</label><input id="ems_username" placeholder="test@sirket.local"></div>
               <div class="form-group"><label>Şifre</label><input id="ems_password" type="password" placeholder="••••••••"></div>
               <div class="form-group full"><label>Test Adresi (Alıcı)</label><input id="ems_test_address" placeholder="test@sirket.local"></div>
@@ -380,6 +426,7 @@ input.has-value{border-color:rgba(0,255,148,.4)}
                 <div class="toggle-row"><input id="ems_smtp_use_tls" type="checkbox" checked><span>SMTP StartTLS (587)</span></div>
                 <div class="toggle-row"><input id="ems_smtp_use_ssl" type="checkbox"><span>SMTP SSL (465)</span></div>
                 <div class="toggle-row"><input id="ems_imap_use_ssl" type="checkbox" checked><span>IMAP SSL (993)</span></div>
+                <div class="toggle-row"><input id="ems_pop_use_ssl" type="checkbox" checked><span>POP3 SSL (995)</span></div>
                 <div class="toggle-row"><input id="ems_tls_verify" type="checkbox" checked><span>Sertifikayı doğrula</span></div>
               </div>
               <div class="form-group full"><label>Kurum CA Sertifikası (PEM yolu, opsiyonel)</label><input id="ems_tls_ca_file" placeholder="certs/kurum-ca.pem — self-signed/iç CA için; boşsa sistem CA'ları"></div>
@@ -888,18 +935,16 @@ input.has-value{border-color:rgba(0,255,148,.4)}
               <label class="toggle-row" style="text-transform:none;letter-spacing:0"><input type="checkbox" id="runBaseline"><span>Bu koşuyu referans (baseline) işaretle — sonraki koşular bununla karşılaştırılır</span></label>
             </div>
           </div>
-          <p class="sb-text" id="runEnvHint" style="margin-top:14px"></p>
+          <p class="sb-text env-hint" id="runEnvHint" style="margin-top:14px"></p>
           <div class="btn-row">
-            <button class="btn btn-success" id="runBtn" onclick="startRun()">▶ Testi Başlat</button>
-            <button class="btn btn-danger" id="stopBtn2" style="display:none" onclick="stopRun()">■ Durdur</button>
-          </div>
-          <div id="runProgress" style="display:none;margin-top:16px">
-            <div style="font-size:12px;color:var(--muted);margin-bottom:6px" id="runProgressLabel">Çalışıyor...</div>
-            <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+            <button class="btn btn-success run-start" id="runBtn" onclick="startRun()">▶ Testi Başlat</button>
+            <button class="btn btn-danger run-stop" hidden onclick="stopRun()">■ Durdur</button>
           </div>
         </div>
       </div>
     </div>
+
+    {% include "pool.html" %}
 
     <!-- LOGS -->
     <div class="page" id="page-logs">
@@ -952,29 +997,7 @@ input.has-value{border-color:rgba(0,255,148,.4)}
       </div>
     </div>
 
-    <!-- RESULTS -->
-    <div class="page" id="page-results">
-      <div class="stats-row" id="resultStats" style="display:none">
-        <div class="stat-box"><div class="stat-val blue" id="rs-total">0</div><div class="stat-lbl">Toplam</div></div>
-        <div class="stat-box"><div class="stat-val green" id="rs-pass">0</div><div class="stat-lbl">✅ PASS</div></div>
-        <div class="stat-box"><div class="stat-val red" id="rs-fail">0</div><div class="stat-lbl">❌ FAIL</div></div>
-        <div class="stat-box"><div class="stat-val yellow" id="rs-rate">0%</div><div class="stat-lbl">Başarı</div></div>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">📈 Test Sonuçları</span>
-          <button class="btn btn-ghost btn-sm" onclick="loadResults()">↻ Yenile</button>
-        </div>
-        <div class="card-body" style="padding:0">
-          <div style="overflow-x:auto">
-            <table class="results-table">
-              <thead><tr><th>Durum</th><th>Kombinasyon</th><th>Senaryo</th><th>Güven</th><th>Özet</th><th>Manuel</th><th>Zaman</th></tr></thead>
-              <tbody id="resultsBody"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:32px">Henüz sonuç yok.</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
+    {% include "results.html" %}
 
     <!-- GEÇMİŞ & FARK -->
     <div class="page" id="page-history">
@@ -982,8 +1005,8 @@ input.has-value{border-color:rgba(0,255,148,.4)}
         <div class="card-header"><span class="card-title">🕘 Koşu Geçmişi</span><button class="btn btn-ghost btn-sm" onclick="loadHistory()">↻</button></div>
         <div class="card-body" style="padding:0"><div style="overflow-x:auto">
           <table class="results-table">
-            <thead><tr><th>Koşu</th><th>Etiketler</th><th>Kapsam</th><th>Sonuç</th><th>Kanıt</th><th></th></tr></thead>
-            <tbody id="historyBody"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px">Henüz koşu yok.</td></tr></tbody>
+            <thead><tr><th>Koşu</th><th>Kapsam</th><th>Etiketler</th><th>Geçti / Kaldı / Atlandı</th><th>Kanıt</th><th></th></tr></thead>
+            <tbody id="historyBody"><tr><td colspan="6" class="empty">Henüz koşu yok.</td></tr></tbody>
           </table>
         </div></div>
       </div>
@@ -1010,374 +1033,7 @@ input.has-value{border-color:rgba(0,255,148,.4)}
       </div>
     </div>
 
-    <!-- GUIDE / BİLGİLENDİRME -->
-    <div class="page" id="page-guide">
-
-      <!-- İçindekiler -->
-      <div class="card">
-        <div class="card-header"><span class="card-title">📖 Kullanım Kılavuzu — İçindekiler</span></div>
-        <div class="card-body">
-          <div class="guide-toc">
-            <div class="guide-toc-item" onclick="document.getElementById('g-overview').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">🏗</span>Sistem Genel Bakış</div>
-            <div class="guide-toc-item" onclick="document.getElementById('g-quickstart').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">🚀</span>Hızlı Başlangıç</div>
-            <div class="guide-toc-item" onclick="document.getElementById('g-config').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">⚙</span>Sunucu Konfigürasyonu</div>
-            <div class="guide-toc-item" onclick="document.getElementById('g-2fa').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">🔐</span>2FA / TOTP Kurulumu</div>
-            <div class="guide-toc-item" onclick="document.getElementById('g-scenarios').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">🧪</span>Test Senaryoları</div>
-            <div class="guide-toc-item" onclick="document.getElementById('g-templates').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">📝</span>Mesaj Şablonları</div>
-            <div class="guide-toc-item" onclick="document.getElementById('g-attachments').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">📎</span>Ek Dosyalar</div>
-            <div class="guide-toc-item" onclick="document.getElementById('g-subject').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">✉</span>Subject Format Yapısı</div>
-            <div class="guide-toc-item" onclick="document.getElementById('g-flow').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">🔄</span>Test Akış Mimarisi</div>
-            <div class="guide-toc-item" onclick="document.getElementById('g-run').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">▶</span>Test Çalıştırma</div>
-            <div class="guide-toc-item" onclick="document.getElementById('g-results').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">📊</span>Sonuç & Raporlar</div>
-            <div class="guide-toc-item" onclick="document.getElementById('g-cli').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">⌨</span>CLI Kullanımı</div>
-            <div class="guide-toc-item" onclick="document.getElementById('g-trouble').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">🔧</span>Sorun Giderme</div>
-            <div class="guide-toc-item" onclick="document.getElementById('g-faq').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">❓</span>Sıkça Sorulan Sorular</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 1. Sistem Genel Bakış -->
-      <div class="card">
-        <div class="card-body">
-          <div class="guide-section" id="g-overview">
-            <h3>🏗 Sistem Genel Bakış</h3>
-            <p>Mail Otomasyon Test Sistemi, <strong>Safir Posta sunucu geçiş projesi</strong> kapsamında farklı mail sunucuları (EMS, Gmail, Outlook) ve istemciler (iOS, Android, Outlook Desktop) arasındaki mesaj iletim kalitesini otomatik olarak test eden bir araçtır.</p>
-            <p>Sistem şu bileşenlerden oluşur:</p>
-            <table class="guide-table">
-              <tr><th>Bileşen</th><th>Dosya</th><th>Açıklama</th></tr>
-              <tr><td>Web Arayüzü</td><td><code>app.py</code></td><td>Flask tabanlı kontrol paneli (bu ekran). Konfigürasyon, test başlatma, canlı log izleme ve raporlama.</td></tr>
-              <tr><td>Orkestratör</td><td><code>main.py</code></td><td>Test senaryolarını CSV'den okur, sırasıyla çalıştırır. Gönderim → Alım → Analiz akışını yönetir.</td></tr>
-              <tr><td>Gönderici</td><td><code>sender.py</code></td><td>SMTP üzerinden 5 farklı senaryo tipinde mesaj gönderir. Çoklu ek dosya desteği.</td></tr>
-              <tr><td>Alıcı</td><td><code>receiver.py</code></td><td>IMAP polling ile gönderilen mesajı bulur, MIME yapısını ayrıştırır.</td></tr>
-              <tr><td>Analizci</td><td><code>analyzer.py</code></td><td>Claude API ile gönderilen/alınan mesajları karşılaştırır, PASS/FAIL kararı verir.</td></tr>
-              <tr><td>Mesaj Şablonları</td><td><code>message_templates.py</code></td><td>Senaryo bazlı kısa/orta/uzun Türkçe mesaj taslakları.</td></tr>
-              <tr><td>CSV Parser</td><td><code>csv_parser.py</code></td><td>Test checklist CSV'sini okuyarak kombinasyon ve senaryo yapısını oluşturur.</td></tr>
-              <tr><td>Raporlayıcı</td><td><code>reporter.py</code></td><td>HTML görsel rapor ve CSV sonuç dosyası üretir.</td></tr>
-              <tr><td>2FA Yöneticisi</td><td><code>auth_manager.py</code></td><td>TOTP otomatik üretim ve interaktif MFA kod girişi akışı.</td></tr>
-            </table>
-          </div>
-
-          <!-- 2. Hızlı Başlangıç -->
-          <div class="guide-section" id="g-quickstart">
-            <h3>🚀 Hızlı Başlangıç (5 Adım)</h3>
-            <div class="guide-box info">
-              <b>Ön Koşullar:</b> Python 3.10+, pip, internet bağlantısı (Claude API için) ve en az bir mail hesabı (EMS, Gmail veya Outlook).
-            </div>
-            <ol>
-              <li><strong>Bağımlılıkları kur:</strong> <code>pip install -r requirements.txt</code></li>
-              <li><strong>Config dosyasını oluştur:</strong> <code>cp config.yaml.example config.yaml</code></li>
-              <li><strong>Web arayüzünü başlat:</strong> <code>python app.py</code> → Tarayıcıda <code>http://localhost:5000</code> aç</li>
-              <li><strong>Konfigürasyon sekmesinden</strong> sunucu bilgilerini ve Claude API key'ini gir, <strong>Kaydet</strong>'e bas</li>
-              <li><strong>Test Çalıştır sekmesinden</strong> kombinasyon seç ve <strong>▶ Testi Başlat</strong>'a tıkla</li>
-            </ol>
-            <div class="guide-box success">
-              <b>İpucu:</b> Hızlı test için sağ üstteki <b>"▶ Hızlı Başlat"</b> butonu tüm kombinasyonları tek tıkla çalıştırır.
-            </div>
-          </div>
-
-          <!-- 3. Sunucu Konfigürasyonu -->
-          <div class="guide-section" id="g-config">
-            <h3>⚙ Sunucu Konfigürasyonu</h3>
-            <p><strong>Konfigürasyon</strong> sekmesinden 3 sunucu yapılandırılır. Her sunucu için SMTP (gönderim) ve IMAP (alım) bilgileri girilir:</p>
-            <table class="guide-table">
-              <tr><th>Sunucu</th><th>SMTP Host</th><th>SMTP Port</th><th>IMAP Host</th><th>IMAP Port</th><th>Notlar</th></tr>
-              <tr><td>EMS (On-Prem)</td><td>ems.sirket.local</td><td>587</td><td>ems.sirket.local</td><td>993</td><td>Kurum içi posta sunucusu. TLS/SSL aktif olmalı.</td></tr>
-              <tr><td>Gmail</td><td>smtp.gmail.com</td><td>587</td><td>imap.gmail.com</td><td>993</td><td>2FA aktifse <strong>App Password</strong> kullanın.</td></tr>
-              <tr><td>Outlook / O365</td><td>smtp.office365.com</td><td>587</td><td>outlook.office365.com</td><td>993</td><td>Kurumsal hesaplarda MFA gerekebilir.</td></tr>
-            </table>
-
-            <h4>Gmail App Password Nasıl Alınır?</h4>
-            <ol>
-              <li><strong>Google Hesabı</strong> → Güvenlik → 2 Adımlı Doğrulama'yı etkinleştir</li>
-              <li>Güvenlik → 2 Adımlı Doğrulama → sayfanın altında <strong>"Uygulama Şifreleri"</strong> bölümü</li>
-              <li>Uygulama: <em>Posta</em>, Cihaz: <em>Diğer</em> → "Mail Otomasyon" yaz → <strong>Oluştur</strong></li>
-              <li>Verilen 16 haneli şifreyi <strong>Konfigürasyon → Gmail → App Password</strong> alanına yapıştır</li>
-            </ol>
-
-            <h4>Claude API Key Nasıl Alınır?</h4>
-            <ol>
-              <li><strong>console.anthropic.com</strong> adresine giriş yap</li>
-              <li>API Keys → <strong>Create Key</strong> → İsim ver → Kopyala</li>
-              <li>Konfigürasyon sekmesinde <strong>Claude API → API Key</strong> alanına yapıştır</li>
-            </ol>
-            <div class="guide-box warn">
-              <b>Güvenlik:</b> <code>config.yaml</code> dosyası <code>.gitignore</code>'da tanımlıdır. Şifreler ve API key'ler repoya gitmez. Yalnızca <code>config.yaml.example</code> commit edilir.
-            </div>
-          </div>
-
-          <!-- 4. 2FA / TOTP -->
-          <div class="guide-section" id="g-2fa">
-            <h3>🔐 2FA / TOTP Kurulumu</h3>
-            <p>Her sunucu için 4 farklı kimlik doğrulama yöntemi desteklenir:</p>
-            <table class="guide-table">
-              <tr><th>Yöntem</th><th>Nasıl Çalışır</th><th>Kimler İçin</th></tr>
-              <tr><td>Şifre</td><td>Standart kullanıcı adı + şifre</td><td>2FA kapalı hesaplar</td></tr>
-              <tr><td>App Password</td><td>Uygulama özel şifresi (16 hane)</td><td>Gmail / Microsoft 2FA aktif hesaplar</td></tr>
-              <tr><td>Şifre + OTP</td><td>Şifre girildikten sonra TOTP/SMS kodu eklenir</td><td>EMS / kurumsal 2FA zorunlu sunucular</td></tr>
-              <tr><td>Sadece OTP</td><td>Şifresiz, yalnızca tek kullanımlık kod</td><td>SMS veya authenticator tabanlı giriş</td></tr>
-            </table>
-
-            <h4>TOTP Otomatik Üretim (Önerilen)</h4>
-            <p>Authenticator uygulamanızdaki <strong>Base32 secret</strong> değerini <strong>Güvenlik & 2FA</strong> sekmesine kaydettiğinizde, her test çalışmasında 6 haneli kod otomatik üretilir — test duraklamaz.</p>
-            <div class="guide-box info">
-              <b>Secret'ı nereden bulurum?</b> Google Authenticator / Authy'ye hesap eklerken QR kod yerine "Manuel giriş" seçeneğini seçin. Gösterilen Base32 metin (ör. <code>JBSWY3DPEHPK3PXP</code>) secret'tır. Bunu kopyalayıp yapıştırın.
-            </div>
-
-            <h4>Manuel Kod Girişi</h4>
-            <p>TOTP secret kaydetmezseniz, test çalışırken 2FA gereken sunucuda ekranınıza <strong>modal pencere</strong> açılır. Authenticator uygulamanızdaki kodu girin → test devam eder.</p>
-          </div>
-
-          <!-- 5. Test Senaryoları -->
-          <div class="guide-section" id="g-scenarios">
-            <h3>🧪 Test Senaryoları (5 Tip)</h3>
-            <p>Her kombinasyon için 5 farklı senaryo çalıştırılır. Her biri farklı bir iletim özelliğini test eder:</p>
-            <table class="guide-table">
-              <tr><th>Senaryo</th><th>Kod Adı</th><th>Ne Test Eder</th><th>Kontrol Noktaları</th></tr>
-              <tr>
-                <td>Plain Text</td><td><code>plain_text</code></td>
-                <td>UTF-8 encoding, header bütünlüğü, Türkçe karakter (ğüşıöçĞÜŞİÖÇ)</td>
-                <td>• Mesaj ulaştı mı?<br>• İçerik bozulmadı mı?<br>• Encoding doğru mu?<br>• From/To/Subject tam mı?</td>
-              </tr>
-              <tr>
-                <td>Ek Dosya</td><td><code>attachment</code></td>
-                <td>MIME type, dosya adı/boyutu, base64 encoding, çoklu ek</td>
-                <td>• Ek iletildi mi?<br>• Boyut ve ad korundu mu?<br>• MIME type doğru mu?<br>• Dosya açılıyor mu?<br>• Türkçe dosya adı bozuldu mu?</td>
-              </tr>
-              <tr>
-                <td>Inline Görsel</td><td><code>inline_image</code></td>
-                <td>CID referansı, HTML yapısı, resim bütünlüğü</td>
-                <td>• Görsel gövdede göründü mü?<br>• CID çözümlendi mi?<br>• Çözünürlük korundu mu?<br>• HTML yapısı sağlam mı?</td>
-              </tr>
-              <tr>
-                <td>S/MIME İmza</td><td><code>smime</code></td>
-                <td>Dijital imza, sertifika zinciri</td>
-                <td><em>Altyapıda aktif değil — otomatik atlanır. Manuel test gerektirir.</em></td>
-              </tr>
-              <tr>
-                <td>Reply Chain</td><td><code>reply_chain</code></td>
-                <td>In-Reply-To / References headers, alıntı yapısı, thread zinciri</td>
-                <td>• Thread korundu mu?<br>• Alıntı (quote) bozuldu mu?<br>• Encoding kayması var mı?<br>• Çoklu istemci sonrası stabil mi?</td>
-              </tr>
-            </table>
-            <div class="guide-box info">
-              <b>S/MIME Notu:</b> Dijital imza altyapısı kurumda aktif olmadığından bu senaryo otomatik atlanır. Kurumsal <em>metin imzası</em> (e-posta altı imza) plain_text ve reply_chain senaryolarında gövde içeriğinden test edilir.
-            </div>
-          </div>
-
-          <!-- 6. Mesaj Şablonları -->
-          <div class="guide-section" id="g-templates">
-            <h3>📝 Mesaj Şablonları (Kısa / Orta / Uzun)</h3>
-            <p>Her senaryo için <strong>3 farklı uzunlukta</strong> gerçekçi Türkçe iş yazışması şablonu tanımlıdır. Kombinasyon indeksine göre <strong>otomatik rotasyon</strong> yapılır:</p>
-            <ul>
-              <li><strong>Kombinasyon 0</strong> → Kısa mesaj (1-2 satır, hızlı bilgilendirme)</li>
-              <li><strong>Kombinasyon 1</strong> → Orta mesaj (1 paragraf + maddeler)</li>
-              <li><strong>Kombinasyon 2</strong> → Uzun mesaj (çok bölümlü teknik rapor)</li>
-              <li><strong>Kombinasyon 3</strong> → Tekrar kısa... (döngüsel)</li>
-            </ul>
-            <table class="guide-table">
-              <tr><th>Senaryo</th><th>Kısa</th><th>Orta</th><th>Uzun</th></tr>
-              <tr><td>Plain Text</td><td>Tek satır bilgilendirme</td><td>Haftalık durum, 4 madde</td><td>4 bölümlü teknik rapor</td></tr>
-              <tr><td>Ek Dosya</td><td>"Ekte bulunur" notu</td><td>Broşür + gereksinim açıklaması</td><td>Dosya listesi + MIME kontrol detayı</td></tr>
-              <tr><td>Inline Görsel</td><td>Ekran görüntüsü</td><td>Dashboard önizleme + 3 kontrol</td><td>HTML tablo + 5 kontrol noktası</td></tr>
-              <tr><td>Reply Chain</td><td>"Teşekkürler, not aldım"</td><td>3 maddelik geri bildirim</td><td>4 başlıklı detaylı thread analizi</td></tr>
-            </table>
-            <div class="guide-box info">
-              <b>Neden farklı uzunluklar?</b> Kısa mesajlarda header oranı yüksektir (encoding testi), uzun mesajlarda gövde bütünlüğü ve karakter korunması test edilir. Bu kombinasyon gerçek dünya kullanımını simüle eder.
-            </div>
-            <p>Tüm şablonlarda <strong>Türkçe özel karakter doğrulama satırı</strong> bulunur: <code>ğüşıöçĞÜŞİÖÇ</code>. Ayrıca her mesaj sonuna standart <strong>kurumsal imza bloğu</strong> (Bilgi Teknolojileri Müdürlüğü) eklenir.</p>
-          </div>
-
-          <!-- 7. Ek Dosyalar -->
-          <div class="guide-section" id="g-attachments">
-            <h3>📎 Ek Dosyalar (Attachments)</h3>
-            <p><strong>Ek Dosya (attachment)</strong> senaryosunda varsayılan olarak <code>test_files/</code> klasöründeki otomatik üretilen örnek dosyalar kullanılır. Kendi dosyalarınızı test etmek için <code>config.yaml</code> içinde <code>test_attachment_paths</code> (liste) veya <code>test_attachment_path</code> (tekil) tanımlayabilirsiniz:</p>
-            <table class="guide-table">
-              <tr><th>Kaynak</th><th>Örnek</th><th>Test Amacı</th></tr>
-              <tr>
-                <td>Varsayılan</td>
-                <td><code>test_files/test_document.pdf</code></td>
-                <td>Binary dosya iletimi, application/pdf MIME type, base64 encoding</td>
-              </tr>
-              <tr>
-                <td>config.yaml</td>
-                <td><code>test_attachment_paths: ["rapor.pdf", "veri.csv", "notlar.txt"]</code></td>
-                <td>Çoklu ek: farklı MIME type'lar tek mesajda</td>
-              </tr>
-            </table>
-            <div class="guide-box warn">
-              <b>İpucu:</b> Farklı formatları (PDF binary, CSV, TXT düz metin) birlikte eklemek üç ayrı MIME/encoding senaryosunu tek testte kapsar. Dosya adında Türkçe karakter (ör. <code>İ</code>), boşluk veya parantez kullanmak, RFC 5987 uyumlu <code>filename*</code> parametresinin doğru çalışıp çalışmadığını da test eder.
-            </div>
-          </div>
-
-          <!-- 8. Subject Format Yapısı -->
-          <div class="guide-section" id="g-subject">
-            <h3>✉ E-posta Başlık (Subject) Format Yapısı</h3>
-            <p>Her test mesajının subject satırı, bir bakışta <strong>senaryo tipi</strong>, <strong>ek durumu</strong>, <strong>mesaj uzunluğu</strong> ve <strong>kombinasyon</strong> bilgisini gösterir:</p>
-
-            <div class="guide-subject">
-<span class="hl-prefix">[AUTO-TEST]</span> <span class="hl-id">#a1b2c3d4</span> | <span class="hl-scenario">Senaryo: Plain Text</span> (<span class="hl-attach">Eksiz</span>) | <span class="hl-len">Kısa</span> | <span class="hl-combo">EMS/iOS ← Gmail/Android</span>
-<span class="hl-prefix">[AUTO-TEST]</span> <span class="hl-id">#b2c3d4e5</span> | <span class="hl-scenario">Senaryo: Ek Dosya</span> (<span class="hl-attach">3 Ek: PDF+CSV+TXT, 1.0MB</span>) | <span class="hl-len">Orta</span> | <span class="hl-combo">EMS/iOS ← Gmail/Android</span>
-<span class="hl-prefix">[AUTO-TEST]</span> <span class="hl-id">#c3d4e5f6</span> | <span class="hl-scenario">Senaryo: Inline Görsel</span> (<span class="hl-attach">Gömülü PNG, 69B</span>) | <span class="hl-len">Uzun</span> | <span class="hl-combo">EMS/iOS ← Gmail/Android</span>
-<span class="hl-prefix">[AUTO-TEST]</span> <span class="hl-id">#d4e5f6g7</span> | <span class="hl-scenario">Senaryo: Reply Chain</span> (<span class="hl-attach">Eksiz, Thread Testi</span>) | <span class="hl-len">Kısa</span> | <span class="hl-combo">EMS/iOS ← Gmail/Android</span>
-<span class="hl-prefix">[AUTO-TEST]</span> <span class="hl-id">#e5f6g7h8</span> | <span class="hl-scenario">Senaryo: S/MIME İmza</span> (<span class="hl-attach">Dijital İmzalı</span>) | <span class="hl-len">Orta</span> | <span class="hl-combo">EMS/iOS ← Gmail/Android</span>
-            </div>
-
-            <table class="guide-table">
-              <tr><th>Bölüm</th><th>Renk</th><th>Açıklama</th></tr>
-              <tr><td><code>[AUTO-TEST]</code></td><td style="color:var(--warn)">Sarı</td><td>Yapılandırılabilir prefix. IMAP filtreleme ve arama için kullanılır.</td></tr>
-              <tr><td><code>#a1b2c3d4</code></td><td style="color:var(--muted)">Gri</td><td>8 haneli benzersiz Run ID. Her mesajı tekil olarak izlemeye yarar.</td></tr>
-              <tr><td><code>Senaryo: ...</code></td><td style="color:var(--accent)">Mavi</td><td>Test edilen senaryo tipi (Plain Text / Ek Dosya / Inline Görsel / Reply Chain / S/MIME).</td></tr>
-              <tr><td><code>(3 Ek: PDF+CSV+TXT, 1.0MB)</code></td><td style="color:var(--accent2)">Yeşil</td><td>Ek durumu: dosya sayısı, formatlar ve toplam boyut. Eksiz senaryolarda "Eksiz" yazar.</td></tr>
-              <tr><td><code>Kısa / Orta / Uzun</code></td><td style="color:#c084fc">Mor</td><td>Mesaj gövdesinin uzunluk kategorisi (template rotasyonu).</td></tr>
-              <tr><td><code>EMS/iOS ← Gmail/Android</code></td><td style="color:var(--text)">Beyaz</td><td>Alıcı sunucu/istemci ← Gönderen sunucu/istemci kombinasyonu.</td></tr>
-            </table>
-          </div>
-
-          <!-- 9. Test Akış Mimarisi -->
-          <div class="guide-section" id="g-flow">
-            <h3>🔄 Test Akış Mimarisi</h3>
-            <p>Her test senaryosu şu sırayla çalışır:</p>
-
-            <div class="guide-flow">
-              <div class="guide-flow-step">📄 CSV<br><small>Senaryo Oku</small></div>
-              <div class="guide-flow-arrow">→</div>
-              <div class="guide-flow-step">📝 Şablon<br><small>Mesaj Oluştur</small></div>
-              <div class="guide-flow-arrow">→</div>
-              <div class="guide-flow-step">📤 SMTP<br><small>Gönder</small></div>
-              <div class="guide-flow-arrow">→</div>
-              <div class="guide-flow-step">⏳ Bekleme<br><small>15sn polling</small></div>
-              <div class="guide-flow-arrow">→</div>
-              <div class="guide-flow-step">📥 IMAP<br><small>Al & Parse</small></div>
-              <div class="guide-flow-arrow">→</div>
-              <div class="guide-flow-step">🤖 Claude AI<br><small>Analiz</small></div>
-              <div class="guide-flow-arrow">→</div>
-              <div class="guide-flow-step">📊 Rapor<br><small>HTML + CSV</small></div>
-            </div>
-
-            <h4>Detaylı Akış</h4>
-            <ol>
-              <li><strong>CSV Parse:</strong> <code>mail_test_checklist.csv</code> dosyasından kombinasyon ve senaryo bilgileri okunur</li>
-              <li><strong>Şablon Seçimi:</strong> Kombinasyon indeksine göre kısa/orta/uzun mesaj şablonu seçilir</li>
-              <li><strong>SMTP Gönderim:</strong> Senaryo tipine uygun MIME yapısı oluşturulur (plain, multipart/mixed, multipart/related, vb.) ve gönderilir</li>
-              <li><strong>IMAP Polling:</strong> Alıcı sunucuda mesajın ulaşması beklenir (varsayılan 15sn, 3 deneme, 5sn aralıkla)</li>
-              <li><strong>MIME Ayrıştırma:</strong> Alınan mesajın headers, parts, attachments ve inline_images bilgileri parse edilir</li>
-              <li><strong>Claude Analizi:</strong> Gönderilen metadata + alınan içerik Claude API'ye gönderilerek senaryo tipine özel kontrol noktaları değerlendirilir</li>
-              <li><strong>Raporlama:</strong> JSON sonuçlar HTML rapor ve CSV dosyasına dönüştürülür</li>
-            </ol>
-          </div>
-
-          <!-- 10. Test Çalıştırma -->
-          <div class="guide-section" id="g-run">
-            <h3>▶ Test Çalıştırma Adımları</h3>
-
-            <h4>Web Arayüzünden (Önerilen)</h4>
-            <ol>
-              <li><strong>Test Çalıştır</strong> sekmesine git</li>
-              <li><strong>Kombinasyon Seçimi:</strong> Test etmek istediğin kombinasyon kartlarına tıkla (birden fazla seçilebilir). "Tümünü Seç" butonu hepsini seçer.</li>
-              <li><strong>Senaryo Tipi:</strong> Hepsini test etmek için "Tümü" seçili kalsın. Belirli bir senaryo için ilgili pill'e tıkla.</li>
-              <li><strong>Mod Seçimi:</strong>
-                <ul>
-                  <li><strong>Normal:</strong> Mail gönderir, alır, analiz eder — tam test</li>
-                  <li><strong>Dry Run:</strong> Sadece SMTP bağlantısını test eder, mail göndermez</li>
-                </ul>
-              </li>
-              <li><strong>▶ Testi Başlat</strong>'a tıkla — otomatik olarak <strong>Canlı Loglar</strong> sekmesine geçilir</li>
-              <li>Test tamamlanınca sonuçlar <strong>Sonuçlar</strong> ve <strong>Raporlar</strong> sekmelerinde görünür</li>
-            </ol>
-
-            <h4>Çalışma Sırasında 2FA Gerekirse</h4>
-            <p>Test çalışırken TOTP secret kayıtlı değilse, ekranınıza otomatik modal açılır. Authenticator uygulamanızdaki kodu girin → test devam eder. Tüm süreç canlı log ekranından izlenebilir.</p>
-          </div>
-
-          <!-- 11. Sonuç & Raporlar -->
-          <div class="guide-section" id="g-results">
-            <h3>📊 Sonuç & Rapor Okuma</h3>
-
-            <h4>Sonuçlar Sekmesi</h4>
-            <p>Her test satırı şu bilgileri içerir:</p>
-            <table class="guide-table">
-              <tr><th>Sütun</th><th>Açıklama</th></tr>
-              <tr><td>Durum</td><td><span style="color:var(--accent2)">PASS</span> veya <span style="color:var(--danger)">FAIL</span> — Claude API'nin verdiği nihai karar</td></tr>
-              <tr><td>Kombinasyon</td><td>Hangi sunucu/istemci çifti (ör. EMS/iOS ← Gmail/Android)</td></tr>
-              <tr><td>Senaryo</td><td>Test edilen senaryo tipi</td></tr>
-              <tr><td>Güven</td><td><strong>HIGH</strong> = kesin sonuç, <strong>MEDIUM</strong> = kısmi doğrulama, <strong>LOW</strong> = belirsiz</td></tr>
-              <tr><td>Özet</td><td>Claude'un tek cümlelik analiz özeti</td></tr>
-              <tr><td>Zaman</td><td>Test çalıştırılma zamanı</td></tr>
-            </table>
-
-            <h4>Raporlar Sekmesi</h4>
-            <p>Her test çalışmasının ardından iki dosya üretilir:</p>
-            <ul>
-              <li><strong>test_report.html</strong> — Görsel rapor. Tarayıcıda "Görüntüle" butonu ile arayüz içinden açılabilir.</li>
-              <li><strong>test_results.csv</strong> — Google Sheets veya Excel'e aktarılabilir sonuç tablosu. "İndir" butonu ile indirilir.</li>
-            </ul>
-          </div>
-
-          <!-- 12. CLI Kullanımı -->
-          <div class="guide-section" id="g-cli">
-            <h3>⌨ CLI Kullanımı (Arayüz Olmadan)</h3>
-            <p>Web arayüzü olmadan doğrudan terminal'den çalıştırılabilir:</p>
-            <div class="guide-cmd">python main.py                          # Tüm testleri çalıştır
-python main.py --combo 0               # Sadece 0. kombinasyonu çalıştır
-python main.py --scenario plain_text   # Sadece plain_text senaryosu
-python main.py --combo 2 --scenario attachment   # Belirli kombo + senaryo
-python main.py --dry-run               # Bağlantı testi (mail göndermez)
-python main.py --csv /yol/baska.csv    # Farklı CSV dosyası kullan</div>
-            <div class="guide-box info">
-              <b>Not:</b> CLI çalıştırıldığında loglar hem <code>logs/automation.log</code> dosyasına hem de terminale yazılır. Raporlar <code>reports/</code> klasörüne kaydedilir.
-            </div>
-          </div>
-
-          <!-- 13. Sorun Giderme -->
-          <div class="guide-section" id="g-trouble">
-            <h3>🔧 Sorun Giderme</h3>
-            <table class="guide-table">
-              <tr><th>Hata / Belirti</th><th>Olası Neden</th><th>Çözüm</th></tr>
-              <tr><td>SMTP auth hatası</td><td>Yanlış şifre veya auth_method</td><td>Güvenlik sekmesinden auth yöntemini kontrol et. Gmail için <strong>App Password</strong> kullan.</td></tr>
-              <tr><td>IMAP timeout / mesaj bulunamıyor</td><td>Mesaj henüz ulaşmadı veya filtre uyumsuz</td><td><code>wait_seconds</code> değerini artır (ör. 30). <code>subject_prefix</code>'in spam filtresine takılmadığını kontrol et.</td></tr>
-              <tr><td>Claude API 401 Unauthorized</td><td>Geçersiz veya eksik API key</td><td>Konfigürasyon → Claude API Key'i güncelle. console.anthropic.com'dan yeni key al.</td></tr>
-              <tr><td>2FA modal açılmıyor</td><td>Popup engelleyici veya polling hatası</td><td>Tarayıcı popup engelleyicisini kapat. Sayfayı yenile.</td></tr>
-              <tr><td>TOTP kodu geçersiz</td><td>Secret yanlış veya saat farkı</td><td>Secret <strong>Base32</strong> formatında olmalı, boşluk içermemeli. Cihaz saati senkron olmalı.</td></tr>
-              <tr><td>Flask bulunamadı</td><td>Bağımlılıklar kurulu değil</td><td><code>pip install -r requirements.txt</code> çalıştır</td></tr>
-              <tr><td>Port 5000 meşgul</td><td>Başka uygulama dinliyor (macOS AirPlay vb.)</td><td><code>PORT=5050 python app.py</code> ile farklı port kullan veya AirPlay Receiver'ı kapat</td></tr>
-              <tr><td>CSV okunamadı</td><td>Dosya yolu veya format hatası</td><td>Konfigürasyon'daki <code>CSV Dosyası</code> alanını kontrol et. Dosyanın UTF-8 olduğundan emin ol.</td></tr>
-              <tr><td>Ek dosya adı bozuk</td><td>Türkçe karakter encoding sorunu</td><td>Alıcı istemcinin RFC 5987 desteğini kontrol et. Bu bilinen bir uyumluluk farkıdır.</td></tr>
-              <tr><td>Inline görsel görünmüyor</td><td>CID referansı çözümlenememiş</td><td>Alıcı istemcinin HTML mail desteğini kontrol et. Bazı istemciler CID'yi engelleyebilir.</td></tr>
-            </table>
-          </div>
-
-          <!-- 14. SSS -->
-          <div class="guide-section" id="g-faq">
-            <h3>❓ Sıkça Sorulan Sorular</h3>
-
-            <h4>Bu sistem ne işe yarar?</h4>
-            <p>EMS'ten Safir Posta'ya geçiş sürecinde, farklı mail sunucuları ve istemciler arasındaki mesaj iletim kalitesini <strong>otomatik</strong> olarak test eder. Manuel test yerine her kombinasyonu saniyeler içinde doğrular.</p>
-
-            <h4>Claude API zorunlu mu? Ücretsiz seçenek var mı?</h4>
-            <p>Analiz için bir LLM anahtarı gerekir: <b>Claude</b> (<code>console.anthropic.com</code>) ya da ücretsiz katmanı olan <b>Gemini</b> (<code>aistudio.google.com/apikey</code>). Seçim: Konfigürasyon → 🧠 Analiz Sağlayıcısı. Anahtar olmadan mailler yine gönderilip alınır ama PASS/FAIL kararı verilemez.</p>
-
-            <h4>Gerçek mail mi gönderiliyor?</h4>
-            <p><strong>Normal modda evet</strong> — gerçek SMTP üzerinden gerçek mesajlar gönderilir. <strong>Dry Run modunda hayır</strong> — sadece bağlantı testi yapılır, mail gönderilmez.</p>
-
-            <h4>Kaç kombinasyon var?</h4>
-            <p>CSV dosyasında tanımlanan sayı kadar. Varsayılan checklist'te <strong>10 kombinasyon × 5 senaryo = 50 test</strong> bulunur. Ek kombinasyonlar CSV'ye satır ekleyerek oluşturulabilir.</p>
-
-            <h4>S/MIME neden devre dışı?</h4>
-            <p>Kurumda dijital imza altyapısı (PKI/CA) henüz aktif olmadığından S/MIME senaryosu otomatik atlanır. Altyapı hazır olduğunda <code>config.yaml</code>'a <code>smime_cert_path</code> ve <code>smime_key_path</code> eklenerek aktif edilir.</p>
-
-            <h4>Testler ne kadar sürer?</h4>
-            <p>Tek bir senaryo ortalama <strong>20-30 saniye</strong> (gönderim + bekleme + analiz). Tam bir kombinasyon (5 senaryo) ~2-3 dakika. Tüm 10 kombinasyon ~20-30 dakika sürer.</p>
-
-            <h4>Rapor dosyaları nerede?</h4>
-            <p><code>reports/</code> klasöründe. Her çalışma <code>test_report.html</code> ve <code>test_results.csv</code> üretir. Web arayüzünden "Raporlar" sekmesinde görüntülenip indirilebilir.</p>
-
-            <h4>Loglara nereden bakılır?</h4>
-            <p>Üç yoldan: (1) Web arayüzü → Canlı Loglar sekmesi (gerçek zamanlı), (2) <code>logs/automation.log</code> dosyası, (3) CLI'da terminal stdout çıktısı.</p>
-          </div>
-
-        </div>
-      </div>
-    </div>
+    {% include "guide.html" %}
 
   </div><!-- /content -->
 </div><!-- /main -->
@@ -1468,6 +1124,7 @@ function lsSave(cfg) {
   if (out.anthropic) delete out.anthropic.api_key;
   if (out.gemini) delete out.gemini.api_key;
   if (out.local_ai) delete out.local_ai.api_key;
+  if (out.pool) for (const box of POOL_BOXES) delete out.pool[`${box}_password`];
   try { localStorage.setItem(LS_KEY, JSON.stringify(out)); } catch(e) {}
 }
 // Form değerlerini döndürür — secret'lar boş/maskeliyse backend dosyadaki
@@ -1495,6 +1152,7 @@ let mfaPollInterval = null;
 let mfaTimerInterval = null;
 let connMfaServer = null; // pending conn test server
 let authMethods = { ems: 'password', gmail: 'app_password', outlook: 'password' };
+const POOL_BOXES = ['second', 'third', 'twin'];
 
 const PAGE_META = {
   dashboard:  ['Dashboard', 'genel bakış'],
@@ -1502,40 +1160,35 @@ const PAGE_META = {
   security:   ['Güvenlik & 2FA', 'kimlik doğrulama · otp · totp'],
   sandbox:    ['Deneme Ortamı', 'hesapsız yerel sunucu · hata aç · araç yakalıyor mu'],
   runner:     ['Test Çalıştır', 'kombinasyon seç · çalıştır'],
+  pool:       ['Mesaj Havuzu', 'hazır mesajlar · kendi .eml dosyalarınız'],
   logs:       ['Canlı Loglar', 'stdout akışı'],
   manual:     ['Manuel Doğrulama', 'istemcide adım adım kontrol · durum + not'],
-  results:    ['Sonuçlar', 'son test sonuçları'],
+  results:    ['Sonuçlar', 'kontroller · nedenler · kanıtlar'],
   history:    ['Geçmiş & Fark', 'koşular · referans · sürümler arası fark · kanıt'],
   reports:    ['Raporlar', 'html · csv dosyaları'],
-  guide:      ['Bilgilendirme', 'kullanım kılavuzu · know-how · sss'],
+  guide:      ['Bilgilendirme', 'kullanım kılavuzu'],
 };
 
 // ── NAV ────────────────────────────────────────────────────────────
-document.querySelectorAll('.nav-item').forEach(el => {
-  el.addEventListener('click', () => {
-    const pg = el.dataset.page;
-    document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
-    document.querySelectorAll('.page').forEach(e => e.classList.remove('active'));
-    el.classList.add('active');
-    document.getElementById('page-' + pg).classList.add('active');
-    const [title, bread] = PAGE_META[pg];
-    document.getElementById('topbarTitle').textContent = title;
-    document.getElementById('topbarBread').textContent = 'mail-otomasyon / ' + bread;
-    if (pg === 'dashboard') loadDashboard();
-    if (pg === 'runner')    loadCombinations();
-    if (pg === 'results')   loadResults();
-    if (pg === 'reports')   loadReports();
-    if (pg === 'manual')    loadManual();
-    if (pg === 'history')   loadHistory();
-    sbWatch(pg === 'sandbox');
-  });
-});
+const PAGE_LOAD = {dashboard: loadDashboard, runner: loadCombinations, pool: loadPool, results: openResults,
+                   reports: loadReports, manual: loadManual, history: loadHistory};
+function openPage(pg) {
+  document.querySelectorAll('.nav-item').forEach(e => e.classList.toggle('active', e.dataset.page === pg));
+  document.querySelectorAll('.page').forEach(e => e.classList.toggle('active', e.id === 'page-' + pg));
+  const [title, bread] = PAGE_META[pg];
+  document.getElementById('topbarTitle').textContent = title;
+  document.getElementById('topbarBread').textContent = 'mail-otomasyon / ' + bread;
+  if (PAGE_LOAD[pg]) PAGE_LOAD[pg]();
+  sbWatch(pg === 'sandbox');
+}
+const pageOpen = pg => document.getElementById('page-' + pg).classList.contains('active');
+document.querySelectorAll('.nav-item').forEach(el => el.addEventListener('click', () => openPage(el.dataset.page)));
 
 // ── KAYITLI SECRET'I SİLME ─────────────────────────────────────────
 // Maskeli alan boş bırakılınca kayıtlı değer korunur; silmek için "Sil".
 const SECRET_FIELDS = ['ems_password', 'gmail_password', 'outlook_password',
   'ems_totp_secret', 'gmail_totp_secret', 'outlook_totp_secret', 'anthropic_api_key',
-  'gemini_api_key', 'local_ai_api_key'];
+  'gemini_api_key', 'local_ai_api_key', ...POOL_BOXES.map(box => `pool_${box}_password`)];
 function initSecretClearButtons() {
   for (const id of SECRET_FIELDS) {
     const input = document.getElementById(id);
@@ -1633,6 +1286,7 @@ function fillForm(c) {
       set('ems_smtp_use_tls', d.smtp_use_tls ?? true); set('ems_imap_use_ssl', d.imap_use_ssl ?? true);
       set('ems_smtp_use_ssl', d.smtp_use_ssl ?? (+d.smtp_port === 465));
       set('ems_tls_verify', d.tls_verify ?? true); set('ems_tls_ca_file', d.tls_ca_file);
+      set('ems_pop_host', d.pop_host); set('ems_pop_port', d.pop_port); set('ems_pop_use_ssl', d.pop_use_ssl ?? true);
     }
     if (d.auth_method) {
       authMethods[s] = d.auth_method;
@@ -1667,6 +1321,14 @@ function fillForm(c) {
   set('test_retry_interval', t.retry_interval); set('test_subject_prefix', t.subject_prefix);
   set('test_attachment_path', t.test_attachment_path); set('test_image_path', t.test_image_path);
   set('test_csv_input', t.csv_input);
+  const po = c.pool || {}, route = String(po.route || 'ems:ems').split(':');
+  set('pool_from', route[0]); set('pool_to', route[1] || route[0]);
+  set('pool_keep', po.keep || 'failed'); set('pool_wait_seconds', po.wait_seconds);
+  set('pool_pop3', po.pop3 == null ? '' : String(po.pop3));
+  for (const box of POOL_BOXES) {
+    set(`pool_${box}_address`, po[`${box}_address`]);
+    set(`pool_${box}_password`, po[`${box}_password`] ? '••••••••' : '');
+  }
   showSecretClearButtons();
 }
 
@@ -1701,7 +1363,8 @@ function buildConfig() {
       // elle ayarlanmış değerler her kayıtta ezilmesin (varsayılanlar zaten açık).
       ...(s === 'ems' ? { smtp_use_tls: gb('ems_smtp_use_tls'), imap_use_ssl: gb('ems_imap_use_ssl'),
                           smtp_use_ssl: gb('ems_smtp_use_ssl'), tls_verify: gb('ems_tls_verify'),
-                          tls_ca_file: g('ems_tls_ca_file').trim() } : {}),
+                          tls_ca_file: g('ems_tls_ca_file').trim(), pop_host: g('ems_pop_host').trim(),
+                          pop_port: portVal('ems_pop_port'), pop_use_ssl: gb('ems_pop_use_ssl') } : {}),
       imap_host: g(`${s}_imap_host`), imap_port: portVal(`${s}_imap_port`),
       username: g(`${s}_username`),
       password: sec(`${s}_password`),
@@ -1733,6 +1396,11 @@ function buildConfig() {
     csv_input: g('test_csv_input'),
     report_output: 'reports/test_report.html', results_csv: 'reports/test_results.csv',
   };
+  cfg.pool = {route: `${g('pool_from')}:${g('pool_to')}`, keep: g('pool_keep'), wait_seconds: portVal('pool_wait_seconds'), pop3: g('pool_pop3')};
+  for (const box of POOL_BOXES) {
+    cfg.pool[`${box}_address`] = g(`pool_${box}_address`).trim();
+    cfg.pool[`${box}_password`] = sec(`pool_${box}_password`);
+  }
   return cfg;
 }
 
@@ -2025,7 +1693,6 @@ function renderDashCombos(combos) {
       <td style="font-family:var(--mono);font-size:12px">${esc(c.sender_server)}/${esc(c.sender_client)}</td>
       <td style="font-family:var(--mono);color:var(--accent)">${esc(c.step_count)}</td>
     </tr>`).join('')}</tbody></table>`;
-  document.getElementById('st-combos').textContent = combos.length;
 }
 
 function toggleCombo(idx, el) { selectedCombos.has(idx) ? selectedCombos.delete(idx) : selectedCombos.add(idx); el.classList.toggle('selected'); }
@@ -2039,6 +1706,7 @@ let selectedScenarios = new Set();
 async function loadScenarios() {
   const res = await api('/api/scenarios');
   if (!res.ok || !res.scenarios) return;
+  guideScenarios(res);
   const groups = res.groups || [];
   let html = '<div class="scenario-pills"><div class="pill selected" data-sc="all">Tümü</div>'
     + groups.map(g => `<div class="pill group" data-sc="group:${esc(g.key)}" title="Gruptaki tüm senaryolar">▦ ${esc(g.label)}</div>`).join('')
@@ -2071,9 +1739,12 @@ function setRunEnv(value) {
   const sel = document.getElementById('runEnv');
   sel.value = value === 'deneme' ? 'deneme' : '';
   sel.classList.toggle('trial', !!sel.value);
-  document.getElementById('runEnvHint').innerHTML = sel.value
+  document.querySelectorAll('.env-hint').forEach(el => el.innerHTML = sel.value
     ? '🧪 Bu koşu <b style="color:var(--warn)">deneme ortamında</b> yapılacak: hesap gerekmez, mesajlar dışarı çıkmaz.'
-    : 'Bu koşu <b style="color:var(--text)">gerçek sunuculara</b> mesaj gönderecek. Hesapsız denemek için üstteki ortamı "Deneme ortamı" yapın.';
+    : 'Bu koşu <b style="color:var(--text)">gerçek sunuculara</b> mesaj gönderecek. Hesapsız denemek için üstteki ortamı "Deneme ortamı" yapın.');
+  // Deneme ortamında yol, POP3 ve ek kutular hazırdır
+  document.querySelectorAll('.real-only').forEach(el => el.hidden = !!sel.value);
+  poolHint();
   try { localStorage.setItem(ENV_KEY, sel.value); } catch (e) {}
 }
 
@@ -2156,7 +1827,7 @@ async function sbSetFault(key) {
 async function sbClearFaults() { const res = await sbCall('/faults', {clear: true}); if (res.ok) sbSyncFaults(res.faults); }
 async function sbToggle() { await sbCall(sbState && sbState.running ? '/stop' : '/start'); sbLoad(); }
 async function sbReset() { const res = await sbCall('/reset'); if (res.ok) toast('Deneme kutuları boşaltıldı', 'ok'); sbLoad(); }
-function sbGoRun() { setRunEnv('deneme'); document.querySelector('[data-page="runner"]').click(); }
+function sbGoRun() { setRunEnv('deneme'); openPage('runner'); }
 
 function sbRenderBoxes(boxes) {
   const box = document.getElementById('sbBox'), folder = document.getElementById('sbFolder');
@@ -2209,71 +1880,91 @@ async function sbSelfTest() {
 }
 
 // ── RUNNER ─────────────────────────────────────────────────────────
-async function startRun() {
+// Senaryo, havuz, bağlantı denemesi ve temizlik aynı yoldan başlar; ilerleme
+// koşan süreçten gelir (/api/run/status) ve her sayfada üstteki şeritte görünür.
+const RUN_KINDS = {senaryo: 'Senaryolar koşuyor', havuz: 'Mesaj havuzu koşuyor',
+                   baglanti: 'Bağlantılar deneniyor', temizlik: 'Test mesajları siliniyor'};
+let running = false, runInfo = null, runPace = null, runShown = {at: 0, done: -1};
+
+async function launch(body, message) {
   // Formdaki kaydedilmemiş değişiklikler de koşuya yansısın: önce kaydet.
-  if (!(await saveConfig(true))) return;
+  if (!(await saveConfig(true))) return false;
+  const res = await api('/api/run/start', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body),
+  });
+  if (!res.ok) { toast('❌ '+res.error,'err'); return false; }
+  toast(message, 'ok');
+  watchRun({running: true, kind: res.kind});
+  return true;
+}
+function watchRun(info) {
+  runInfo = info; runPace = null; runShown = {at: 0, done: -1};
+  setRunningUI(true); showRun(); startLogStream(); startStatusPoll(); startMFAPoll();
+}
+
+async function startRun() {
   const body = { dry_run: document.getElementById('runMode').value === 'dry_run', ...planQuery(), environment: runEnv(),
     labels: document.getElementById('runLabels').value.split(',').map(x => x.trim()).filter(Boolean),
     baseline: document.getElementById('runBaseline').checked };
   if (!selectedCombos.has('all') && selectedCombos.size > 0) body.combo = [...selectedCombos].sort((a,b)=>a-b);
   if (selectedScenario !== 'all') body.scenario = selectedScenario;
-  const res = await api('/api/run/start', {
-    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body),
-  });
-  if (!res.ok) { toast('❌ '+res.error,'err'); return; }
-  toast('▶ Test başlatıldı', 'ok');
-  setRunningUI(true);
-  startLogStream();
-  startStatusPoll();
-  startMFAPoll();
-  document.querySelector('[data-page="logs"]').click();
+  if (await launch(body, '▶ Test başlatıldı')) openPage('logs');
+}
+
+async function quickRun() {
+  if (await launch({environment: runEnv()}, runEnv() ? '▶ Tüm testler deneme ortamında başlatıldı' : '▶ Tüm testler başlatıldı'))
+    openPage('logs');
 }
 
 async function stopRun() {
   const res = await api('/api/run/stop', {method:'POST'});
-  toast(res.ok ? '■ Durduruldu' : ('■ ' + (res.error || 'Durdurulamadı')), 'info');
-  setRunningUI(false); stopMFAPoll();
+  if (!res.ok) toast('■ ' + (res.error || 'Durdurulamadı'), 'err');
 }
 
-async function quickRun() {
-  if (!(await saveConfig(true))) return;
-  const res = await api('/api/run/start', {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({environment: runEnv()}),
-  });
-  if (!res.ok) { toast('❌ '+res.error,'err'); return; }
-  toast(runEnv() ? '▶ Tüm testler deneme ortamında başlatıldı' : '▶ Tüm testler başlatıldı', 'ok');
-  setRunningUI(true); startLogStream(); startStatusPoll(); startMFAPoll();
-  document.querySelector('[data-page="logs"]').click();
+function setRunningUI(on) {
+  running = on;
+  document.querySelectorAll('.run-start').forEach(b => b.disabled = on);
+  document.querySelectorAll('.run-stop').forEach(b => b.hidden = !on);
+  document.getElementById('quickRunBtn').hidden = on;
+  document.getElementById('sidebarDot').className = 'status-dot' + (on ? ' running' : '');
+  document.getElementById('sidebarStatus').textContent = on ? 'Çalışıyor...' : 'Beklemede';
+  if (pool) poolCount();
 }
 
-function setRunningUI(running) {
-  document.getElementById('runBtn').disabled = running;
-  document.getElementById('stopBtn2').style.display = running ? 'inline-flex' : 'none';
-  document.getElementById('topStopBtn').style.display = running ? 'inline-flex' : 'none';
-  document.getElementById('quickRunBtn').style.display = running ? 'none' : 'inline-flex';
-  document.getElementById('runProgress').style.display = running ? 'block' : 'none';
-  const dot = document.getElementById('sidebarDot');
-  dot.className = 'status-dot' + (running ? ' running' : '');
-  document.getElementById('sidebarStatus').textContent = running ? 'Çalışıyor...' : 'Beklemede';
-  if (running) animateProgress();
+const runCounts = t => [`✅ ${t.passed} geçti`, t.failed && `❌ ${t.failed} kaldı`, t.skipped && `⏭ ${t.skipped} atlandı`].filter(Boolean).join(' · ');
+
+// Kalan süre, bu sayfanın gördüğü hızdan hesaplanır
+function runLeft(p) {
+  runPace = runPace || {at: Date.now(), done: p.done};
+  const seconds = (Date.now() - runPace.at) / 1000, done = p.done - runPace.done, left = p.total - p.done;
+  if (seconds < 10 || done < 3 || !left) return '';
+  const wait = seconds / done * left;
+  return wait < 60 ? '1 dakikadan az kaldı' : `yaklaşık ${Math.round(wait / 60)} dakika kaldı`;
 }
 
-let progressAnim = null;
-function animateProgress() {
-  let pct = 0; clearInterval(progressAnim);
-  progressAnim = setInterval(() => {
-    pct = Math.min(pct + Math.random()*2, 90);
-    document.getElementById('progressFill').style.width = pct+'%';
-    document.getElementById('runProgressLabel').textContent = `Çalışıyor... (${Math.round(pct)}%)`;
-  }, 800);
+// main.py çıkış kodları: 0 sorun yok · 2 bitti ama kalan var · 130 durduruldu · 1 koşulamadı
+function runEnd({stopped, exit_code: code, kind}) {
+  if (stopped || code === 130) return ['■ Durduruldu', 'warn'];
+  if (kind === 'temizlik') return code ? ['❌ Test mesajları silinemedi', 'danger'] : ['✅ Test mesajları silindi', 'accent2'];
+  if (kind === 'baglanti') return code ? ['❌ Bağlanılamayan sunucu var', 'danger'] : ['✅ Bütün bağlantılar çalışıyor', 'accent2'];
+  if (code === 2) return ['⚠️ Koşu bitti, kalan var', 'warn'];
+  return code ? ['❌ Koşu tamamlanamadı', 'danger'] : ['✅ Koşu bitti, kalan yok', 'accent2'];
 }
 
-function finishProgress(ok, label) {
-  clearInterval(progressAnim);
-  const fill = document.getElementById('progressFill');
-  fill.style.width='100%'; fill.style.background = ok ? 'var(--accent2)' : (label ? 'var(--warn)' : 'var(--danger)');
-  document.getElementById('runProgressLabel').textContent = label || (ok ? '✅ Tamamlandı' : '❌ Hata ile sonlandı');
+function showRun() {
+  const p = runInfo.progress, on = runInfo.running, byId = id => document.getElementById(id), show = byId('runShow'), fill = byId('progressFill');
+  const [what, color] = on ? [RUN_KINDS[runInfo.kind] || 'Çalışıyor', ''] : runEnd(runInfo);
+  byId('runStrip').hidden = false;
+  byId('runWhat').textContent = what;
+  byId('runDetail').textContent = !p ? (on ? 'hazırlanıyor…' : '') : [`${p.done} / ${p.total}`, runCounts(p),
+    ...(on ? [p.sent > p.done && `${p.sent} gönderildi`, p.current || p.phase, runLeft(p)] : [])].filter(Boolean).join(' · ');
+  fill.style.width = (!on && !p ? 100 : p && p.total ? p.done / p.total * 100 : 0) + '%';
+  fill.style.background = color ? `var(--${color})` : '';
+  byId('runHide').hidden = on;
+  // Sonuç yazan koşularda sonuçlara, diğerlerinde ve hatada loglara götürür
+  const logs = !p || runInfo.exit_code === 1;
+  show.textContent = logs ? 'Logları aç' : 'Sonuçları aç';
+  show.onclick = () => logs ? openPage('logs') : showLastRun();
 }
 
 // ── LOGS ───────────────────────────────────────────────────────────
@@ -2325,24 +2016,26 @@ function toggleAutoScroll() { autoScroll=!autoScroll; document.getElementById('a
 // ── STATUS POLL ────────────────────────────────────────────────────
 function startStatusPoll() {
   clearInterval(pollInterval);
-  pollInterval = setInterval(async () => {
+  const tick = async () => {
     const res = await api('/api/run/status');
-    if (res.running === false) {
-      clearInterval(pollInterval); setRunningUI(false); stopMFAPoll();
-      if (res.stopped) {
-        finishProgress(false, '■ Kullanıcı tarafından durduruldu');
-        toast('■ Test durduruldu', 'info');
-      } else {
-        // main.py çıkış kodları: 0 hepsi PASS · 2 tamamlandı ama FAIL var ·
-        // 130 durduruldu (kısmi rapor) · 1 araç/config hatası
-        if (res.exit_code === 0) { finishProgress(true); toast('✅ Test tamamlandı — tüm senaryolar başarılı','ok'); }
-        else if (res.exit_code === 2) { finishProgress(false, '⚠️ Tamamlandı — başarısız senaryolar var'); toast('⚠️ Test tamamlandı: başarısız senaryolar var (Sonuçlar sekmesi)','err'); }
-        else if (res.exit_code === 130) { finishProgress(false, '■ Durduruldu — kısmi rapor yazıldı'); toast('■ Test durduruldu, kısmi rapor yazıldı','info'); }
-        else { finishProgress(false); toast(`❌ Test hata ile sonlandı (kod: ${res.exit_code}) — Canlı Loglar'a bakın`,'err'); }
-      }
-      loadResults();
-    }
-  }, 2000);
+    if (res.running === undefined || !running) return;         // yanıt gelmedi ya da koşu zaten bitti
+    runInfo = res;
+    if (!res.running) { clearInterval(pollInterval); setRunningUI(false); stopMFAPoll(); }
+    showRun();
+    refreshOpenPage();
+  };
+  pollInterval = setInterval(tick, 1000);
+  tick();
+}
+// Açık sayfa, yeni sonuç geldikçe (en çok 3 saniyede bir) ve koşu bitince yenilenir
+function refreshOpenPage() {
+  const done = runInfo.progress ? runInfo.progress.done : 0;
+  if (running && (done === runShown.done || Date.now() - runShown.at < 3000)) return;
+  runShown = {at: Date.now(), done};
+  if (pageOpen('results') && !document.getElementById('resRun').value) loadResults();
+  if (pageOpen('dashboard')) loadDashResults();
+  if (!running && pageOpen('pool')) poolRefreshLast();
+  if (!running && pageOpen('history')) loadHistory();
 }
 
 // ── MANUEL DOĞRULAMA ───────────────────────────────────────────────
@@ -2448,6 +2141,7 @@ function mvMove(delta) {
   mvCurrent = mvItems[idx].id; mvRender();
 }
 function mvSelect(id) { mvCurrent = id; mvRender(); document.getElementById('mvBody').scrollIntoView({behavior: 'smooth', block: 'start'}); }
+function openManual(id) { mvCurrent = id; openPage('manual'); }
 
 // Sonraki maddeye geçmeden önce her adımın durumu sorulur ve kaydedilir.
 async function mvSaveNext() {
@@ -2491,49 +2185,6 @@ function mvRenderList() {
   }).join('') || '<div style="padding:14px;color:var(--muted);font-size:12px">Bekleyen madde yok.</div>';
 }
 
-// ── RESULTS ────────────────────────────────────────────────────────
-async function loadResults() {
-  const res = await api('/api/results/latest');
-  const tbody = document.getElementById('resultsBody');
-  if (!res.ok) { tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:32px">Henüz sonuç yok.</td></tr>'; return; }
-  const rows=res.results, total=rows.length, pass=rows.filter(r=>r['Sonuç']==='PASS').length;
-  const fail=total-pass, rate=total?Math.round(pass/total*100):0;
-  document.getElementById('resultStats').style.display='flex';
-  ['rs-total','rs-pass','rs-fail','rs-rate'].forEach((id,i)=>{
-    document.getElementById(id).textContent = [total,pass,fail,rate+'%'][i];
-  });
-  ['st-total','st-pass','st-fail','st-rate'].forEach((id,i)=>{
-    document.getElementById(id).textContent = [total,pass,fail,rate+'%'][i];
-  });
-  tbody.innerHTML = rows.map(r => {
-    const ok = r['Sonuç']==='PASS';
-    const conf = r['Güven Seviyesi']||'';
-    const confColor = conf==='HIGH'?'accent2':conf==='MEDIUM'?'warn':'danger';
-    return `<tr>
-      <td>${ok?'<span class="badge-pass">PASS</span>':'<span class="badge-fail">FAIL</span>'}</td>
-      <td style="font-size:12px;font-family:var(--mono)">${esc(r['Kombinasyon'])}</td>
-      <td>${esc(r['Senaryo Tipi'])}</td>
-      <td><span style="font-family:var(--mono);font-size:11px;color:var(--${confColor})">${esc(conf)}</span></td>
-      <td style="font-size:12px;color:var(--muted)" title="${esc(r['Özet'])}">${esc((r['Özet']||'').slice(0,80))}</td>
-      <td style="font-size:11px;font-family:var(--mono)" title="${esc(r['Manuel Not'])}">${esc(r['Manuel Sonuç']||'—')}${r['Oto/Manuel Uyumu'] && r['Oto/Manuel Uyumu']!=='UYUMLU' ? ' <span style="color:var(--warn)">⚠ '+esc(r['Oto/Manuel Uyumu'])+'</span>' : ''}</td>
-      <td style="font-size:11px;font-family:var(--mono);color:var(--muted)">${esc(r['Test Zamanı'])}</td>
-    </tr>`;
-  }).join('');
-  renderDashResults(rows.slice(0,5));
-}
-
-function renderDashResults(rows) {
-  if (!rows.length) return;
-  document.getElementById('dashResults').innerHTML = `<table class="results-table">
-    <thead><tr><th>Sonuç</th><th>Kombinasyon</th><th>Senaryo</th><th>Özet</th></tr></thead>
-    <tbody>${rows.map(r=>`<tr>
-      <td>${r['Sonuç']==='PASS'?'<span class="badge-pass">PASS</span>':'<span class="badge-fail">FAIL</span>'}</td>
-      <td style="font-size:12px;font-family:var(--mono)">${esc(r['Kombinasyon'])}</td>
-      <td style="font-size:12px">${esc(r['Senaryo Tipi'])}</td>
-      <td style="font-size:12px;color:var(--muted)">${esc((r['Özet']||'').slice(0,60))}</td>
-    </tr>`).join('')}</tbody></table>`;
-}
-
 // ── GEÇMİŞ & FARK ──────────────────────────────────────────────────
 // Her koşu kalıcıdır; biri referans işaretlenir ve diğerleri onunla
 // karşılaştırılır: yeni hatalar, düzelenler, değişen kontroller.
@@ -2542,21 +2193,22 @@ const DIFF_KIND = {regression: ['⛔ YENİ HATA', 'danger'], changed: ['≠ Değ
 async function loadHistory() {
   const res = await api('/api/runs');
   const tbody = document.getElementById('historyBody');
-  if (!res.ok || !res.runs.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px">Henüz koşu yok.</td></tr>'; return; }
+  if (!res.ok || !res.runs.length) { tbody.innerHTML = `<tr><td colspan="6" class="empty">${esc(res.error || 'Henüz koşu yok.')}</td></tr>`; return; }
   tbody.innerHTML = res.runs.map(r => {
-    const t = r.totals || {};
-    const scope = r.plan ? `${esc(r.tier)}${r.impact ? ' · etki: ' + esc(r.impact) : ''}` : 'CSV';
+    const t = r.totals || {}, id = `data-id="${esc(r.run_id)}"`;
+    const hasBase = res.baselines[r.kind];
     return `<tr>
-      <td style="font-family:var(--mono);font-size:11px">${r.baseline ? '📌 ' : ''}${esc(r.run_id)}<div style="color:var(--muted)">${esc(r.started_at)}</div></td>
-      <td style="font-size:12px">${(r.labels || []).map(l => `<span class="sec-badge gray" style="margin:1px">${esc(l)}</span>`).join(' ') || '<span style="color:var(--muted)">—</span>'}</td>
-      <td style="font-size:12px">${scope}</td>
-      <td style="font-family:var(--mono);font-size:12px"><span style="color:var(--accent2)">${t.passed || 0}</span> / <span style="color:var(--danger)">${t.failed || 0}</span> / <span style="color:var(--muted)">${t.skipped || 0}</span></td>
-      <td style="font-family:var(--mono);font-size:11px;color:var(--muted)">${esc(r.evidence_files)} .eml</td>
+      <td style="font-family:var(--mono);font-size:11px">${r.baseline ? '📌 ' : ''}${esc(r.run_id)}<div class="muted">${esc(r.started_at)}</div></td>
+      <td class="small">${esc(r.title)}${r.note ? `<div style="color:var(--warn)">⚠️ ${esc(r.note)}</div>` : ''}</td>
+      <td class="small">${(r.labels || []).map(l => `<span class="sec-badge gray" style="margin:1px">${esc(l)}</span>`).join(' ') || '<span class="muted">—</span>'}</td>
+      <td style="font-family:var(--mono);font-size:12px"><span style="color:var(--accent2)">${t.passed || 0}</span> / <span style="color:var(--danger)">${t.failed || 0}</span> / <span class="muted">${t.skipped || 0}</span></td>
+      <td class="muted" style="font-family:var(--mono);font-size:11px">${esc(r.evidence_files)} .eml</td>
       <td style="white-space:nowrap">
+        <button class="btn btn-ghost btn-sm" ${id} onclick="showRunResults(this.dataset.id)">Sonuçlar</button>
         <a class="btn btn-ghost btn-sm" href="/api/runs/${encodeURIComponent(r.run_id)}/files/report.html" target="_blank" rel="noopener">Rapor</a>
         ${r.baseline ? '<span class="sec-badge green">REFERANS</span>'
-          : `<button class="btn btn-ghost btn-sm" data-id="${esc(r.run_id)}" onclick="showDiff(this.dataset.id)" ${res.baseline ? '' : 'disabled title="Önce bir referans seçin"'}>Δ Fark</button>
-             <button class="btn btn-ghost btn-sm" data-id="${esc(r.run_id)}" onclick="setBaseline(this.dataset.id)">📌 Referans yap</button>`}
+          : `<button class="btn btn-ghost btn-sm" ${id} onclick="showDiff(this.dataset.id)" ${hasBase ? '' : 'disabled title="Önce aynı türden bir koşuyu referans yapın"'}>Δ Fark</button>
+             <button class="btn btn-ghost btn-sm" ${id} onclick="setBaseline(this.dataset.id)">📌 Referans yap</button>`}
       </td></tr>`;
   }).join('');
 }
@@ -2584,7 +2236,7 @@ async function showDiff(id) {
           <div style="color:var(--muted)">önce: ${esc(c.before) || '—'}</div><div>sonra: ${esc(c.after) || '—'}</div></div>`).join('')
         || `<div style="font-size:12px;color:var(--muted)">${esc(r.summary)}</div>`}
     </div>`;
-  }).join('') || '<div style="color:var(--muted);font-size:13px">Fark yok — tüm senaryolar ve deterministik kontroller aynı.</div>';
+  }).join('') || '<div style="color:var(--muted);font-size:13px">Fark yok — sonuçlar ve kesin kontroller aynı.</div>';
   document.getElementById('diffCard').scrollIntoView({behavior: 'smooth'});
 }
 
@@ -2620,7 +2272,19 @@ function toast(msg, type='info') {
 }
 
 // ── DASHBOARD ──────────────────────────────────────────────────────
-async function loadDashboard() { await loadPlan(); await loadCombinations(); await loadResults(); }
+async function loadDashResults() {
+  const res = await api('/api/results');
+  if (!res.ok) return;
+  showTotals('st-', res.totals);
+  document.getElementById('dashOpen').hidden = !res.run;
+  if (!res.run) return;
+  const failed = res.rows.filter(r => r.status === 'FAIL');
+  document.getElementById('dashResults').innerHTML = `<p class="sb-text"><b>${esc(res.run.title)}</b> · ${esc(res.run.started_at)}${failed.length ? '' : ' · kalan yok'}</p>`
+    + (failed.length ? `<table class="results-table"><tbody>${failed.slice(0, 5).map(r => `<tr><td>${badge(r.status)}</td>
+      <td class="small">${esc(r.title)}</td><td class="small">${esc(r.group)}</td><td class="small muted">${esc(r.summary.slice(0, 120))}</td></tr>`).join('')}</tbody></table>` : '')
+    + (failed.length > 5 ? `<p class="sb-text">… ve ${failed.length - 5} kalan daha</p>` : '');
+}
+async function loadDashboard() { await loadPlan(); await loadCombinations(); await loadDashResults(); }
 function refreshAll() { loadConfig(); loadDashboard(); toast('↻ Yenilendi','info'); }
 
 // ── INIT ───────────────────────────────────────────────────────────
@@ -2635,7 +2299,7 @@ loadDashboard();
 (async () => {
   try {
     const st = await api('/api/run/status');
-    if (st.running) { setRunningUI(true); startLogStream(); startStatusPoll(); startMFAPoll(); }
+    if (st.running) watchRun(st);
   } catch (e) {}
 })();
 </script>

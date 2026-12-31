@@ -49,25 +49,6 @@ def _no_auth_env(monkeypatch):
 
 class TestReportsEndpoints:
 
-    @pytest.mark.parametrize("content", [b"a,b\n1,2,3\n", b"\xff\xfe,b\n1,2\n"])
-    def test_latest_results_odd_csv_is_json(self, flask_client, content):
-        # Eski: fazla sütunlu ya da UTF-8 olmayan CSV → HTML 500
-        (app_mod.REPORTS_DIR / "garip.csv").write_bytes(content)
-        r = flask_client.get("/api/results/latest")
-        assert r.status_code == 200 and r.is_json
-        assert r.get_json()["ok"] is True
-        json.dumps(r.get_json())     # None anahtar kalmadı
-
-    def test_latest_prefers_results_file(self, flask_client):
-        # Eski: dizindeki en yeni HERHANGİ bir CSV seçiliyordu
-        res = app_mod.REPORTS_DIR / "test_results.csv"
-        res.write_text("Kombinasyon,Sonuç\nA,PASS\n", encoding="utf-8")
-        other = app_mod.REPORTS_DIR / "baska.csv"
-        other.write_text("x,y\n1,2\n", encoding="utf-8")
-        os.utime(other, (time.time() + 60, time.time() + 60))
-        data = flask_client.get("/api/results/latest").get_json()
-        assert data["file"] == "test_results.csv"
-
     def test_dangling_symlink_skipped(self, flask_client):
         # Eski: kırık sembolik bağ /api/reports'u 500'e düşürüyordu
         (app_mod.REPORTS_DIR / "ok.html").write_text("<p>ok</p>")

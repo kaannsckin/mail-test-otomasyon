@@ -21,7 +21,7 @@ from typing import Callable, Optional
 import run_history
 from mail_transport import explain_connection_error
 from pool.boxes import Box, BoxError, PopBox
-from pool.core import CATEGORIES, SEVERITIES, load_cases, select_cases, user_cases
+from pool.core import CATEGORIES, SEVERITIES, load_cases, select_cases, selection_label, user_cases
 from pool.runner import EXTRA_BOXES, JOURNAL, Journal, Options, PoolRun, pool_runs
 from receiver import MailReceiver, Pop3Receiver
 from run_output import EXIT_ERROR, EXIT_OK, EXIT_TEST_FAILURES, RunOutput
@@ -35,7 +35,7 @@ OWN_FOLDER = "kendi_mesajlarim"
 PUBLISH_SECONDS, LOG_SECONDS = 2.0, 5.0
 
 
-class PoolError(Exception):
+class PoolError(ValueError):
     """Koşu başlatılamıyor (seçim ya da ayar hatası)."""
 
 
@@ -54,7 +54,7 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
                        help="Kutulardaki bütün havuz mesajlarını sil (başka mesaja dokunmaz)")
     group.add_argument("--pool-keep", choices=tuple(KEEP), default=None,
                        help="Koşu sonunda kutuda kalacak test mesajları: failed (varsayılan) | all | none")
-    group.add_argument("--pool-risky", action="store_true", default=None,
+    group.add_argument("--pool-risky", action=argparse.BooleanOptionalAction, default=None,
                        help="Virüs/spam deneme mesajlarını (EICAR, GTUBE) gerçek sunucuya da gönder")
     group.add_argument("--pool-pop3", action=argparse.BooleanOptionalAction, default=None,
                        help="Mesajları POP3'ten de oku (varsayılan: alan sunucuda pop_host tanımlıysa)")
@@ -87,11 +87,11 @@ def make_options(args, pool: dict, trial: bool) -> Options:
     keep = getattr(args, "pool_keep", None) or str(pool.get("keep") or "failed")
     if keep not in KEEP:
         raise PoolError(f"pool.keep geçersiz: {keep} (seçenekler: {', '.join(KEEP)})")
-    wait = getattr(args, "pool_wait", None)
+    wait, risky = getattr(args, "pool_wait", None), getattr(args, "pool_risky", None)
     options = Options(
         wait_seconds=_number(pool.get("wait_seconds") if wait is None else wait, 120.0),
         pause_seconds=_number(pool.get("pause_seconds"), 0.1),
-        risky=bool(getattr(args, "pool_risky", None)) or _flag(pool.get("risky")), keep=keep, trial=trial)
+        risky=_flag(pool.get("risky")) if risky is None else risky, keep=keep, trial=trial)
     if trial:                                    # yerel sunucuda beklemenin anlamı yok
         options.pause_seconds, options.poll_seconds, options.settle_seconds = 0.0, 0.5, 0.5
         options.retry_waits, options.max_refusals = (), 0
@@ -161,7 +161,7 @@ def run_pool(args, config: dict, server: Callable[[str], dict]) -> int:
     """Havuz komutunu yürütür; çıkış kodunu döndürür. ``server``: ad → sunucu ayarları."""
     try:
         return _run_pool(args, config, server)
-    except (PoolError, ValueError) as e:
+    except ValueError as e:
         logger.error(str(e))
     except OSError as e:                         # koşu dizini açılamadı
         logger.error(f"Havuz koşusu başlatılamadı: {e}")
@@ -186,6 +186,7 @@ def _run_pool(args, config: dict, server: Callable[[str], dict]) -> int:
             raise PoolError(f"{run_id} koşusu {'deneme ortamında' if start.get('trial') else 'gerçek sunucularda'} yapılmıştı; "
                             f"aynı ortamda sürdürün ({'--sandbox ile' if start.get('trial') else '--sandbox olmadan'}).")
         about.update({key: start[key] for key in ("selection", "labels", "route", "failed_of", "started_at") if key in start})
+        options.risky = bool(start.get("risky", options.risky))
         codes = set(start.get("codes") or [])
         cases = [case for case in cases if case.code in codes]
         if len(cases) < len(codes):
@@ -194,6 +195,7 @@ def _run_pool(args, config: dict, server: Callable[[str], dict]) -> int:
         source = _find_run(reports, args.pool_failed, lambda path: bool(_failed_codes(path)), "Kalan mesajı olan bir havuz koşusu yok")
         start = Journal.load(run_history.runs_dir(reports) / source / JOURNAL)["start"] or {}
         about.update(route=args.route or start.get("route") or about["route"], failed_of=source, selection="")
+        options.risky = bool(start.get("risky", options.risky))
         codes = set(_failed_codes(run_history.runs_dir(reports) / source))
         cases = [case for case in cases if case.code in codes]
         logger.info(f"{source} koşusunda kalan {len(cases)} mesaj yeniden denenecek.")
@@ -226,7 +228,8 @@ def _run_pool(args, config: dict, server: Callable[[str], dict]) -> int:
     out = RunOutput(test, "none", labels=about["labels"], run_id=run_id,
                     scope={"pool": about["selection"], "route": about["route"], **({"failed_of": about["failed_of"]} if about["failed_of"] else {})},
                     **({"started_at": about["started_at"]} if about.get("started_at") else {}),
-                    pool={"selection": about["selection"], "route": about["route"], "failed_of": about["failed_of"], "count": len(cases)})
+                    pool={"selection": about["selection"], "title": selection_label(about["selection"]), "route": about["route"],
+                          "failed_of": about["failed_of"], "count": len(cases)})
     about["started_at"] = out.info["started_at"]
     evidence = test.get("evidence", True) not in (False, "false", "no", 0)
     run = PoolRun(cases, options, sender, boxes, out.dir, pop, _Progress(out, sender, boxes, route),
@@ -265,12 +268,12 @@ class _Progress:
 
     def __call__(self, run: PoolRun) -> None:
         now, state = time.time(), run.progress
-        if now - self.published >= PUBLISH_SECONDS or state["done"] == state["total"]:
+        self.out.report(state)
+        if run.results and (now - self.published >= PUBLISH_SECONDS or state["done"] == state["total"]):
             for name, source in zip(self.route, self.sources):
                 info = getattr(source, "server_info", None)
                 if isinstance(info, dict):
                     self.out.info["servers"].setdefault(name, {}).update(info)
-            self.out.info["progress"] = state
             self.out.publish(run.results)
             self.published = time.time()
         if now - self.logged >= LOG_SECONDS or state["phase"] == "bitti":

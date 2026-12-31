@@ -182,7 +182,7 @@ class TestEndToEnd:
         plan_cli(["--config", str(path), *ARGS, "--label", "EMS 9.4.2", "--label=Z-Push 2.7.1"],
                  Loopback())
         (run,) = run_history.list_runs(reports)
-        assert run["labels"] == ["EMS 9.4.2", "Z-Push 2.7.1"] and run["tier"] == "duman"
+        assert run["labels"] == ["EMS 9.4.2", "Z-Push 2.7.1"] and run["title"].startswith("Test planı: duman")
         assert run["totals"]["passed"] == 2
         run_dir = run_history.runs_dir(reports) / run["run_id"]
         assert (run_dir / "report.html").is_file() and (run_dir / "results.csv").is_file()
@@ -242,7 +242,7 @@ class TestEndToEnd:
         csv_cli(["--config", str(path), "--csv", str(PROJECT_ROOT / "mail_test_checklist.csv"),
                  "--combo", "0", "--scenario", "priority_low"], Loopback())
         (run,) = run_history.list_runs(reports)
-        assert run["plan"] == "" and run["totals"]["total"] == 1
+        assert run["title"].startswith("Senaryolar") and run["totals"]["total"] == 1
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -270,9 +270,9 @@ class TestEndpoints:
     def test_list_and_set_baseline(self, history_app):
         client, ids = history_app
         data = client.get("/api/runs").get_json()
-        assert [r["run_id"] for r in data["runs"]] == ids[::-1] and data["baseline"] == ""
+        assert [r["run_id"] for r in data["runs"]] == ids[::-1] and data["baselines"] == {"": "", "havuz": ""}
         assert client.post(f"/api/runs/{ids[0]}/baseline").get_json()["baseline"] == ids[0]
-        assert client.get("/api/runs").get_json()["baseline"] == ids[0]
+        assert client.get("/api/runs").get_json()["baselines"] == {"": ids[0], "havuz": ""}
         assert client.post("/api/runs/20260101-000000-ffffff/baseline").status_code == 404
 
     def test_diff_against_baseline(self, history_app):

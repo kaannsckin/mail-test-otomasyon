@@ -24,6 +24,7 @@ from pool.command import PoolError, make_boxes, make_options, parse_route
 from pool.core import LARGE, OWN_CONNECTION, RISKY, SECOND_BOX, TWIN_BOX, PoolMessage
 from pool.runner import JOURNAL, Item, Journal, Options, PoolRun, bounce_reason, decide, identify
 from receiver import MailReceiver, Pop3Receiver, pop3_message
+from run_output import PROGRESS_ENV, parse_progress
 from sandbox_faults import FAULTS
 from sandbox_selftest import score_pool
 from sandbox_server import JUNK, POOL_BOXES, Sandbox
@@ -480,18 +481,22 @@ class TestCommandLine:
     def saved() -> dict:
         return json.loads(Path("reports/test_results.json").read_text(encoding="utf-8"))
 
-    def test_run_writes_reports_history_and_progress(self, cli):
+    def test_run_writes_reports_history_and_progress(self, cli, capsys, monkeypatch):
+        monkeypatch.setenv(PROGRESS_ENV, "1")
         assert cli("--pool", "imza,yuksek", "--label", "EMS 9") == 0
         data = self.saved()
+        states = list(filter(None, map(parse_progress, capsys.readouterr().out.splitlines())))
+        assert states[0]["done"] == 0 and states[-1]["done"] == states[-1]["total"] == len(data["results"]) > 3
+        assert states[-1]["run_id"] == data["run"]["run_id"] and [s["done"] for s in states] == sorted(s["done"] for s in states)
         assert data["run"]["pool"]["selection"] == "imza,yuksek" and data["run"]["pool"]["route"] == "ems:gmail"
-        assert data["run"]["progress"]["done"] == data["run"]["progress"]["total"] == len(data["results"]) > 3
         assert data["run"]["analysis_provider"] == "none" and "EMS 9" in data["run"]["labels"]
         report = Path("reports/test_report.html").read_text(encoding="utf-8")
         assert "Claude" not in report and "Yapay zekâsız" in report and "Beklenen" not in report[:200]
         first = data["results"][0]
         assert first["combination"] == "Mesaj havuzu · İmza ve şifreleme" and first["severity"] == "Yüksek" and first["expected"] in report
-        manifest = run_history.list_runs("reports")[0]
-        assert manifest["pool"]["count"] == len(data["results"])
+        saved = run_history.load_run("reports", data["run"]["run_id"])["manifest"]
+        assert saved["pool"]["count"] == len(data["results"]) and saved["pool"]["title"] == "İmza ve şifreleme, Yüksek"
+        assert run_history.list_runs("reports")[0]["title"] == "Mesaj havuzu · İmza ve şifreleme, Yüksek · EMS → Gmail"
 
     def test_retry_only_the_failed_ones(self, cli, sandbox):
         sandbox.faults.set("double_subject", True, every=5)

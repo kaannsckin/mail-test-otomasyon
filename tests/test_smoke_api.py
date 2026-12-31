@@ -416,48 +416,9 @@ class TestReportsEndpoint:
 
 class TestResultsEndpoint:
 
-    def test_latest_results_no_csv(self, flask_client, tmp_path, monkeypatch):
-        import app as app_module
-        reports_dir = tmp_path / "reports"
-        reports_dir.mkdir(exist_ok=True)
-        monkeypatch.setattr(app_module, "REPORTS_DIR", reports_dir)
-        data = flask_client.get("/api/results/latest").get_json()
-        assert data["ok"] is False
-
-    def test_latest_results_with_data(self, flask_client, tmp_path, monkeypatch):
-        import app as app_module
-        reports_dir = tmp_path / "reports"
-        reports_dir.mkdir(exist_ok=True)
-        monkeypatch.setattr(app_module, "REPORTS_DIR", reports_dir)
-        csv_path = reports_dir / "test_results.csv"
-        with open(csv_path, "w", newline="", encoding="utf-8-sig") as f:
-            writer = csv.writer(f)
-            writer.writerow(["Kombinasyon", "Senaryo Tipi", "Sonuç"])
-            writer.writerow(["EMS/iOS←Gmail/Android", "plain_text", "PASS"])
-            writer.writerow(["EMS/iOS←Gmail/iOS", "attachment", "FAIL"])
-        data = flask_client.get("/api/results/latest").get_json()
-        assert data["ok"] is True
-        assert len(data["results"]) == 2
-        assert data["results"][0]["Sonuç"] == "PASS"
-        assert data["results"][1]["Sonuç"] == "FAIL"
-
-    def test_latest_results_returns_most_recent_file(self, flask_client, tmp_path, monkeypatch):
-        import app as app_module
-        import time as _time
-        reports_dir = tmp_path / "reports"
-        reports_dir.mkdir(exist_ok=True)
-        monkeypatch.setattr(app_module, "REPORTS_DIR", reports_dir)
-        old = reports_dir / "old_results.csv"
-        with open(old, "w", newline="", encoding="utf-8-sig") as f:
-            csv.writer(f).writerow(["Kombinasyon", "Senaryo Tipi", "Sonuç"])
-        _time.sleep(0.01)
-        new = reports_dir / "new_results.csv"
-        with open(new, "w", newline="", encoding="utf-8-sig") as f:
-            w = csv.writer(f)
-            w.writerow(["Kombinasyon", "Senaryo Tipi", "Sonuç"])
-            w.writerow(["EMS/iOS←Gmail/Android", "plain_text", "PASS"])
-        data = flask_client.get("/api/results/latest").get_json()
-        assert data["file"] == "new_results.csv"
+    def test_no_results_yet(self, flask_client):
+        data = flask_client.get("/api/results").get_json()
+        assert data["ok"] is True and data["rows"] == [] and data["run"] is None
 
 
 # ═══════════════════════════════════════════════════════════════════

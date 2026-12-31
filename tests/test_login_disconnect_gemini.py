@@ -297,7 +297,7 @@ class TestGeminiUI:
 
     def test_load_save_and_secret_handling(self, html):
         assert "api_key: sec('gemini_api_key')" in html
-        assert "'gemini_api_key', 'local_ai_api_key'];" in html, "Sil düğmesi yapay zekâ anahtarlarını da kapsamalı"
+        assert "'gemini_api_key', 'local_ai_api_key'," in html, "Sil düğmesi yapay zekâ anahtarlarını da kapsamalı"
         assert "if (out.gemini) delete out.gemini.api_key;" in html, "anahtar localStorage'a yazılmamalı"
 
     def test_save_roundtrip_keeps_masked_key(self, flask_client, tmp_path, monkeypatch):

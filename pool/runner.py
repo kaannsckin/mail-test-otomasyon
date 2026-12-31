@@ -343,9 +343,8 @@ class PoolRun:
 
     @property
     def progress(self) -> dict:
-        counts = run_history.totals(self.results)
-        return {"phase": self.phase, "sent": sum(item.sent is not None for item in self.items.values()),
-                "done": counts["total"], **counts, "total": len(self.items)}
+        return run_history.progress(self.results, len(self.items), phase=self.phase,
+                                    sent=sum(item.sent is not None for item in self.items.values()))
 
     def warn(self, text: str) -> None:
         if text and text not in self.warnings:
@@ -356,6 +355,7 @@ class PoolRun:
     def run(self, resume: Optional[dict] = None) -> None:
         """Koşuyu baştan sona yürütür. ``resume``: Journal.load çıktısı."""
         try:
+            self.update(self)
             self._open(resume)
             self._send_all()
             self._await()
@@ -409,7 +409,7 @@ class PoolRun:
             if not same:
                 self.warn("Posta kutusu yarıda kalan koşudan sonra değişmiş; sonuçlanmamış mesajlar yeniden gönderilecek.")
         self.journal.write("start", **self.about, key=self.key, date=self.date, codes=list(self.items),
-                           trial=self.options.trial, accounts=accounts, marks={role: box.marks for role, box in self.boxes.items()},
+                           trial=self.options.trial, risky=self.options.risky, accounts=accounts, marks={role: box.marks for role, box in self.boxes.items()},
                            pop3=sorted(self.pop.before) if self.pop else None)
         if start and same:
             self.phase = "kutu okunuyor"

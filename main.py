@@ -1349,18 +1349,22 @@ def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
     if test_config.get("evidence", True) not in (False, "false", "no", 0):
         test_config["_run_dir"] = str(out.dir)
     wanted = expand_scenario_filter(args.scenario)
+    planned = [(idx, combo, [s for s in combo.scenarios if wanted is None or s in wanted]) for idx, combo in indexed]
+    total = sum(len(scenarios) for _, _, scenarios in planned)
     ask_manual = bool(getattr(args, "manual", False))
     if ask_manual and not sys.stdin.isatty():
         logger.warning("--manual etkileşimli terminal ister; bu ortamda sorulmayacak "
                        "(manuel doğrulamayı web arayüzünden yapabilirsiniz).")
         ask_manual = False
 
-    def _record(result: dict) -> None:
+    def _record(result: dict, combo_index: int) -> None:
         """Sonucu ekler ve JSON'u günceller — koşu sürerken arayüzdeki Manuel
         Doğrulama sihirbazı biten maddeleri görebilsin."""
         nonlocal ask_manual
+        result["combo_index"] = combo_index          # arayüzdeki "Yeniden dene" için
         all_results.append(result)
         out.publish(all_results)
+        out.report(run_history.progress(all_results, total))
         if ask_manual and manual_verify.is_eligible(result) and result.get("received"):
             for slot_id, client in manual_verify.slots(result):
                 try:
@@ -1373,14 +1377,10 @@ def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
                     manual_verify.save_entry(out.manual, slot_id, entry)
 
     try:
-        for combo_idx, combo in indexed:
+        for combo_idx, combo, scenarios_to_run in planned:
             logger.info(f"\n{'='*60}")
             logger.info(f"Kombinasyon [#{combo_idx}]: {combo.label}")
             logger.info(f"{'='*60}")
-
-            scenarios_to_run = list(combo.scenarios.keys())
-            if wanted is not None:
-                scenarios_to_run = [s for s in scenarios_to_run if s in wanted]
 
             # Sender/Receiver kurulumu
             try:
@@ -1415,7 +1415,7 @@ def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
                         f"Config hatası: {e}",
                         ["config.yaml'da bu kombinasyonun gönderici/alıcı sunucu "
                          "bölümlerini (smtp_host, imap_host, test_address) tamamlayın."],
-                        check_name="Konfigürasyon"), sc_key, combo))
+                        check_name="Konfigürasyon"), sc_key, combo), combo_idx)
                 continue
 
             for sc_key in scenarios_to_run:
@@ -1424,7 +1424,7 @@ def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
                     logger.warning(f"Desteklenmeyen senaryo tipi atlandı: {sc_key}")
                     _record(_identify(_skipped_result(
                         combo, sc_key, test_time,
-                        f"CSV'deki senaryo tipi desteklenmiyor: {sc_key}"), sc_key, combo))
+                        f"CSV'deki senaryo tipi desteklenmiyor: {sc_key}"), sc_key, combo), combo_idx)
                     continue
                 blocked = [srv for srv in (combo.sender_server, combo.receiver_server)
                            if srv in auth_failed]
@@ -1436,8 +1436,10 @@ def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
                         "hesap kilitlenmesin diye yeniden denenmedi.",
                         auth_failed[srv],
                         ["Şifre/uygulama şifresi/2FA ayarlarını düzeltip testi yeniden çalıştırın."],
-                        check_name="Kimlik Doğrulama"), sc_key, combo))
+                        check_name="Kimlik Doğrulama"), sc_key, combo), combo_idx)
                     continue
+                out.report(run_history.progress(
+                    all_results, total, current=f"{SCENARIO_LABELS.get(sc_key, sc_key)} · {combo.label}"))
                 try:
                     result = run_scenario(
                         sc_key, combo, combo_idx, sender, receiver, analyzer, test_config,
@@ -1456,7 +1458,7 @@ def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
                     auth_failed[failed_srv] = (result.get("analysis") or {}).get("summary", "")
                     logger.error(f"🔒 {failed_srv}: kimlik doğrulama reddedildi — bu sunucunun "
                                  "kalan senaryoları denenmeyecek.")
-                _record(result)
+                _record(result, combo_idx)
                 for srv, obj in ((combo.sender_server, sender), (combo.receiver_server, receiver)):
                     info = getattr(obj, "server_info", None)
                     if isinstance(info, dict):

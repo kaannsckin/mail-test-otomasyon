@@ -30,6 +30,8 @@ mail_automation/
 │   ├── boxes.py          # Kutuları izleme (IMAP/POP3) ve test mesajlarını silme
 │   └── command.py        # main.py --pool seçenekleri
 ├── mail_compare.py       # Gönderilen ile alınan mesajı alan alan karşılaştırır (yapay zekâsız)
+├── pool_api.py           # Mesaj Havuzu sayfasının uçları (/api/pool/*)
+├── results_api.py        # Sonuçlar sayfasının uçları (/api/results/*)
 ├── run_output.py         # Rapor, sonuç dosyası, koşu geçmişi ve çıkış kodu
 ├── mime_safe.py          # Bozuk mesajlarda çökmeyen MIME okuma
 ├── test_plan.yaml        # Varsayılan test planı (düzenlenebilir)
@@ -52,8 +54,7 @@ mail_automation/
 │   └── zpush_check.py    # Z-Push bağlantısını adım adım sınar
 ├── docs/
 │   └── URUN_YOL_HARITASI.md  # Ürünleştirme planı, istemci testi stratejisi
-├── templates/
-│   └── index.html        # Web arayüzü
+├── templates/            # Web arayüzü: index.html + pool, results, guide sayfaları
 ├── test_files/           # Otomatik oluşturulur
 ├── reports/              # HTML ve CSV raporlar
 └── logs/                 # Log dosyaları
@@ -154,6 +155,14 @@ dizgileri yalnızca siz açarsanız gerçek sunucuya gönderilir.
 
 ### Havuzu koşmak
 
+**Arayüzden:** *Mesaj Havuzu* sekmesinde kategori, önem ya da özellik seçin (boş bırakırsanız bütün
+havuz koşar), bir mesaja tıklayıp ne beklendiğini ve kaynağını görün, **▶ Koş**'a basın. Sonuçlar
+geldikçe *Sonuçlar* sekmesinde görünür: kalanlar üstte ve nedenine göre gruplanır, satıra tıklayınca
+kontroller ile gönderilen ve alınan ham mesaj açılır. Kalanlar tek düğmeyle yeniden denenir,
+durdurulan koşu kaldığı yerden sürdürülür.
+
+**Komut satırından:**
+
 ```bash
 python main.py --sandbox --pool             # bütün havuz, deneme ortamında (yaklaşık 20 saniye)
 python main.py --pool --dry-run             # gerçek hesaplarla: yalnızca bağlantıları dene
@@ -181,8 +190,9 @@ türden olanlar "ya da", farklı türler "ve" ile birleşir; kodlar listeye ekle
   (`--pool-keep all | none`). Yalnızca havuzun işaretini taşıyan mesajlar silinir.
 - **Yarıda kalırsa:** gönderilmiş mesaj yeniden gönderilmez, sonuçlar kutudan okunur. Sunucu art arda
   3 mesajı geçici olarak reddederse koşu kendiliğinden durur ve sonra sürdürülebilir.
-- **Kendi mesajlarınız:** `.eml` dosyalarınızı `kendi_mesajlarim/` klasörüne koyun; havuzla birlikte
-  ya da `--pool kendi` ile gönderilir. Klasör git'e girmez.
+- **Kendi mesajlarınız:** `.eml` dosyalarınızı arayüzden (**＋ .eml ekle**) ya da elle
+  `kendi_mesajlarim/` klasörüne koyun; havuzla birlikte ya da `--pool kendi` ile gönderilir. Klasör
+  git'e girmez.
 
 Aracın hata yakalama gücü deneme ortamında ölçüldü: 26 hata düğmesinin her biri bütün havuzla
 denendi, sunucunun bozduğu mesajların tamamı fark edildi (görünür etkisi olmayan 5 değişiklik
@@ -205,15 +215,21 @@ Eğer `5000` doluysa uygulama otomatik olarak bir sonraki boş porta geçer (ör
 
 | Sekme | Açıklama |
 | --- | --- |
-| **Dashboard** | Test matrisi özeti ve son sonuçlar |
-| **Konfigürasyon** | Sunucu SMTP/IMAP bilgileri, yapay zekâ (yerel model, Claude, Gemini), test parametreleri |
+| **Dashboard** | Son koşunun özeti, kalanlar ve test matrisi |
+| **Konfigürasyon** | Sunucu SMTP/IMAP/POP3 bilgileri, yapay zekâ (yerel model, Claude, Gemini), test parametreleri |
 | **Güvenlik & 2FA** | Her sunucu için kimlik doğrulama yöntemi ve TOTP ayarları |
+| **Deneme Ortamı** | Hesapsız yerel sunucu ve hata düğmeleri |
 | **Test Çalıştır** | Kombinasyon ve senaryo seçimi, normal/dry-run modu |
-| **Canlı Loglar** | SSE ile gerçek zamanlı terminal çıktısı |
-| **Geçmiş & Fark** | Tüm koşular, sürüm etiketleri, referans koşu, sürümler arası fark, kanıt |
+| **Mesaj Havuzu** | Havuzdan seçme ve koşma, kendi `.eml` dosyalarınız |
+| **Canlı Loglar** | Koşunun terminal çıktısı |
 | **Manuel Doğrulama** | Alıcı istemcide (iOS Mail, Outlook…) adım adım kontrol: her adım için durum + not |
-| **Sonuçlar** | PASS/FAIL tablosu, güven seviyesi, özet |
+| **Sonuçlar** | Herhangi bir koşunun sonuçları: neden kaldı, kontroller, ham mesajlar, yeniden deneme |
+| **Geçmiş & Fark** | Tüm koşular, sürüm etiketleri, referans koşu, sürümler arası fark, kanıt |
 | **Raporlar** | HTML raporu görüntüle, CSV indir |
+| **Bilgilendirme** | Uygulama içi kılavuz |
+
+Koşu sürerken üst çubuğun altında kaç mesajın bittiği, kaçının kaldığı ve tahmini süre görünür.
+Atlanan (ör. sertifikasız S/MIME) testler başarısız sayılmaz; başarı oranına katılmaz.
 
 İstersen portu sabitlemek için:
 
@@ -336,7 +352,7 @@ Kontrol adlarındaki önekler: **`[Kesin]`** başarısızsa senaryo FAIL olur;
 **`[Bilgi]`** kararı değiştirmez, sunucunun meşru dönüşümünü kaydeder (ör.
 "8bit gönderildi, quoted-printable alındı") — sürümler arası fark izlemek için.
 
-**Senaryo alt kümesi çalıştırma** — tam koşu 468 mesaj olduğu için genelde
+**Senaryo alt kümesi çalıştırma** — tam koşu 594 mesaj olduğu için genelde
 filtreleyerek çalışmak istersiniz:
 
 ```bash
@@ -380,7 +396,7 @@ test:
 
 Checklist CSV'si dört etiketi çarparak 18 kombinasyon üretir; istemci adı
 otomasyonda hiçbir şeyi değiştirmediği için aynı sunucu yolu defalarca koşar
-(tam koşu 468 mesaj). **Test planı** bunu ayırır ve `test_plan.yaml` ile
+(tam koşu 594 mesaj). **Test planı** bunu ayırır ve `test_plan.yaml` ile
 yönetilir. Etkinleştirmek için `config.yaml` → `test.plan: "test_plan.yaml"`
 (ya da `python main.py --plan test_plan.yaml`).
 
@@ -725,7 +741,7 @@ Gelişmiş ayarlar (`local_ai` bölümü): `max_tokens` (4096), `timeout_seconds
 `{"chat_template_kwargs": {"enable_thinking": false}}`).
 
 **Claude** — varsayılan model Claude Opus 5.5 (`claude-opus-5-5`). Her senaryo bir API çağrısıdır;
-tam matris (18 kombinasyon × 26 senaryo) ~470 çağrı yapar. Daha ekonomik koşu için arayüzden
+tam matris (18 kombinasyon × 33 senaryo) yaklaşık 600 çağrı yapar. Daha ekonomik koşu için arayüzden
 Sonnet 5.5 ya da Haiku 5.5 seçilebilir veya `effort: low` kullanılabilir.
 
 Yapay zekâya art arda 3 kez ulaşılamazsa (ağ, zaman aşımı, 5xx) ya da anahtar, model ya da adres
@@ -735,10 +751,12 @@ yanlışsa koşu yorumsuz sürer; sonuçta yorumun neden alınamadığı yazar.
 
 ## 📋 Raporlar
 
-Her test çalışmasının ardından iki dosya üretilir:
+Sonuçlar arayüzde *Sonuçlar* sekmesinde görünür. Her koşunun ardından iki dosya da üretilir:
 
 - `reports/test_report.html` — Kombinasyon bazlı görsel rapor (web arayüzünden görüntülenebilir)
 - `reports/test_results.csv` — Google Sheets'e aktarılabilir sonuçlar
+
+Önceki koşuların raporları `reports/runs/<kimlik>/` altında kalır.
 
 Yarıda kalan her senaryo **FAIL** satırı olarak raporlanır (sessizce düşmez);
 sunucusu `config.yaml`'da tanımlı olmayan ya da eksik kombinasyonların

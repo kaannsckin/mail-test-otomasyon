@@ -1,0 +1,219 @@
+    <!-- MESAJ HAVUZU (index.html içine eklenir) -->
+    <div class="page" id="page-pool">
+      <div class="card">
+        <div class="card-header"><span class="card-title">📚 Mesaj havuzu</span><button class="btn btn-ghost btn-sm" onclick="poolClear()">Seçimi temizle</button></div>
+        <div class="card-body">
+          <p class="sb-text">Her mesaj posta sunucusundan geçirilir ve gelen hâli gönderilenle bayt bayt karşılaştırılır; yapay zekâ gerekmez.
+            Seçim yapmazsanız bütün havuz koşar. Bir mesajın ne sınadığını görmek için üzerine tıklayın.</p>
+          <div id="poolPicks">
+            <div class="pill-group-title">Kategori</div><div class="scenario-pills" id="poolCategories"></div>
+            <div class="pill-group-title">Önem</div><div class="scenario-pills" id="poolSeverities"></div>
+            <div class="pill-group-title">Özellik</div><div class="scenario-pills" id="poolTags"></div>
+          </div>
+          <input id="poolSearch" oninput="poolRender()" placeholder="Mesajlarda ara: winmail, davet, YAPI-012 …" aria-label="Mesajlarda ara">
+          <div class="pool-list" id="poolList"><p class="empty">Yükleniyor…</p></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">🚀 Koş</span></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group real-only"><label for="pool_from">Gönderen sunucu</label><select id="pool_from" onchange="poolHint()"></select></div>
+            <div class="form-group real-only"><label for="pool_to">Alan sunucu</label><select id="pool_to" onchange="poolHint()"></select></div>
+            <div class="form-group"><label for="pool_keep">Koşudan sonra kutuda kalsın</label><select id="pool_keep">
+              <option value="failed">Yalnızca kalan mesajlar</option><option value="all">Hepsi</option><option value="none">Hiçbiri</option></select></div>
+            <div class="form-group"><label for="poolLabels">Sürüm etiketleri (virgülle)</label><input id="poolLabels" maxlength="300" placeholder="EMS 9.5.0, Z-Push 2.7.1"></div>
+            <div class="form-group full"><label class="toggle-row plain"><input type="checkbox" id="poolBaseline"><span>Bu koşuyu referans işaretle; sonraki havuz koşuları bununla karşılaştırılır</span></label></div>
+          </div>
+          <details class="ai-advanced real-only">
+            <summary>Diğer ayarlar</summary>
+            <div class="form-grid">
+              <div class="form-group"><label for="pool_wait_seconds">Bir mesaj en çok kaç saniye beklensin</label><input id="pool_wait_seconds" type="number" min="1" placeholder="120"></div>
+              <div class="form-group"><label for="pool_pop3">POP3'ten de okunsun</label><select id="pool_pop3">
+                <option value="">POP3 sunucusu tanımlıysa</option><option value="true">Evet</option><option value="false">Hayır</option></select></div>
+              <div class="form-group full"><label class="toggle-row plain"><input type="checkbox" id="poolRisky"><span>Virüs ve spam deneme mesajlarını da (EICAR, GTUBE) gönder</span></label></div>
+            </div>
+            <div class="pill-group-title">Ek alıcı kutuları</div>
+            <p class="sb-text" style="margin-bottom:10px">Birkaç adres mesajı ikinci bir kutu ister; tanımlı değilse o mesajlar atlanır. Sunucu ayarları alan sunucudan alınır.</p>
+            <div class="form-grid" id="poolBoxes">
+              <div class="form-group"><label for="pool_second_address">İkinci kutunun adresi</label><input id="pool_second_address" placeholder="test2@sirket.local"></div>
+              <div class="form-group"><label for="pool_second_password">Şifresi</label><input id="pool_second_password" type="password"></div>
+              <div class="form-group"><label for="pool_third_address">Üçüncü kutunun adresi</label><input id="pool_third_address" placeholder="test3@sirket.local"></div>
+              <div class="form-group"><label for="pool_third_password">Şifresi</label><input id="pool_third_password" type="password"></div>
+              <div class="form-group"><label for="pool_twin_address">İkiz kutunun adresi (aynı kullanıcı adı, başka alan adı)</label><input id="pool_twin_address" placeholder="test@baska-alan.local"></div>
+              <div class="form-group"><label for="pool_twin_password">Şifresi</label><input id="pool_twin_password" type="password"></div>
+            </div>
+          </details>
+          <p class="sb-text env-hint" style="margin-top:14px"></p>
+          <p class="sb-text" id="poolRouteHint" style="color:var(--warn)"></p>
+          <div class="btn-row">
+            <button class="btn btn-success run-start" id="poolRun" onclick="poolStart()">▶ Koş</button>
+            <button class="btn btn-ghost run-start" onclick="poolCheck()">🔌 Bağlantıları dene</button>
+            <button class="btn btn-ghost run-start" onclick="poolClean()">🧹 Test mesajlarını sil</button>
+          </div>
+          <div id="poolLast"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">📁 Kendi mesajlarım</span></div>
+        <div class="card-body">
+          <p class="sb-text">Elinizdeki bir .eml dosyasını (ör. sahada bozulan bir mesajı) havuza ekleyin; diğerleri gibi gönderilip karşılaştırılır.
+            Dosyalar şu klasörde durur: <code id="poolFolder"></code></p>
+          <div class="btn-row"><label class="btn btn-ghost btn-sm plain">＋ .eml ekle<input type="file" id="poolFile" accept=".eml" multiple hidden onchange="poolUpload(this)"></label></div>
+        </div>
+      </div>
+    </div>
+
+<script>
+// ── MESAJ HAVUZU ───────────────────────────────────────────────────
+// Katalog /api/pool'dan gelir. Aynı türden seçimler "ya da", farklı türler "ve"
+// ile birleşir (pool/core.py: select_cases). İşaretlenen mesajlar varsa yalnızca onlar koşar.
+const SERVER_NAMES = {ems: 'EMS', gmail: 'Gmail', outlook: 'Outlook'};
+const poolPicks = {category: new Set(), severity: new Set(), tag: new Set()}, poolCodes = new Set();
+let pool = null;
+
+// Aramada büyük/küçük harf ve Türkçe harf farkı gözetilmez
+const fold = text => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').toLowerCase();
+
+async function loadPool() {
+  const res = await api('/api/pool');
+  if (!res.ok) { document.getElementById('poolList').innerHTML = `<p class="empty">${esc(res.error)}</p>`; return; }
+  pool = res;
+  pool.cases.forEach(c => c.text = fold(`${c.code} ${c.title} ${c.expected}`));
+  poolCodes.forEach(code => { if (!pool.cases.some(c => c.code === code)) poolCodes.delete(code); });
+  pool.severity = Object.fromEntries(pool.severities.map(s => [s.key, s.name]));
+  pool.tag = Object.fromEntries(pool.tags.map(t => [t.key, t.name]));
+  for (const [kind, id, items] of [['category', 'poolCategories', pool.categories], ['severity', 'poolSeverities', pool.severities], ['tag', 'poolTags', pool.tags]])
+    document.getElementById(id).innerHTML = items.map(x =>
+      pill(x.name, x.count, poolPicks[kind].has(x.key), `data-kind="${kind}" data-key="${esc(x.key)}" title="${esc(x.about || '')}"`)).join('');
+  document.getElementById('poolFolder').textContent = pool.own_folder;
+  poolRender(); poolHint(); poolShowLast(pool.last);
+}
+
+function poolMatches() {
+  const words = fold(document.getElementById('poolSearch').value).split(/\s+/).filter(Boolean), {category, severity, tag} = poolPicks;
+  return pool.cases.filter(c => (!category.size || category.has(c.category)) && (!severity.size || severity.has(c.severity))
+    && (!tag.size || c.tags.some(t => tag.has(t))) && words.every(w => c.text.includes(w)));
+}
+// main.py'ye gidecek seçim ve kaç mesaj olduğu
+function poolChoice() {
+  if (poolCodes.size) return {selection: [...poolCodes].join(','), count: poolCodes.size};
+  const found = poolMatches(), searching = document.getElementById('poolSearch').value.trim();
+  return {count: found.length, selection: (searching ? found.map(c => c.code) : Object.values(poolPicks).flatMap(s => [...s])).join(',')};
+}
+
+function poolRender() {
+  if (!pool) return;
+  document.getElementById('poolList').innerHTML = poolMatches().map(c => `<div class="pool-row" data-code="${esc(c.code)}">
+      <input type="checkbox" ${poolCodes.has(c.code) ? 'checked' : ''} aria-label="${esc(c.code)} mesajını seç">
+      <span class="pool-code">${esc(c.code)}</span><span class="sev ${esc(c.severity)}">${esc(pool.severity[c.severity])}</span>
+      <button type="button" class="pool-title">${esc(c.title)}</button></div>`).join('') || '<p class="empty">Bu seçime uyan mesaj yok.</p>';
+  poolCount();
+}
+function poolCount() {
+  const {count} = poolChoice(), button = document.getElementById('poolRun');
+  button.textContent = `▶ ${count === pool.cases.length ? 'Bütün havuzu' : count + (poolCodes.size ? ' işaretli' : '') + ' mesajı'} koş`
+    + (count === pool.cases.length ? ` (${count} mesaj)` : '');
+  button.disabled = !count || running;
+}
+function poolClear() {
+  Object.values(poolPicks).forEach(s => s.clear()); poolCodes.clear();
+  document.getElementById('poolSearch').value = '';
+  document.querySelectorAll('#poolPicks .pill').forEach(p => p.classList.remove('selected'));
+  poolRender();
+}
+
+function poolToggle(row) {
+  const next = row.nextElementSibling;
+  if (next && next.classList.contains('detail-box')) { next.remove(); return; }
+  const c = pool.cases.find(x => x.code === row.dataset.code), url = '/api/pool/source/' + encodeURIComponent(c.code);
+  const box = document.createElement('div');
+  box.className = 'detail-box';
+  box.innerHTML = `<p><b>Beklenen:</b> ${esc(c.expected)}</p>
+    ${c.tags.length ? `<p class="muted">${c.tags.map(t => esc(pool.tag[t])).join(' · ')}</p>` : ''}
+    <div class="btn-row source-row"><button class="btn btn-ghost btn-sm run-start" data-do="run" ${running ? 'disabled' : ''}>▶ Yalnızca bunu koş</button>
+      ${c.tags.includes('riskli') ? '' : `<button class="btn btn-ghost btn-sm" data-do="source">Kaynağını göster</button>
+      <a class="btn btn-ghost btn-sm" href="${url}" download>⬇ .eml</a>`}
+      ${c.category === 'kendi' ? '<button class="btn btn-ghost btn-sm" data-do="delete">🗑 Havuzdan sil</button>' : ''}</div>`;
+  box.addEventListener('click', e => {
+    const action = e.target.dataset.do;
+    if (action === 'run') startPool({selection: c.code});
+    if (action === 'source') showSource(e.target, url);
+    if (action === 'delete') poolDelete(c);
+  });
+  row.after(box);
+}
+
+// ── Koşu ──
+async function startPool(options, extra = {}) {
+  const box = id => document.getElementById(id);
+  const body = {environment: runEnv(), labels: box('poolLabels').value.split(',').map(x => x.trim()).filter(Boolean),
+    baseline: box('poolBaseline').checked, ...extra, pool: {risky: box('poolRisky').checked, ...options}};
+  if (!(await launch(body, '▶ Başlatıldı'))) return;
+  if (body.dry_run || options.action === 'clean') openPage('logs'); else showLastRun();
+}
+const poolStart = () => startPool({selection: poolChoice().selection});
+const poolCheck = () => startPool({selection: poolChoice().selection}, {dry_run: true, baseline: false});
+// Sürdürme ve yeniden deneme, koşunun yapıldığı ortamda olur
+function poolAgain(action, run, environment) { setRunEnv(environment); startPool({action, run}, {environment: runEnv(), baseline: false}); }
+function poolClean() {
+  if (confirm(`${runEnv() ? 'Deneme kutularındaki' : 'Posta kutularınızdaki'} bütün havuz mesajları silinecek. Başka hiçbir mesaja dokunulmaz.\n\nSilinsin mi?`))
+    startPool({action: 'clean'}, {baseline: false});
+}
+
+function poolHint() {
+  const outside = ['pool_from', 'pool_to'].some(id => document.getElementById(id).value !== 'ems');
+  document.getElementById('poolRouteHint').textContent = outside && !runEnv()
+    ? '⚠️ Bozuk mesajlar dış sağlayıcıda hesabın geçici olarak kısıtlanmasına yol açabilir; ayrı bir test hesabı kullanın.' : '';
+}
+async function poolRefreshLast() { const res = await api('/api/pool/last'); if (res.ok) poolShowLast(res.last); }
+function poolShowLast(last) {
+  const box = document.getElementById('poolLast');
+  if (!last.run_id || running) { box.innerHTML = ''; return; }
+  const left = last.unfinished && last.left > 0;
+  box.innerHTML = `<div class="divider"></div><p class="sb-text">Son koşu: <b>${esc(last.title)}</b>${last.trial ? ' · deneme ortamı' : ''} · ${runCounts(last)}${left ? ` · ${last.left} mesaj sonuçlanmadı` : ''}</p>
+    <div class="btn-row"><button class="btn btn-ghost btn-sm" data-do="show">Sonuçlarını aç</button>
+      ${last.unfinished ? '<button class="btn btn-primary btn-sm" data-do="resume">⏯ Kaldığı yerden sürdür</button>' : ''}
+      ${last.failed && !last.unfinished ? `<button class="btn btn-ghost btn-sm" data-do="failed">↻ Kalan ${last.failed} mesajı yeniden dene</button>` : ''}</div>`;
+  box.querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.do === 'show' ? showRunResults(last.run_id)
+    : poolAgain(b.dataset.do, last.run_id, last.trial ? 'deneme' : ''));
+}
+
+// ── Kendi mesajlarım ──
+async function poolUpload(input) {
+  const form = new FormData();
+  for (const file of input.files) form.append('file', file);
+  input.value = '';
+  const res = await api('/api/pool/own', {method: 'POST', body: form});
+  if (!res.ok) { toast('❌ ' + res.error, 'err'); return; }
+  toast(`${res.saved.length} mesaj havuza eklendi${res.refused.length ? `; ${res.refused.length} dosya alınmadı` : ''}`, res.refused.length ? 'warn' : 'ok');
+  poolClear(); poolPicks.category.add('kendi');
+  loadPool();
+}
+async function poolDelete(c) {
+  if (!confirm(`“${c.title}” havuzdan ve klasörden silinecek. Silinsin mi?`)) return;
+  const res = await api('/api/pool/own/' + encodeURIComponent(c.code), {method: 'DELETE'});
+  if (!res.ok) toast('❌ ' + res.error, 'err');
+  if (pool.cases.filter(x => x.category === 'kendi').length === 1) poolPicks.category.delete('kendi');
+  loadPool();
+}
+
+for (const id of ['pool_from', 'pool_to'])
+  document.getElementById(id).innerHTML = Object.entries(SERVER_NAMES).map(([key, name]) => `<option value="${key}">${name}</option>`).join('');
+document.getElementById('poolPicks').addEventListener('click', e => {
+  const b = e.target.closest('.pill');
+  if (!b) return;
+  const picks = poolPicks[b.dataset.kind];
+  picks.has(b.dataset.key) ? picks.delete(b.dataset.key) : picks.add(b.dataset.key);
+  b.classList.toggle('selected');
+  poolRender();
+});
+document.getElementById('poolList').addEventListener('click', e => {
+  const row = e.target.closest('.pool-row');
+  if (!row) return;
+  if (e.target.type === 'checkbox') { e.target.checked ? poolCodes.add(row.dataset.code) : poolCodes.delete(row.dataset.code); poolCount(); }
+  else poolToggle(row);
+});
+</script>

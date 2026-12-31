@@ -119,6 +119,12 @@ def totals(results: list) -> dict:
             "failed": statuses.count("FAIL"), "skipped": statuses.count("SKIP")}
 
 
+def progress(results: list, total: int, **state) -> dict:
+    """Süren koşunun durumu: {done, total, passed, failed, skipped, …}."""
+    counts = totals(results)
+    return {**counts, "done": counts["total"], "total": total, **state}
+
+
 def finalize_run(run_dir, results: list, run_info: dict, files: dict) -> dict:
     """Koşuyu kalıcılaştırır: sonuçlar + manifest + rapor kopyaları.
 
@@ -155,6 +161,21 @@ def finalize_run(run_dir, results: list, run_info: dict, files: dict) -> dict:
     return manifest
 
 
+def describe(run_info: Optional[dict]) -> str:
+    """Koşunun kapsamı, tek satır: "Mesaj havuzu · Bozuk yapı, Yüksek · EMS → EMS"."""
+    info = run_info or {}
+    pool, scope = info.get("pool") or {}, info.get("scope") or {}
+    if pool:
+        what = f"{pool['failed_of']} koşusunda kalanlar" if pool.get("failed_of") else pool.get("title") or "bütün havuz"
+        route = " → ".join("EMS" if name == "ems" else name.title() for name in str(pool.get("route") or "").split(":"))
+        return f"Mesaj havuzu · {what} · {route}"
+    parts = [f"Test planı: {info.get('tier') or 'tam'}", info.get("impact") and f"etki: {info['impact']}"] if info.get("plan") \
+        else ["Senaryolar"]
+    combos = scope.get("combo") or []
+    parts += [scope.get("scenario"), combos and f"{len(combos)} kombinasyon"]
+    return " · ".join(filter(None, parts))
+
+
 def list_runs(reports_dir) -> list:
     """Koşular, yeniden eskiye (manifest özetleri)."""
     base = runs_dir(reports_dir)
@@ -171,13 +192,11 @@ def list_runs(reports_dir) -> list:
         out.append({"run_id": path.name, "started_at": manifest.get("started_at", ""),
                     "finished_at": manifest.get("finished_at", ""),
                     "labels": manifest.get("labels") or [],
-                    "plan": manifest.get("plan", ""), "tier": manifest.get("tier", ""),
-                    "impact": manifest.get("impact", ""),
+                    "title": describe(manifest), "kind": kind_of(manifest),
                     "note": manifest.get("note", ""),
                     "totals": manifest.get("totals") or {},
                     "evidence_files": manifest.get("evidence_files", 0),
                     "tool_version": manifest.get("tool_version", ""),
-                    "pool": manifest.get("pool") or {},
                     "baseline": path.name in baselines})
     return out
 

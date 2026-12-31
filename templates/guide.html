@@ -1,0 +1,181 @@
+    <!-- KILAVUZ (index.html içine eklenir) -->
+    <div class="page" id="page-guide">
+      <div class="card">
+        <div class="card-header"><span class="card-title">📖 Kullanım kılavuzu</span></div>
+        <div class="card-body"><div class="guide-toc" id="guideToc"></div></div>
+      </div>
+
+      <div class="card"><div class="card-body">
+        <div class="guide-section" id="g-overview">
+          <h3>🏗 Ne yapar?</h3>
+          <p>EMS, Gmail ve Outlook sunucuları arasında gerçek mesajlar gönderir, alan kutudan geri okur ve gelen mesajı gönderilenle
+            <strong>bayt bayt</strong> karşılaştırır. EMS'ten Safir Posta'ya geçişte ve her sunucu güncellemesinde neyin bozulduğunu gösterir.</p>
+          <div class="guide-flow">
+            <div class="guide-flow-step">📝 Mesaj<br><small>hazırla</small></div><div class="guide-flow-arrow">→</div>
+            <div class="guide-flow-step">📤 SMTP<br><small>gönder</small></div><div class="guide-flow-arrow">→</div>
+            <div class="guide-flow-step">📥 IMAP / POP3<br><small>kutudan oku</small></div><div class="guide-flow-arrow">→</div>
+            <div class="guide-flow-step">🔬 Kesin kontrol<br><small>karşılaştır</small></div><div class="guide-flow-arrow">→</div>
+            <div class="guide-flow-step">📊 Sonuç<br><small>rapor ve kanıt</small></div>
+          </div>
+          <div class="guide-box info"><b>Kararı kim verir?</b> Yalnızca kesin kontroller: aynı mesaj her koşuda aynı sonucu verir.
+            Yapay zekâ seçerseniz sonucu yorumlar ve öneri ekler, kararı değiştirmez.</div>
+        </div>
+
+        <div class="guide-section" id="g-quickstart">
+          <h3>🚀 Hızlı başlangıç</h3>
+          <h4>Hesap girmeden deneyin</h4>
+          <ol>
+            <li>Üst çubukta ortamı <strong>🧪 Deneme ortamı</strong> yapın.</li>
+            <li><strong>Mesaj Havuzu</strong> sayfasında <strong>▶ Bütün havuzu koş</strong>'a basın. 1167 mesaj yaklaşık 20 saniyede biter.</li>
+            <li><strong>Sonuçlar</strong> sayfasında bir satıra tıklayıp kontrolleri görün.</li>
+          </ol>
+          <h4>Kendi sunucularınızla</h4>
+          <ol>
+            <li><strong>Konfigürasyon</strong> sayfasında sunucuları girin, <strong>🔌 Bağlantı Test Et</strong> ile deneyin, <strong>Kaydet</strong>'e basın.</li>
+            <li>Üst çubukta <strong>Gerçek sunucular</strong> seçiliyken <strong>Test Çalıştır</strong> ya da <strong>Mesaj Havuzu</strong> sayfasından başlatın.</li>
+          </ol>
+        </div>
+
+        <div class="guide-section" id="g-sandbox">
+          <h3>🧪 Deneme ortamı</h3>
+          <p>Bu bilgisayarda küçük bir posta sunucusu açılır; hesap gerekmez, mesajlar dışarı çıkmaz. <strong>Deneme Ortamı</strong> sayfasında
+            sunucuya bilerek hata yaptırabilirsiniz: ekleri silmek, Türkçe harfleri bozmak, mesajı geciktirmek gibi. Ardından testi koşup
+            aracın hatayı yakaladığını görürsünüz. <strong>🎯 Aracı sına</strong> bunu bütün hatalar için kendiliğinden yapar.</p>
+        </div>
+
+        <div class="guide-section" id="g-pool">
+          <h3>📚 Mesaj havuzu</h3>
+          <p>1167 hazır mesaj; her birinin değişmeyen bir kodu (ör. <code>YAPI-012</code>), önem derecesi ve beklenen sonucu vardır.
+            Kategori, önem ya da özellik seçerek bir bölümünü, işaretleyerek tek tek mesajları koşabilirsiniz.</p>
+          <table class="guide-table">
+            <tr><th>Beklenen</th><th>Anlamı</th></tr>
+            <tr><td>Aynı kalmalı</td><td>Mesaj teslim edilmeli, içeriği değişmemeli</td></tr>
+            <tr><td>Okunur kalmalı</td><td>Sunucu bozuk yapıyı düzeltebilir ama metin okunur kalmalı</td></tr>
+            <tr><td>Teslim ya da açık ret</td><td>Ya gelmeli ya da hata koduyla reddedilmeli; sessizce kaybolmamalı</td></tr>
+          </table>
+          <ul>
+            <li>Koşu yarıda kalırsa <strong>⏯ Kaldığı yerden sürdür</strong>; gönderilmiş mesaj yeniden gönderilmez.</li>
+            <li><strong>↻ Kalan mesajları yeniden dene</strong> yalnızca kalanları koşar.</li>
+            <li>Geçen test mesajları kutudan silinir, kalanlar incelemeniz için bırakılır.</li>
+            <li>Sahada bozulan bir mesajın <code>.eml</code> dosyasını <strong>Kendi mesajlarım</strong> bölümünden ekleyin; her koşuda denensin.</li>
+          </ul>
+          <div class="guide-box warn">Gerçek sunucularda varsayılan yol EMS → EMS'tir. Bozuk mesajlar Gmail ya da Outlook hesabının geçici olarak
+            kısıtlanmasına yol açabilir; bu yollarda ayrı bir test hesabı kullanın.</div>
+        </div>
+
+        <div class="guide-section" id="g-scenarios">
+          <h3>🎬 Test senaryoları</h3>
+          <p>Seçtiğiniz her gönderen/alan kombinasyonu için şu senaryolar koşar. S/MIME, <code>config.yaml</code>'da sertifika tanımlı değilse atlanır.</p>
+          <table class="guide-table"><tbody id="guideScenarios"></tbody></table>
+          <p>Her test mesajının konusunda bir kod bulunur; mesajı posta programında bu kodla arayabilirsiniz:</p>
+          <div class="guide-subject"><span class="hl-prefix">[AUTO-TEST]</span> <span class="hl-id">#a1b2c3d4</span> | <span class="hl-scenario">Senaryo: Ek Dosya</span> (<span class="hl-attach">1 Ek: PDF, 12.4KB</span>) | <span class="hl-len">Kısa</span> | <span class="hl-combo">EMS/iOS ← Gmail/Android</span></div>
+        </div>
+
+        <div class="guide-section" id="g-config">
+          <h3>⚙ Sunucu ayarları</h3>
+          <table class="guide-table">
+            <tr><th>Sunucu</th><th>SMTP</th><th>IMAP</th><th>Not</th></tr>
+            <tr><td>EMS</td><td>ems.sirket.local : 587</td><td>ems.sirket.local : 993</td><td>Kurumun kendi sertifikası varsa CA dosyasını <strong>Kurum CA Sertifikası</strong> alanına yazın. POP3 adresi yazarsanız mesajlar oradan da okunur.</td></tr>
+            <tr><td>Gmail</td><td>smtp.gmail.com : 587</td><td>imap.gmail.com : 993</td><td>Uygulama şifresi gerekir.</td></tr>
+            <tr><td>Outlook</td><td>smtp.office365.com : 587</td><td>outlook.office365.com : 993</td><td>Microsoft 365, IMAP ve POP3'te şifreyle girişi kapattı; bu hesaplar araca bağlanamaz.</td></tr>
+          </table>
+          <h4>Gmail uygulama şifresi</h4>
+          <ol>
+            <li>Google Hesabı → <strong>Güvenlik</strong> bölümünde 2 Adımlı Doğrulama'yı açın.</li>
+            <li><strong>Uygulama şifreleri</strong> sayfasında yeni bir şifre oluşturun.</li>
+            <li>16 harfli şifreyi <strong>Konfigürasyon → Gmail → App Password</strong> alanına yapıştırın.</li>
+          </ol>
+          <div class="guide-box warn">Şifreler yalnızca bu bilgisayardaki <code>config.yaml</code> dosyasında durur. Dosya git'e girmez.</div>
+        </div>
+
+        <div class="guide-section" id="g-2fa">
+          <h3>🔐 İki adımlı doğrulama</h3>
+          <table class="guide-table">
+            <tr><th>Yöntem</th><th>Ne zaman?</th></tr>
+            <tr><td>Şifre</td><td>İki adımlı doğrulama kapalıysa</td></tr>
+            <tr><td>Uygulama şifresi</td><td>Gmail gibi, programlara ayrı şifre veren hesaplarda</td></tr>
+            <tr><td>Şifre + kod</td><td>Kurum sunucusu her girişte kod istiyorsa</td></tr>
+            <tr><td>Yalnızca kod</td><td>Şifresiz, tek kullanımlık kodla girişte</td></tr>
+          </table>
+          <p>Doğrulama uygulamanızın gizli anahtarını (ör. <code>JBSWY3DPEHPK3PXP</code>) <strong>Güvenlik &amp; 2FA</strong> sayfasına kaydederseniz
+            kod kendiliğinden üretilir. Kaydetmezseniz kod gerektiğinde ekranda sorulur.</p>
+        </div>
+
+        <div class="guide-section" id="g-ai">
+          <h3>🧠 Yapay zekâ (isteğe bağlı)</h3>
+          <p><strong>Konfigürasyon → Yapay Zekâ</strong> bölümünden seçilir. Seçmezseniz testler aynı sonucu verir, yalnızca yorum olmaz.</p>
+          <ul>
+            <li><strong>Yerel ya da kurum içi:</strong> Ollama, LM Studio, vLLM veya OpenAI uyumlu bir ağ geçidi. Mesaj içeriği dışarı çıkmaz.</li>
+            <li><strong>Claude</strong> ya da <strong>Gemini:</strong> API anahtarı gerekir; test mesajlarının içeriği o servise gönderilir.</li>
+          </ul>
+          <p>Yapay zekâ kesin kontrollerle aynı fikirde değilse sonuç satırında <span style="color:var(--warn)">🧠 yapay zekâ farklı görüşte</span> yazar; o mesaja elle bakın.</p>
+        </div>
+
+        <div class="guide-section" id="g-results">
+          <h3>📊 Sonuçlar ve raporlar</h3>
+          <table class="guide-table">
+            <tr><th>Durum</th><th>Anlamı</th></tr>
+            <tr><td><span class="badge-pass">GEÇTİ</span></td><td>Bütün kesin kontroller geçti</td></tr>
+            <tr><td><span class="badge-fail">KALDI</span></td><td>En az bir kesin kontrol kaldı; nedeni satırın ayrıntısında yazar</td></tr>
+            <tr><td><span class="badge-skip">ATLANDI</span></td><td>Koşulmadı (ör. sertifika ya da ikinci kutu tanımlı değil). Başarı yüzdesine girmez</td></tr>
+          </table>
+          <ul>
+            <li>Satıra tıklayınca kontroller, sunucunun yanıtı ve <strong>gönderilen/okunan mesajın ham hâli</strong> açılır.</li>
+            <li><strong>Raporlar</strong> sayfasındaki HTML rapor paylaşmak, CSV dosyası Excel'de açmak içindir.</li>
+          </ul>
+        </div>
+
+        <div class="guide-section" id="g-diff">
+          <h3>🔁 Güncelleme öncesi ve sonrası</h3>
+          <ol>
+            <li>Güncellemeden önce koşun; sürümü etiket olarak yazın (ör. <code>EMS 9.4.2</code>) ve koşuyu referans işaretleyin.</li>
+            <li>Güncellemeden sonra aynı testi yeniden koşun.</li>
+            <li><strong>Geçmiş &amp; Fark</strong> sayfasında <strong>Δ Fark</strong>'a basın: yeni hatalar, düzelenler ve değişen kontroller listelenir.</li>
+          </ol>
+        </div>
+
+        <div class="guide-section" id="g-manual">
+          <h3>👁 Ekranda nasıl görünüyor?</h3>
+          <p>Araç sunucudaki mesajı okur; iPhone'un ya da Outlook'un onu ekranda nasıl gösterdiğini göremez. <strong>Manuel Doğrulama</strong> sayfası
+            her mesaj için bakılacak adımları sorar ve cevabınızı otomatik sonucun yanına yazar.</p>
+        </div>
+
+        <div class="guide-section" id="g-cli">
+          <h3>⌨ Komut satırı</h3>
+          <div class="guide-cmd">python main.py --sandbox                     # bütün senaryolar, deneme ortamında
+python main.py --combo 0 --scenario plain_text   # tek kombinasyon, tek senaryo
+python main.py --dry-run                     # yalnızca bağlantıları dene
+python main.py --sandbox --pool              # bütün havuz, deneme ortamında
+python main.py --pool yapi,yuksek            # bozuk yapıdaki yüksek önemliler
+python main.py --pool-failed                 # son koşuda kalanları yeniden dene
+python main.py --help                        # bütün seçenekler</div>
+          <p>Çıkış kodu: <code>0</code> kalan yok · <code>2</code> kalan var · <code>130</code> durduruldu · <code>1</code> koşulamadı.</p>
+        </div>
+
+        <div class="guide-section" id="g-trouble">
+          <h3>🔧 Sorun giderme</h3>
+          <table class="guide-table">
+            <tr><th>Belirti</th><th>Çözüm</th></tr>
+            <tr><td>Giriş reddedildi</td><td>Şifreyi ve <strong>Güvenlik &amp; 2FA</strong> sayfasındaki yöntemi kontrol edin; Gmail'de uygulama şifresi kullanın.</td></tr>
+            <tr><td>Sertifika doğrulanamadı</td><td>Kurumun CA dosyasını <strong>Kurum CA Sertifikası</strong> alanına yazın.</td></tr>
+            <tr><td>465'te bağlanamıyor</td><td>465 için <strong>SMTP SSL</strong>, 587 için <strong>StartTLS</strong> seçili olmalı.</td></tr>
+            <tr><td>Mesaj bulunamadı</td><td>Bekleme süresini artırın. Gereksiz klasörüne de bakılır; sunucu kuralı mesajı başka klasöre taşıyor olabilir.</td></tr>
+            <tr><td>Kod geçersiz</td><td>Bilgisayarın saati doğru olmalı; gizli anahtarda boşluk olmamalı.</td></tr>
+            <tr><td>Yapay zekâ yorumu yok</td><td><strong>Konfigürasyon → Yapay Zekâ → Bağlantıyı test et</strong> nedenini yazar.</td></tr>
+            <tr><td>Koşu tamamlanamadı</td><td><strong>Canlı Loglar</strong> sayfasındaki son satırlar nedenini yazar.</td></tr>
+          </table>
+        </div>
+      </div></div>
+    </div>
+
+<script>
+// İçindekiler başlıklardan, senaryo tablosu /api/scenarios'tan kurulur (loadScenarios çağırır)
+document.getElementById('guideToc').innerHTML = [...document.querySelectorAll('.guide-section')].map(s => {
+  const [icon, ...name] = s.querySelector('h3').textContent.trim().split(' ');
+  return `<div class="guide-toc-item" onclick="document.getElementById('${s.id}').scrollIntoView({behavior:'smooth'})"><span class="guide-toc-icon">${icon}</span>${name.join(' ')}</div>`;
+}).join('');
+function guideScenarios({groups, scenarios}) {
+  document.getElementById('guideScenarios').innerHTML = groups.map(g =>
+    `<tr><td>${esc(g.label)}</td><td>${scenarios.filter(s => s.group === g.key).map(s => esc(s.label)).join(' · ')}</td></tr>`).join('');
+}
+</script>
