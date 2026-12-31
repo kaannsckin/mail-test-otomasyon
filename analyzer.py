@@ -100,6 +100,15 @@ def _dumps(value) -> str:
     return text.encode("utf-8", "replace").decode("utf-8")
 
 
+# Kesin kontroller yapılmışsa prompt'a eklenir: kararı onlar verir.
+_DECIDED_NOTE = """
+Not: Bayt düzeyindeki karşılaştırmalar (gövde metni, ek özeti, başlık eşitliği) ayrıca
+kesin olarak yapılmıştır; sonuçları 'Gönderim Metadata' altındaki deterministic_checks
+alanındadır. Onlarla çelişme; yalnızca orada görünmeyen protokol/yapı sorunlarını ek
+olarak raporla.
+"""
+
+
 class _GeminiEmpty(ValueError):
     """Gemini yanıtı aday/içerik içermiyor (güvenlik filtresi, boş yanıt)."""
 
@@ -118,10 +127,8 @@ def _failure(summary: str, issue: str, check_name: str = "Analiz") -> dict:
 class NullAnalyzer:
     """``analysis.provider: none`` — LLM çağrısı yapılmaz.
 
-    Katalog senaryolarında karar zaten deterministik kontrollere aittir
-    (verifier.py). Elle yazılmış ilk 11 senaryoda ise yalnızca TESLİM
-    doğrulanır; içerik kontrolü yapılmadığı sonuçta açıkça belirtilir.
-    Dış API'ye çıkışı olmayan (kapalı ağ) kurulumlar için.
+    Karar zaten kesin kontrollere aittir (verifier.py, mail_compare.py); burada
+    yalnızca teslim söylenir. Dış API'ye çıkışı olmayan (kapalı ağ) kurulumlar için.
     """
     provider = "none"
     model = "yok"
@@ -141,8 +148,8 @@ class NullAnalyzer:
             "confidence": "LOW",
             "checks": [{"name": "[Kesin] Teslim", "passed": True,
                         "detail": "Mesaj alıcı kutusunda Message-ID ile bulundu"}],
-            "summary": "Mesaj teslim edildi. LLM analizi kapalı — bu senaryoda içerik "
-                       "kontrolü YAPILMADI (yalnızca teslim doğrulandı).",
+            "summary": "Mesaj teslim edildi; gönderilen baytlar elde olmadığı için "
+                       "içerik karşılaştırılamadı.",
             "issues": [],
             "recommendations": [],
         }
@@ -356,6 +363,8 @@ Kontrol edilecekler:
         # Katalog (spec) senaryoları kontrol listesini send_meta ile getirir.
         checks = scenario_checks.get(scenario_type) or send_meta.get("check_prompt") \
             or "Genel mesaj iletim kontrolü yap."
+        if send_meta.get("deterministic_checks"):
+            checks += _DECIDED_NOTE
 
         return f"""Sen bir mail protokolü test uzmanısın. Aşağıdaki MIME verisini analiz et ve her kontrol noktasını değerlendir.
 

@@ -132,8 +132,8 @@ logging:
   file: "logs/automation.log"
 
 # Analiz sağlayıcısı: claude (varsayılan) | gemini | none
-# none: LLM çağrılmaz (kapalı ağ). Katalog senaryoları yine bayt düzeyinde
-# doğrulanır; temel 11 senaryoda yalnızca teslim doğrulanır.
+# none: LLM çağrılmaz (kapalı ağ). Karar her durumda bayt düzeyindeki
+# karşılaştırmaya aittir; yapay zekâ yalnızca yorum ve öneri katar.
 analysis:
   provider: "claude"
 

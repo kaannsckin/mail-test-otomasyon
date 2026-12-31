@@ -135,7 +135,6 @@ input.has-value{border-color:rgba(0,255,148,.4)}
 .pill.disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
 .pill.group{border-style:dashed}
 .pill-group-title{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px}
-.pill .det{font-size:9px;margin-left:5px;opacity:.75}
 
 /* MANUEL DOĞRULAMA */
 .mv-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
@@ -809,7 +808,7 @@ input.has-value{border-color:rgba(0,255,148,.4)}
           <div id="scenarioPills">
             <div class="scenario-pills"><div class="pill selected" data-sc="all">Tümü</div></div>
           </div>
-          <p style="font-size:12px;color:var(--muted)">ℹ️ Birden fazla senaryo ya da grup seçilebilir. <b>⚙</b> işaretli senaryolar bayt düzeyinde (deterministik) doğrulanır; diğerleri LLM analiziyle değerlendirilir. S/MIME sertifika tanımlı değilse otomatik atlanır.</p>
+          <p style="font-size:12px;color:var(--muted)">ℹ️ Birden fazla senaryo ya da grup seçilebilir. Her mesaj, gönderilenle bayt düzeyinde karşılaştırılır; yapay zekâ seçiliyse yalnızca yorum ekler. S/MIME, sertifika tanımlı değilse atlanır.</p>
         </div>
       </div>
       <div class="card">
@@ -1926,7 +1925,7 @@ async function loadScenarios() {
     const items = res.scenarios.filter(x => x.group === g.key);
     if (!items.length) continue;
     html += `<div class="pill-group-title">${esc(g.label)}</div><div class="scenario-pills">`
-      + items.map(x => `<div class="pill" data-sc="${esc(x.key)}" title="${esc(x.key)}">${esc(x.label)}${x.deterministic ? '<span class="det" title="Bayt düzeyinde deterministik doğrulama">⚙</span>' : ''}</div>`).join('')
+      + items.map(x => `<div class="pill" data-sc="${esc(x.key)}" title="${esc(x.key)}">${esc(x.label)}</div>`).join('')
       + '</div>';
   }
   const box = document.getElementById('scenarioPills');

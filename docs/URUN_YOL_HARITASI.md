@@ -113,8 +113,8 @@ kazanır; istemci güncellenince örnek yenilenir ve farkı görülür.
 
 Hedef: iki koşu arasındaki farkı gösterebilmek.
 
-- [ ] İlk 11 senaryoyu kataloğa taşı (beklenti + deterministik doğrulama);
-      LLM her yerde danışman olsun
+- [x] İlk 11 senaryo da kesin doğrulanır (gelen mesaj gönderilenle karşılaştırılır);
+      LLM her yerde danışman
 - [x] **Koşu geçmişi**: her koşu `reports/runs/<kimlik>/` altında kalıcı
 - [x] **Kanıt paketi**: gönderilen ve alınan ham `.eml`, SHA-256 özetleri,
       manifest (araç sürümü, test planı özeti, sunucu EHLO yanıtı,

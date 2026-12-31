@@ -621,6 +621,7 @@ def resolve_html(html: str) -> str:
 _TAG_RE = re.compile(r"<[^>]+>")
 _STYLE_RE = re.compile(r"<(style|script)[^>]*>.*?</\1>", re.S | re.I)
 _BLOCK_BREAK_RE = re.compile(r"</(p|div|tr|h[1-6]|table)\s*>", re.I)
+_CELL_BREAK_RE = re.compile(r"</t[dh]\s*>\s*(?=<t[dh]\b)", re.I)
 
 
 def html_to_plain(html: str) -> str:
@@ -630,6 +631,7 @@ def html_to_plain(html: str) -> str:
     render edemeyen (ya da engelleyen) istemcide mesaj yine okunabilmelidir.
     """
     text = _STYLE_RE.sub("", html)
+    text = _CELL_BREAK_RE.sub(" | ", text)
     text = _BLOCK_BREAK_RE.sub("\n", text)
     text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
     text = _TAG_RE.sub("", text)

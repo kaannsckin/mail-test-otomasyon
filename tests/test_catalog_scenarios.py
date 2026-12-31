@@ -673,12 +673,12 @@ class TestOrchestratorIntegration:
         assert all(r["analysis"]["passed"] is True for r in data["results"])
         assert all(r["manual_steps"] and r["result_id"] for r in data["results"])
 
-    def test_llm_free_legacy_scenario_says_content_not_checked(self, cli_cfg):
+    def test_llm_free_basic_scenario_checks_the_content(self, cli_cfg):
         path, cfg = cli_cfg
         _cli(["--config", str(path), "--combo", "0", "--scenario", "plain_text"], Loopback())
         rows = list(csv.DictReader(open(cfg["test"]["results_csv"], encoding="utf-8-sig")))
-        assert rows[0]["Sonuç"] == "PASS" and rows[0]["Güven Seviyesi"] == "LOW"
-        assert "içerik kontrolü YAPILMADI" in rows[0]["Özet"]
+        assert rows[0]["Sonuç"] == "PASS" and rows[0]["Güven Seviyesi"] == "HIGH"
+        assert "kesin kontrolün tamamı geçti" in rows[0]["Özet"]
 
     def test_damage_makes_cli_exit_with_failures(self, cli_cfg):
         path, _ = cli_cfg

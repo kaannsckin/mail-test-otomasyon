@@ -121,13 +121,13 @@ class TestMailSenderMethods:
         result = s.send_with_attachment("to@test.local", "Konu", "Gövde", files)
         assert result["attachment_count"] == 3
 
-    def test_send_with_attachment_missing_file_skipped(self, server_cfg, mock_smtp):
+    def test_send_with_attachment_missing_file_is_an_error(self, server_cfg, mock_smtp):
         from sender import MailSender
         s = MailSender(server_cfg)
         result = s.send_with_attachment("to@test.local", "Konu", "Gövde",
                                         "/olmayan/dosya.pdf")
         assert result["scenario"] == "attachment"
-        assert result["attachment_count"] == 0
+        assert "/olmayan/dosya.pdf" in result["error"] and result["sent_at"] is None
 
     def test_send_inline_image(self, server_cfg, mock_smtp, tmp_path):
         from sender import MailSender

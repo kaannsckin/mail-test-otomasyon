@@ -315,7 +315,9 @@ class MailSender:
             attached_files.append({"name": filename, "size": os.path.getsize(p)})
 
         if not attached_files:
-            logger.warning("Hiçbir ek dosya bulunamadı — mesaj eksiz gidiyor; analiz bunu FAIL sayacak.")
+            # Eksiz giden mesaj sapasağlam ulaşır ve ek senaryosu haksız yere PASS olurdu.
+            return {"msg_id": msg_id, "sent_at": None, "scenario": "attachment",
+                    "error": f"Ek dosyası bulunamadı: {', '.join(map(str, paths))}"}
 
         sent_at = self._send(msg, to_address)
         names = ", ".join(a["name"] for a in attached_files)
@@ -417,7 +419,6 @@ class MailSender:
             "-signer", cert_path,
             "-inkey", key_path,
             "-out", signed_path,
-            "-text"
         ]
         try:
             result = subprocess.run(cmd, capture_output=True, text=True)

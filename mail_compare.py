@@ -13,6 +13,9 @@ Her alan (konu, ekler, gövde…) tek bir kontrol üretir:
 
 ``strict=False`` bilerek bozuk gönderilen mesaj içindir: bozuk olan parçanın
 değişmesi [Bilgi]'dir (sunucu düzeltebilir), sağlam parçalar yine değişmemelidir.
+
+Exchange iletiyi saklarken parçalarına ayırıp okunurken yeniden üretir; onun
+üzerinden geçen mesajda metin, HTML ve takvimin biçimi değil görünen içeriği aranır.
 """
 from __future__ import annotations
 
@@ -27,6 +30,7 @@ from typing import Iterable, Optional
 
 import mime_safe
 from mime_safe import boundary_of, split_message, split_multipart
+from verifier import visible_text
 
 HARD = "[Kesin] "
 INFO = "[Bilgi] "
@@ -98,6 +102,13 @@ def _pairs(values: list) -> list:
             if name or address]
 
 
+def _names_added(sent: list, got: list) -> bool:
+    """Adresler aynı; sunucu yalnızca eksik olan görünen adı tamamlamış."""
+    before, after = _pairs(sent), _pairs(got)
+    return bool(before) and len(before) == len(after) and all(
+        want[1] == seen[1] and want[0] in ("", seen[0]) for want, seen in zip(before, after))
+
+
 def _instant(values: list):
     try:
         return parsedate_to_datetime(" ".join(str(values[0]).split())).timestamp()
@@ -156,8 +167,10 @@ def _header_area(area: str, names: Iterable, sent: Message, got: Message, strict
                 soft.append(f"{name} yoktu, sunucu eklemiş")
             continue
         present += 1
-        if not _same_header(name, want, seen):
-            (hard if strict or _sound_header(name, want) else soft).append(_header_diff(name, want, seen))
+        if _same_header(name, want, seen):
+            continue
+        harmless = name.lower() in _ADDRESSES and _names_added(want, seen)
+        (hard if not harmless and (strict or _sound_header(name, want)) else soft).append(_header_diff(name, want, seen))
     if hard:
         return _check(area, False, "; ".join(hard + soft))
     if soft:
@@ -346,12 +359,26 @@ def _leaf_diff(want: Leaf, seen: Leaf) -> tuple:
     return problems, note
 
 
-def _leaf_checks(sent: list, got: list, strict: bool, cleanup_ok: bool) -> list:
+def _rebuilt_by_exchange(sent: Message, got: Message) -> bool:
+    before, after = (any(name.lower().startswith("x-ms-exchange-") for name in msg.keys()) for msg in (sent, got))
+    return after and not before
+
+
+def _same_content(want: Leaf, seen: Leaf) -> bool:
+    """Biçimi değişse de görünen metni (takvimde kimlik, başlık ve yer) aynı mı?"""
+    if want.area == "calendar":
+        rows = re.findall(r"(?m)^(?:UID|METHOD|SUMMARY|LOCATION)\b[^:\n]*:(.+)$", want.text.replace("\n ", ""))
+        return all(row in seen.text.replace("\n ", "") for row in rows)
+    before, after = (visible_text(leaf.text) if leaf.area == "html" else " ".join(leaf.text.split()) for leaf in (want, seen))
+    return before in after
+
+
+def _leaf_checks(sent: list, got: list, strict: bool, cleanup_ok: bool, rebuilt: bool = False) -> list:
     pairs, extra = _pair_up(sent, got)
     hard, soft, count, notes = defaultdict(list), defaultdict(list), Counter(), []
     if cleanup_ok:
         hard = soft                                # güvenlik süzgeci içeriği temizleyebilir
-    after = None
+    after, has_html = None, any(leaf.area == "html" for leaf in sent)
     for index, want in enumerate(sent):
         count[want.area] += 1
         bucket = hard if strict or want.sound else soft
@@ -363,6 +390,9 @@ def _leaf_checks(sent: list, got: list, strict: bool, cleanup_ok: bool) -> list:
             (hard if gone else bucket)[want.area].append(f"{want.label}: {'kayıp' if seen is None else 'boş gelmiş'}")
             continue
         problems, note = _leaf_diff(want, seen)
+        if problems and rebuilt and want.area in ("text", "html", "calendar") and want.name == seen.name and (
+                _same_content(want, seen) or want.area == "text" and has_html):    # düz metin HTML'den üretilir
+            problems, note = [], f"{want.label}: Exchange yeniden yazmış, görünen içerik aynı"
         bucket[want.area] += problems
         if note:
             soft[want.area].append(note)
@@ -502,7 +532,7 @@ def compare(sent: bytes, received: bytes, strict: bool = True, keep: Iterable = 
         checks.append(_check("Gizli alıcılar", not shown, "Bcc başlığı alıcıya kadar gelmiş: gizli alıcılar görünür" if shown
                              else "Bcc başlığı alıcıya gösterilmiyor", hard=False))
     (leaves_a, inner_a, tree_a), (leaves_b, inner_b, tree_b) = read_parts(a), read_parts(b)
-    checks += _leaf_checks(leaves_a, leaves_b, strict, cleanup_ok)
+    checks += _leaf_checks(leaves_a, leaves_b, strict, cleanup_ok, _rebuilt_by_exchange(a, b))
     checks.append(_inner_check(inner_a, inner_b, strict))
     if tree_a != tree_b:
         checks.append(_check("MIME yapısı", False, f"Parça düzeni değişmiş ({len(tree_a)} parça yerine {len(tree_b)})", hard=False))

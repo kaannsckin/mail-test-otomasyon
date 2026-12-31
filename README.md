@@ -274,7 +274,16 @@ Her kombinasyon için **33 senaryo** tanımlıdır (18 kombinasyon × 33 senaryo
 5 kontrol noktası = 2970 adım): 11 temel senaryo, 15 mesaj ve 7 kutu işlemi
 senaryosu.
 
-### Temel senaryolar (LLM analizi)
+Karar her senaryoda yapay zekâsızdır: gelen mesaj **bayt düzeyinde** karşılaştırılır,
+aynı mesaj her koşuda aynı sonucu verir. Yapay zekâ seçiliyse yalnızca yorum ve öneri
+katar; farklı düşünürse karar değişmez, güven `MEDIUM`'a iner ve görüşü raporda gösterilir.
+
+### Temel senaryolar
+
+Beklenti gönderilen mesajın kendisidir: konu, adresler, gövde, HTML, ekler, gömülü resimler,
+takvim verisi, imzalı bölüm ve iletilen mesajın başlıkları aynı kalmalıdır. Exchange iletiyi
+okunurken yeniden ürettiği için onun üzerinden geçen mesajda metnin ve HTML'in biçimi değil,
+görünen içeriği aranır.
 
 | Senaryo | MIME Yapısı | Ne Test Eder |
 | --- | --- | --- |
@@ -290,13 +299,10 @@ senaryosu.
 | `calendar_invite` | `text/calendar` + `application/ics` | iTIP `METHOD=REQUEST`, VEVENT bütünlüğü, `invite.ics` eki |
 | `smime` | `multipart/signed` | Dijital imza (sertifika yoksa otomatik atlanır) |
 
-### Katalog senaryoları (deterministik doğrulama)
+### Katalog senaryoları
 
-Bu senaryolar mesajı gönderirken bir **beklenti** kaydeder (gövdenin tam metni,
-eklerin SHA-256 özeti, korunması gereken başlıklar) ve alınan ham mesajı bununla
-**bayt düzeyinde** karşılaştırır. Karar LLM'e değil bu karşılaştırmaya aittir:
-aynı mesaj her koşuda aynı sonucu verir. LLM yalnızca yorum katar; farklı
-düşünürse karar değişmez, güven `MEDIUM`'a iner ve görüşü raporda gösterilir.
+Bu senaryolar mesajı gönderirken bir **beklenti** kaydeder: gövdenin tam metni, eklerin
+SHA-256 özeti, korunması gereken başlıklar.
 
 | Grup | Senaryo | Ne Test Eder |
 | --- | --- | --- |
@@ -339,8 +345,8 @@ python main.py --combo 0 --scenario group:oncelik --manual   # her senaryodan so
 ```
 
 **LLM'siz kip** — dış API'ye çıkışı olmayan ağlar için `config.yaml`'da
-`analysis.provider: none`. Katalog senaryoları tam doğrulanır; temel 11
-senaryoda yalnızca teslim doğrulanır ve bu, sonuçta açıkça belirtilir.
+`analysis.provider: none`. Bütün senaryolar yine tam doğrulanır; yalnızca yorum ve
+öneriler eksik kalır.
 
 > **S/MIME:** Altyapıda dijital imza sertifikası tanımlı değilse otomatik olarak
 > atlanır (`config.yaml` → `test.smime_cert_path` / `test.smime_key_path`).
@@ -693,8 +699,8 @@ karar asla PASS sayılmaz. Daha ekonomik koşu için arayüzden Sonnet 5.5 ya da
 Haiku 5.5 seçilebilir veya `effort: low` kullanılabilir.
 
 API'ye art arda 3 kez ulaşılamazsa (ağ, zaman aşımı, 5xx) ya da API key/model
-geçersizse kalan senaryolar LLM'e gönderilmez ve "analiz yapılmadı" FAIL'i
-olarak raporlanır — ölü bir uç nokta koşuyu saatlerce kilitlemez.
+geçersizse kalan senaryolar LLM'e gönderilmez: karar kesin kontrollerle verilir,
+sonuçta yorumun alınamadığı yazar. Ölü bir uç nokta koşuyu saatlerce kilitlemez.
 
 ---
 
@@ -831,6 +837,7 @@ için Python 3.10/3.11/3.12 matrisinde otomatik çalışır
 | `test_run_history.py` | Koşu geçmişi, kanıt, referans koşu, fark (iki "sürüm" arası uçtan uca) |
 | `test_activesync.py` | Z-Push istemcisi: WBXML kodlama, cihaz ilkesi, eşitleme, mesaj çekme/gönderme (sahte sunucu), görünüm kontrolleri |
 | `test_plan_model.py` | Test planı (kademe, etki, hatalı plan), POP3 kanalı, kanallar arası karşılaştırma, istemci başına manuel kayıt |
+| `test_scenario_checks.py` | Temel 11 senaryo deneme sunucusunda: sağlam mesaj PASS, bozulan içerik FAIL, zararsız değişiklik PASS; imzanın geçerliliği, örnek dosyalar |
 | `test_catalog_scenarios.py` | 15 katalog senaryosu: sağlam mesajda PASS, benzetilmiş sunucu hasarında FAIL, meşru dönüşümde (8bit→QP, eklenen yasal uyarı) PASS; karar birleştirme, manuel doğrulama, LLM'siz kip |
 
 > S/MIME imzalama testleri sistemde `openssl` CLI yoksa otomatik atlanır.

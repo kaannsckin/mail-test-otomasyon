@@ -12,6 +12,7 @@ Kullanım:
 """
 
 import argparse
+import hashlib
 import json
 import logging
 import os
@@ -46,7 +47,8 @@ from verifier import (
 )
 import manual_verify
 import run_history
-from pool import command as pool_command
+from mail_compare import compare
+from pool import command as pool_command, files as sample_files
 from message_templates import (
     get_template,
     get_reply_original,
@@ -60,6 +62,9 @@ from message_templates import (
 # prepare_test_files() tarafından üretilen ek örnek dosyalar — çoklu ek
 # senaryosunun tek dosyayla anlamsızlaşmaması için.
 EXTRA_TEST_FILES = ("test_files/test_data.csv", "test_files/test_notes.txt")
+# Eski sürümün ürettiği, istemcilerin açamadığı PDF ve PNG'nin özetleri: yenisiyle değiştirilir.
+_BROKEN_SAMPLES = {"5c50173519b238ddf795fac118d10c99d05bd1e412b341494ba546f41cd4d068",
+                   "18ed33080443f2e2ca79eecd629e12d4636c9bc83543a4e45cb8dbe53e0b4be7"}
 
 # ------------------------------------------------------------------ #
 #  CSV path resolution
@@ -255,46 +260,12 @@ def prepare_test_files():
     """Yoksa örnek test dosyaları oluşturur."""
     Path("test_files").mkdir(exist_ok=True)
 
-    pdf_path = "test_files/test_document.pdf"
-    if not os.path.exists(pdf_path):
-        # Minimal geçerli PDF
-        pdf_content = b"""%PDF-1.4
-1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
-2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
-3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842]
-  /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
-4 0 obj << /Length 44 >> stream
-BT /F1 12 Tf 100 700 Td (Mail Otomasyon Test Dosyasi) Tj ET
-endstream endobj
-5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
-xref
-0 6
-0000000000 65535 f
-0000000009 00000 n
-0000000058 00000 n
-0000000115 00000 n
-0000000274 00000 n
-0000000369 00000 n
-trailer << /Size 6 /Root 1 0 R >>
-startxref
-441
-%%EOF"""
-        with open(pdf_path, "wb") as f:
-            f.write(pdf_content)
-        logger.debug(f"Test PDF oluşturuldu: {pdf_path}")
-
-    img_path = "test_files/test_image.png"
-    if not os.path.exists(img_path):
-        # 1x1 kırmızı PNG
-        png_bytes = bytes([
-            137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,
-            0,0,0,1,0,0,0,1,8,2,0,0,0,144,119,83,222,0,0,0,
-            12,73,68,65,84,8,215,99,248,207,192,0,0,0,2,0,1,
-            226,33,188,51,0,0,0,0,73,69,78,68,174,66,96,130
-        ])
-        with open(img_path, "wb") as f:
-            f.write(png_bytes)
-        logger.debug(f"Test PNG oluşturuldu: {img_path}")
+    for name, content in (("test_document.pdf", sample_files.pdf("Mail Otomasyon Test Dosyasi")),
+                          ("test_image.png", sample_files.png(320, 120))):
+        path = Path("test_files", name)
+        if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() in _BROKEN_SAMPLES:
+            path.write_bytes(content)
+            logger.debug(f"Örnek dosya oluşturuldu: {path}")
 
     # Çoklu ek senaryosu için farklı MIME tiplerinde küçük dosyalar
     csv_path = "test_files/test_data.csv"
@@ -999,12 +970,15 @@ def _run_scenario(
         logger.info(f"◼ Sonuç: ❌ FAIL | {combo.label} / {scenario_key} | IMAP hatası")
         return result
 
-    # Katalog senaryoları: karar bayt düzeyindeki deterministik karşılaştırmaya
-    # aittir (her koşuda aynı sonuç); LLM yalnızca yorum/öneri katar.
+    # Karar bayt düzeyindeki karşılaştırmaya aittir (her koşuda aynı sonuç); yapay zekâ
+    # yalnızca yorum ve öneri katar. Katalog senaryosu beklentisini kendi yazar,
+    # ötekilerde beklenti gönderilen mesajın kendisidir.
     expect = send_meta.get("expect") if isinstance(send_meta, dict) else None
+    sent_raw = getattr(sender, "last_raw", None)
     det_checks = None
-    if expect and received is not None:
-        det_checks = verify(expect, received.get("raw_bytes") or b"")
+    if received is not None and (expect or isinstance(sent_raw, bytes)):
+        got_raw = received.get("raw_bytes") or b""
+        det_checks = verify(expect, got_raw) if expect else compare(sent_raw, got_raw)
         send_meta["deterministic_checks"] = det_checks
 
     analysis = analyzer.analyze(

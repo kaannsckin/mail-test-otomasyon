@@ -938,12 +938,9 @@ def group_of(scenario_key: str) -> str:
 
 def catalog() -> list:
     """Arayüz için: tüm senaryolar (anahtar, etiket, grup)."""
-    items = [{"key": k, "label": v, "group": _LEGACY_GROUP,
-              "group_label": GROUP_LABELS[_LEGACY_GROUP], "deterministic": False}
+    items = [{"key": k, "label": v, "group": _LEGACY_GROUP, "group_label": GROUP_LABELS[_LEGACY_GROUP]}
              for k, v in LEGACY_SCENARIOS.items()]
-    items += [{"key": s.key, "label": s.label, "group": s.group,
-               "group_label": GROUP_LABELS[s.group], "deterministic": True}
-              for s in _SPECS]
+    items += [{"key": s.key, "label": s.label, "group": s.group, "group_label": GROUP_LABELS[s.group]} for s in _SPECS]
     return items
 
 
@@ -990,8 +987,4 @@ def llm_check_prompt(scenario_key: str) -> str:
     if not spec:
         return ""
     lines = "\n".join(f"{i}. {step}" for i, step in enumerate(spec.steps[1:], start=1))
-    return ("\nKontrol edilecekler:\n" + lines +
-            "\n\nNot: Bayt düzeyindeki karşılaştırmalar (gövde metni, ek özeti, başlık "
-            "eşitliği) ayrıca deterministik olarak yapılmıştır; sonuçları 'Gönderim "
-            "Metadata' altındaki deterministic_checks alanındadır. Onlarla çelişme; "
-            "yalnızca orada görünmeyen protokol/yapı sorunlarını ek olarak raporla.\n")
+    return "\nKontrol edilecekler:\n" + lines + "\n"
