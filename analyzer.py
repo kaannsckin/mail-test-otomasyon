@@ -1,21 +1,29 @@
 """
-analyzer.py — LLM (Claude API veya Google Gemini) ile MIME içeriğini analiz eder.
+analyzer.py — Yapay zekâ ile MIME içeriğini yorumlar (karar kesin kontrollere aittir).
 Her senaryo tipi için özelleştirilmiş prompt'lar kullanır.
 
-Provider seçimi config.yaml'daki ``analysis.provider`` alanı ile yapılır:
-  claude (varsayılan) → anthropic SDK, ``anthropic.api_key`` / ``anthropic.model``
-  gemini              → Google Generative Language REST API,
-                        ``gemini.api_key`` / ``gemini.model``
+Sağlayıcı config.yaml'daki ``analysis.provider`` alanı ile seçilir:
+  none    → yapay zekâ kullanılmaz
+  local   → yerel ya da kurum içi OpenAI uyumlu sunucu (Ollama, LM Studio, vLLM, ağ
+            geçidi): ``local_ai`` bölümü, bkz. local_ai.py
+  claude  → anthropic SDK, ``anthropic.api_key`` / ``anthropic.model``
+  gemini  → Google Generative Language REST API, ``gemini.api_key`` / ``gemini.model``
+Hiç seçilmemişse Claude anahtarı varsa claude, yoksa none.
 """
 
 import json
 import logging
 import os
 import re
+import time
 from typing import Optional
 
 import anthropic
 import httpx  # Gemini REST çağrısı için (requirements.txt'te açıkça listeli)
+
+import local_ai
+from ai_provider import AI_FAILURE, provider_of, section_of
+from local_ai import LocalAiError
 
 logger = logging.getLogger(__name__)
 
@@ -102,10 +110,11 @@ def _dumps(value) -> str:
 
 # Kesin kontroller yapılmışsa prompt'a eklenir: kararı onlar verir.
 _DECIDED_NOTE = """
-Not: Bayt düzeyindeki karşılaştırmalar (gövde metni, ek özeti, başlık eşitliği) ayrıca
-kesin olarak yapılmıştır; sonuçları 'Gönderim Metadata' altındaki deterministic_checks
-alanındadır. Onlarla çelişme; yalnızca orada görünmeyen protokol/yapı sorunlarını ek
-olarak raporla.
+
+Not: Bayt düzeyindeki karşılaştırmalar (gövde metni, ek özeti, başlık eşitliği) kesin olarak yapıldı;
+sonuçları 'Gönderim Metadata' altındaki deterministic_checks alanındadır ve raporda zaten görünür.
+Onları checks listesinde tekrarlama ve onlarla çelişme; yalnızca yukarıdaki kontrol noktalarını
+değerlendir ve orada görünmeyen protokol/yapı sorunlarını ekle.
 """
 
 
@@ -124,8 +133,27 @@ def _failure(summary: str, issue: str, check_name: str = "Analiz") -> dict:
     }
 
 
+def make_analyzer(config: dict, timeout: Optional[float] = None):
+    """Config'e göre çözümleyici. Eksik ayar hata vermez: koşu yorumsuz sürer, nedeni yazılır."""
+    provider = provider_of(config)
+    if provider == "none":
+        return NullAnalyzer()
+    section = section_of(config, provider)
+    return MailAnalyzer(api_key=section.get("api_key") or "", model=section.get("model") or None, provider=provider,
+                        effort=section.get("effort") or None, connection=section, timeout=timeout)
+
+
+def check_connection(config: dict) -> dict:
+    """Seçili sağlayıcıya kısa bir deneme isteği (arayüzdeki test ve --dry-run)."""
+    provider = provider_of(config)
+    if provider == "none":
+        return {"ok": False, "error": "Yapay zekâ kapalı."}
+    # Yerel model ilk istekte belleğe yüklenir; bulut servisleri hemen yanıt verir.
+    return make_analyzer(config, timeout=120 if provider == "local" else 30).ping()
+
+
 class NullAnalyzer:
-    """``analysis.provider: none`` — LLM çağrısı yapılmaz.
+    """``analysis.provider: none`` — yapay zekâ çağrılmaz.
 
     Karar zaten kesin kontrollere aittir (verifier.py, mail_compare.py); burada
     yalnızca teslim söylenir. Dış API'ye çıkışı olmayan (kapalı ağ) kurulumlar için.
@@ -156,23 +184,35 @@ class NullAnalyzer:
 
 
 class MailAnalyzer:
-    def __init__(self, api_key: str, model: Optional[str] = None,
-                 provider: str = "claude", effort: Optional[str] = None):
+    def __init__(self, api_key: str = "", model: Optional[str] = None,
+                 provider: str = "claude", effort: Optional[str] = None,
+                 connection: Optional[dict] = None, timeout: Optional[float] = None):
+        """``connection``: config'in ``local_ai`` bölümü (yalnızca provider=local).
+        ``timeout``: tek isteğin süre sınırı; verilmezse sağlayıcınınki."""
         self.provider = (provider or "claude").lower().strip()
-        if self.provider not in ("claude", "gemini"):
+        if self.provider not in ("claude", "gemini", "local"):
             raise ValueError(
-                f"Bilinmeyen provider: {provider}. 'claude' veya 'gemini' kullanın."
+                f"Bilinmeyen provider: {provider}. 'claude', 'gemini' ya da 'local' kullanın."
             )
         self.api_key = str(api_key or "")
         self.effort = (effort or DEFAULT_EFFORT).lower().strip()
+        self.timeout = timeout
         # Yapılandırılmış çıktı / fallback / effort'u desteklemeyen eski bir
         # model seçilmişse ilk 400'den sonra sade isteğe geçilir (yapışkan).
         self._enhanced = True
         self._consecutive_unavailable = 0
         self._circuit_reason: Optional[str] = None
-        if self.provider == "gemini":
+        self.last_error = ""
+        self.client = None
+        if self.provider == "local":
+            self.model = str(model or "").strip()
+            try:
+                self.connection = local_ai.Connection.from_config(connection)
+                self.connection.require_model()
+            except LocalAiError as e:
+                self._open_circuit(str(e))
+        elif self.provider == "gemini":
             self.model = resolve_gemini_model(model)
-            self.client = None
             if not self.api_key.strip():
                 self._open_circuit("Gemini API key tanımlı değil — Konfigürasyon → gemini.api_key.")
         else:
@@ -186,7 +226,7 @@ class MailAnalyzer:
             # bir kez yeniden dener; senaryo başına en kötü durum ~3 dk.
             # Key hiç yoksa SDK kurucu hata atar; devre zaten açık, istemci kullanılmaz.
             client_key = key if (key or os.environ.get("ANTHROPIC_API_KEY")) else "tanımsız"
-            self.client = anthropic.Anthropic(api_key=client_key, max_retries=1, timeout=90.0)
+            self.client = anthropic.Anthropic(api_key=client_key, max_retries=1, timeout=timeout or 90.0)
 
     def analyze(self, scenario_type: str, send_meta: dict,
                 received_msg: Optional[dict], combination: dict) -> dict:
@@ -205,15 +245,32 @@ class MailAnalyzer:
 
         if self._circuit_reason:
             return _failure(
-                f"LLM analizi yapılmadı: {self._circuit_reason}",
-                self._circuit_reason, check_name="LLM Analizi")
+                f"Yapay zekâ yorumu yapılmadı: {self._circuit_reason}",
+                self._circuit_reason, check_name=AI_FAILURE)
 
         prompt = self._build_prompt(scenario_type, send_meta, received_msg, combination)
-        if self.provider == "gemini":
-            response = self._call_gemini(prompt)
-        else:
-            response = self._call_claude(prompt)
-        return self._parse_response(response, scenario_type)
+        return self._parse_response(self._call(prompt), scenario_type)
+
+    def _call(self, prompt: str) -> str:
+        return {"gemini": self._call_gemini, "local": self._call_local}.get(self.provider, self._call_claude)(prompt)
+
+    def ping(self) -> dict:
+        """Kısa bir deneme isteği: {"ok": True, "model", "seconds", "reply"} ya da {"ok": False, "error"}."""
+        if self._circuit_reason:
+            return {"ok": False, "error": self._circuit_reason}
+        self._enhanced = False                          # karar şeması değil düz yanıt istenir
+        started = time.monotonic()
+        reply = self._call('Bağlantı testi: yalnızca "tamam" yaz.')
+        self._enhanced = True
+        if self.last_error:
+            return {"ok": False, "error": self.last_error}
+        return {"ok": True, "model": self.model, "seconds": round(time.monotonic() - started, 1),
+                "reply": " ".join(reply.strip(' "\n').split())[:160]}
+
+    def _failed(self, summary: str, detail: str) -> str:
+        """Yanıt alınamadı: koşu sürsün diye karar biçiminde döner, ping() nedenini last_error'dan okur."""
+        self.last_error = summary
+        return json.dumps(_failure(summary, detail, check_name=AI_FAILURE))
 
     # ------------------------------------------------------------------ #
     #  Prompt Builder
@@ -246,12 +303,10 @@ Kontrol edilecekler:
 5. Mesaj boyutu mantıklı mı? (çok küçük = içerik kaybolmuş olabilir)
 """,
             "attachment": f"""
-Gönderilen ek bilgisi: {send_meta_str}
-
 Kontrol edilecekler:
 1. Eklenti mesajda var mı? (attachments listesi boş olmamalı)
 2. Eklenti dosya adı korunmuş mu? (orijinal: {send_meta.get('attachment_name', '?')})
-3. Eklenti boyutu korunmuş mu? (orijinal: {send_meta.get('attachment_size', '?')} byte)
+3. Eklenti boyutu dosya türü için anlamlı mı? (0 bayt ya da çok küçük olmamalı)
 4. MIME type doğru mu? (application/pdf, image/png vb.)
 5. Content-Transfer-Encoding base64 mı? (büyük dosyalar için beklenen)
 """,
@@ -392,22 +447,14 @@ Kontrol edilecekler:
 ## Kontrol Noktaları
 {checks}
 
-## Yanıt Formatı
-Aşağıdaki JSON formatında yanıt ver, başka hiçbir şey yazma:
-
-{{
-  "passed": true/false,
-  "confidence": "HIGH/MEDIUM/LOW",
-  "checks": [
-    {{"name": "Kontrol adı", "passed": true/false, "detail": "Kısa açıklama"}},
-    ...
-  ],
-  "summary": "Genel sonuç özeti (1-2 cümle)",
-  "issues": ["varsa bulunan sorunlar listesi"],
-  "recommendations": ["varsa öneri listesi"]
-}}
-
-Sadece JSON döndür, markdown veya açıklama ekleme."""
+## Yanıt
+Türkçe yaz. Yalnızca şu alanları olan tek bir JSON nesnesi ver; markdown ya da başka açıklama ekleme.
+- passed (true ya da false): genel sonuç
+- confidence: HIGH, MEDIUM ya da LOW
+- checks: her kontrol noktası için bir nesne. name: o noktanın birkaç kelimelik adı; passed: true ya da false; detail: kısa gerekçe
+- summary: bir iki cümlelik genel değerlendirme
+- issues: bulunan sorunların listesi, sorun yoksa boş liste
+- recommendations: önerilerin listesi, öneri yoksa boş liste"""
 
     # ------------------------------------------------------------------ #
     #  Claude API çağrısı
@@ -415,7 +462,7 @@ Sadece JSON döndür, markdown veya açıklama ekleme."""
     def _open_circuit(self, reason: str) -> None:
         if not self._circuit_reason:
             self._circuit_reason = reason
-            logger.error(f"LLM devre dışı — kalan senaryolar analiz edilmeyecek: {reason}")
+            logger.error(f"Yapay zekâ devre dışı, bundan sonraki sonuçlar yorumsuz: {reason}")
 
     def _note_unavailable(self, reason: str) -> None:
         self._consecutive_unavailable += 1
@@ -465,16 +512,12 @@ Sadece JSON döndür, markdown veya açıklama ekleme."""
 
             self._consecutive_unavailable = 0
             if response.stop_reason == "refusal":
-                return json.dumps(_failure(
-                    "Claude analizi reddetti (refusal).", "stop_reason=refusal",
-                    check_name="LLM Analizi"))
+                return self._failed("Claude analizi reddetti (refusal).", "stop_reason=refusal")
             text = next((b.text for b in response.content
                          if getattr(b, "type", None) == "text"), "")
             if response.stop_reason == "max_tokens":
                 logger.error("Claude yanıtı max_tokens sınırında kesildi.")
-                return json.dumps(_failure(
-                    "Analiz yanıtı token sınırında kesildi.", "stop_reason=max_tokens",
-                    check_name="LLM Analizi"))
+                return self._failed("Analiz yanıtı token sınırında kesildi.", "stop_reason=max_tokens")
             return text
         except anthropic.AuthenticationError as e:
             error_msg = "API key geçersiz — Konfigürasyon sayfasından güncelleyin."
@@ -506,8 +549,36 @@ Sadece JSON döndür, markdown veya açıklama ekleme."""
             exc = e
 
         logger.error(f"Claude API hatası: {exc}")
-        return json.dumps(_failure(f"Claude API erişim hatası: {error_msg}", str(exc),
-                                   check_name="LLM Analizi"))
+        return self._failed(f"Claude API erişim hatası: {error_msg}", str(exc))
+
+    # ------------------------------------------------------------------ #
+    #  Yerel / kurum içi yapay zekâ (OpenAI uyumlu)
+    # ------------------------------------------------------------------ #
+    def _call_local(self, prompt: str) -> str:
+        try:
+            text = self._local_answer(prompt)
+        except LocalAiError as e:
+            if e.permanent:
+                self._open_circuit(str(e))              # sonraki her istek de aynı sonucu verir
+            else:
+                self._note_unavailable(str(e))
+            logger.error(f"Yerel yapay zekâ hatası: {e}")
+            return self._failed(f"Yerel yapay zekâ: {e}", str(e))
+        self._consecutive_unavailable = 0
+        return text
+
+    def _local_answer(self, prompt: str) -> str:
+        if self._enhanced:
+            try:
+                return local_ai.chat(self.connection, prompt, schema=VERDICT_SCHEMA, timeout=self.timeout)
+            except LocalAiError as e:
+                if e.status not in (400, 422, 500, 501):
+                    raise
+                # Sunucu JSON şemasını desteklemiyor olabilir.
+                logger.warning(f"Yapay zekâ sunucusu isteği geri çevirdi, sade istekle deneniyor: {e}")
+        text = local_ai.chat(self.connection, prompt, timeout=self.timeout)
+        self._enhanced = False                          # sade istek çalıştı: koşunun kalanı da böyle
+        return text
 
     # ------------------------------------------------------------------ #
     #  Gemini API çağrısı (REST)
@@ -527,7 +598,7 @@ Sadece JSON döndür, markdown veya açıklama ekleme."""
                 url,
                 headers={"x-goog-api-key": self.api_key},  # key URL'de/loglarda görünmesin
                 json=payload,
-                timeout=60.0,
+                timeout=self.timeout or 60.0,
             )
             resp.raise_for_status()
             text = self._gemini_text(resp.json())
@@ -567,8 +638,7 @@ Sadece JSON döndür, markdown veya açıklama ekleme."""
             detail = f"{type(e).__name__}: {e}"
 
         logger.error(f"Gemini API hatası: {error_msg} ({detail})")
-        return json.dumps(_failure(f"Gemini API erişim hatası: {error_msg}", detail,
-                                   check_name="LLM Analizi"))
+        return self._failed(f"Gemini API erişim hatası: {error_msg}", detail)
 
     @staticmethod
     def _gemini_text(data) -> str:
@@ -668,10 +738,10 @@ Sadece JSON döndür, markdown veya açıklama ekleme."""
         failed_checks = [c["name"] for c in checks if not c["passed"]]
         if passed and failed_checks:
             passed = False
-            notes.append("LLM genel sonucu PASS dedi ama başarısız kontrol var: "
+            notes.append("Yapay zekâ genel sonuca PASS dedi ama başarısız kontrol var: "
                          + ", ".join(failed_checks))
         elif passed and not checks:
-            notes.append("LLM PASS dedi ama hiçbir kontrol sonucu döndürmedi")
+            notes.append("Yapay zekâ PASS dedi ama hiçbir kontrol sonucu döndürmedi")
 
         issues = _str_list(data.get("issues")) + notes
         if notes:
@@ -689,12 +759,12 @@ Sadece JSON döndür, markdown veya açıklama ekleme."""
         try:
             data = self._extract_json(response)
         except ValueError:
-            logger.error(f"LLM yanıtı parse edilemedi: {str(response)[:200]}")
+            logger.error(f"Yapay zekâ yanıtı okunamadı: {str(response)[:200]}")
             return {
                 "passed": False,
                 "confidence": "LOW",
                 "checks": [{"name": "Parse Hatası", "passed": False,
-                             "detail": "LLM yanıtı JSON olarak okunamadı"}],
+                             "detail": "Yapay zekâ yanıtı JSON olarak okunamadı"}],
                 "summary": "Analiz yanıtı işlenemedi.",
                 "issues": ["JSON parse hatası"],
                 "recommendations": [],

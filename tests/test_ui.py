@@ -31,6 +31,7 @@ sync_playwright = pytest.importorskip(
 ).sync_playwright
 
 import app as app_mod
+from tests.test_local_ai import FakeAi
 
 
 # ── Tarayıcı bulma ───────────────────────────────────────────────────
@@ -77,6 +78,13 @@ def live_server():
     yield f"http://127.0.0.1:{port}"
     srv.shutdown()
     thread.join(timeout=5)
+
+
+@pytest.fixture
+def local_ai_server():
+    server = FakeAi()
+    yield server
+    server.close()
 
 
 def _open(browser, url):
@@ -189,6 +197,7 @@ class TestSecretHandling:
     def test_localstorage_never_stores_secrets(self, ui, tmp_path):
         ui.click('.nav-item[data-page="config"]')
         ui.fill("#ems_password", "yeni-sifre-123")
+        ui.select_option("#analysis_provider", "claude")
         ui.fill("#anthropic_api_key", "sk-ant-yeni")
         # TOTP alanı Güvenlik sekmesinde ve koşullu görünür — değeri doğrudan
         # atıyoruz; test edilen şey lsSave'in secret'ı ayıklaması.
@@ -292,7 +301,7 @@ class TestAnalysisProviderUi:
 
     def test_select_gemini_and_save(self, ui, tmp_path):
         ui.click('.nav-item[data-page="config"]')
-        assert not ui.is_visible("#gemini_api_key"), "Claude seçiliyken Gemini alanı gizli"
+        assert not ui.is_visible("#gemini_api_key")
         ui.select_option("#analysis_provider", "gemini")
         assert ui.is_visible("#gemini_api_key") and ui.is_visible("#gemini_model")
         assert ui.input_value("#gemini_model") == "gemini-flash-latest"
@@ -319,12 +328,73 @@ class TestAnalysisProviderUi:
         assert page.is_visible("#gemini_api_key")
         context.close()
 
-    def test_switch_back_to_claude_hides_gemini(self, ui):
+    def test_only_the_selected_provider_is_shown(self, ui):
         ui.click('.nav-item[data-page="config"]')
-        ui.select_option("#analysis_provider", "gemini")
-        ui.select_option("#analysis_provider", "claude")
-        assert not ui.is_visible("#gemini_api_key")
-        assert ui.evaluate("getComputedStyle(document.getElementById('claude_card')).opacity") == "1"
+        fields = {"local": "#local_ai_base_url", "claude": "#anthropic_api_key", "gemini": "#gemini_api_key"}
+        assert ui.input_value("#analysis_provider") == "none" and not ui.is_visible("#ai_test")
+        for provider, field in fields.items():
+            ui.select_option("#analysis_provider", provider)
+            assert [ui.is_visible(f) for f in fields.values()] == [f == field for f in fields.values()]
+            assert ui.is_visible("#ai_test")
+
+    def test_local_ai_list_test_and_save(self, ui, local_ai_server, tmp_path):
+        ui.click('.nav-item[data-page="config"]')
+        ui.select_option("#analysis_provider", "local")
+        ui.fill("#local_ai_base_url", local_ai_server.url.removeprefix("http://").removesuffix("/v1"))
+        ui.click("#local_ai_list")
+        ui.click("#local_ai_models >> text=qwen3:8b")
+        assert ui.input_value("#local_ai_model") == "qwen3:8b"
+        ui.fill("#local_ai_api_key", "gizli-anahtar")
+        ui.click("#ai_test")
+        ui.wait_for_selector("#ai_test_result:has-text('“tamam”')")
+        assert local_ai_server.last["headers"]["Authorization"] == "Bearer gizli-anahtar"
+        assert not (tmp_path / "config.yaml").exists(), "test kaydetmeden yapılır"
+
+        ui.click("text=Gelişmiş")
+        ui.fill("#local_ai_temperature", "0,2")
+        ui.fill("#local_ai_max_tokens", "900")
+        ui.click("text=💾 Kaydet")
+        ui.wait_for_selector(".toast.ok")
+        saved = yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))
+        assert saved["analysis"] == {"provider": "local"}
+        assert saved["local_ai"]["base_url"] == local_ai_server.url and saved["local_ai"]["api_key"] == "gizli-anahtar"
+        assert (saved["local_ai"]["temperature"], saved["local_ai"]["max_tokens"]) == ("0,2", 900)
+        assert "gizli-anahtar" not in (ui.evaluate("localStorage.getItem('mail_otomasyon_config')") or "")
+
+        ui.reload()
+        ui.click('.nav-item[data-page="config"]')
+        ui.wait_for_function("document.getElementById('local_ai_model').value === 'qwen3:8b'")
+        assert ui.input_value("#analysis_provider") == "local"
+        assert set(ui.input_value("#local_ai_api_key")) == {"•"}
+
+    def test_local_ai_error_is_shown_in_the_card(self, ui, local_ai_server):
+        local_ai_server.reply = lambda body: (401, {"error": {"message": "invalid api key"}})
+        ui.click('.nav-item[data-page="config"]')
+        ui.select_option("#analysis_provider", "local")
+        ui.click("#ai_test")
+        ui.wait_for_selector("#ai_test_result:has-text('adresini yazın')")
+        ui.fill("#local_ai_base_url", local_ai_server.url)
+        ui.fill("#local_ai_model", "m")
+        ui.click("#ai_test")
+        ui.wait_for_selector("#ai_test_result:has-text('API anahtarı istiyor')")
+        assert ui.is_enabled("#ai_test") and "test et" in ui.inner_text("#ai_test")
+        local_ai_server.models = []
+        ui.click("#local_ai_list")
+        ui.wait_for_selector("#ai_test_result:has-text('yüklü model yok')")
+
+    @pytest.mark.parametrize("provider", ["none", "local", "gemini", "claude"])
+    def test_saving_the_form_keeps_the_provider(self, browser, live_server, tmp_path, monkeypatch, provider):
+        """Eski: 'none' seçiliyken formu kaydetmek sağlayıcıyı Claude yapıyordu."""
+        _write_config(tmp_path, {"analysis": {"provider": provider}, "anthropic": {"api_key": "sk"}})
+        monkeypatch.setattr(app_mod, "CONFIG_PATH", tmp_path / "config.yaml")
+        context, page = _open(browser, live_server)
+        page.click('.nav-item[data-page="config"]')
+        page.wait_for_function("document.getElementById('anthropic_api_key').value !== ''")
+        page.click("text=💾 Kaydet")
+        page.wait_for_selector(".toast.ok")
+        context.close()
+        saved = yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))
+        assert saved["analysis"]["provider"] == provider and saved["anthropic"]["api_key"] == "sk"
 
 
 # ═══════════════════════════════════════════════════════════════════

@@ -29,6 +29,7 @@ from email.utils import formatdate, getaddresses, parsedate_to_datetime
 from typing import Callable, Optional
 
 import mime_safe
+from ai_provider import provider_of, section_of
 from imap_folders import Quoted, tokenize, utf7_decode, utf7_encode
 from sandbox_faults import FAULTS, FaultSet, boundary_of, parse_fault_arg, split_message, split_multipart
 
@@ -1288,10 +1289,9 @@ def sandbox_config(ports: dict, base: Optional[dict] = None, wait_seconds: int =
     for section in ("anthropic", "gemini", "local_ai", "logging"):
         if isinstance(base.get(section), dict):
             out[section] = dict(base[section])
-    provider = str((base.get("analysis") or {}).get("provider") or "claude").lower()
-    has_key = bool((base.get({"claude": "anthropic", "gemini": "gemini"}.get(provider, "")) or {})
-                   .get("api_key")) or provider == "local"
-    out["analysis"] = {**(base.get("analysis") or {}), "provider": provider if has_key else "none"}
+    provider = provider_of(base)
+    ready = provider == "local" or bool(section_of(out, provider).get("api_key"))
+    out["analysis"] = {"provider": provider if ready else "none"}
     out["test"] = {**(base.get("test") or {}), "environment": "deneme", "wait_seconds": 0,
                    "max_retries": max(1, int(wait_seconds)) + 1, "retry_interval": 1,
                    "pause_seconds": 0}

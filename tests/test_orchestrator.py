@@ -657,7 +657,7 @@ class TestMainCli:
 
     def test_single_combo_runs_all_scenarios(self, cli_env):
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch.object(main_mod, "run_scenario") as rs, \
              patch("run_output.generate_html_report"), \
              patch("run_output.generate_csv_results"):
@@ -667,7 +667,7 @@ class TestMainCli:
 
     def test_scenario_filter_limits_run(self, cli_env):
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch.object(main_mod, "run_scenario") as rs, \
              patch("run_output.generate_html_report"), \
              patch("run_output.generate_csv_results"):
@@ -678,7 +678,7 @@ class TestMainCli:
 
     def test_reports_generated_with_results(self, cli_env):
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch.object(main_mod, "run_scenario") as rs, \
              patch("run_output.generate_html_report") as html, \
              patch("run_output.generate_csv_results") as csvr:
@@ -697,7 +697,7 @@ class TestMainCli:
             return {"analysis": {"passed": True}}
 
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", side_effect=flaky), \
              patch("run_output.generate_html_report") as html, \
              patch("run_output.generate_csv_results"), \
@@ -719,7 +719,7 @@ class TestMainCli:
         del cfg["gmail"]
         cli_env.write_text(yaml.dump(cfg, allow_unicode=True), encoding="utf-8")
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch.object(main_mod, "run_scenario") as rs, \
              patch("run_output.generate_html_report") as html, \
              patch("run_output.generate_csv_results") as csv_out, \
@@ -740,7 +740,7 @@ class TestMainCli:
         del cfg["gmail"]
         cli_env.write_text(yaml.dump(cfg, allow_unicode=True), encoding="utf-8")
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch("run_output.generate_html_report") as html, \
              patch("run_output.generate_csv_results"), \
              pytest.raises(SystemExit) as exc:
@@ -756,7 +756,7 @@ class TestMainCli:
         del cfg["gmail"]
         cli_env.write_text(yaml.dump(cfg, allow_unicode=True), encoding="utf-8")
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", return_value={"analysis": {"passed": True}}), \
              patch("run_output.generate_html_report") as html, \
              patch("run_output.generate_csv_results"), \
@@ -772,7 +772,7 @@ class TestMainCli:
     def test_no_results_skips_reporting(self, cli_env, caplog):
         # Hiç senaryo seçilmediğinde (filtre kombinasyonla eşleşmedi) rapor yazılmaz.
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch("run_output.generate_html_report") as html, \
              caplog.at_level("WARNING"), pytest.raises(SystemExit) as exc:
             _run_cli(["--config", str(cli_env), "--combo", "0", "--scenario", "olmayan_senaryo"])
@@ -789,7 +789,7 @@ class TestMainCli:
         )
         assert len(results) == 11
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", side_effect=results), \
              patch("run_output.generate_html_report"), \
              patch("run_output.generate_csv_results"), \
@@ -805,13 +805,13 @@ class TestAnalyzerProviderSelection:
 
     def test_claude_is_default(self, cli_env):
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer") as MA, \
+             patch("analyzer.MailAnalyzer") as MA, \
              patch.object(main_mod, "run_scenario", return_value={"analysis": {"passed": True}}), \
              patch("run_output.generate_html_report"), \
              patch("run_output.generate_csv_results"):
             _run_cli(["--config", str(cli_env), "--combo", "0", "--scenario", "plain_text"])
         assert MA.call_args.kwargs["api_key"] == "sk-ant-test"
-        assert "provider" not in MA.call_args.kwargs
+        assert MA.call_args.kwargs["provider"] == "claude"
 
     def test_gemini_selected_by_config(self, cli_env):
         cfg = yaml.safe_load(cli_env.read_text(encoding="utf-8"))
@@ -819,7 +819,7 @@ class TestAnalyzerProviderSelection:
         cfg["gemini"] = {"api_key": "gem-key", "model": "gemini-2.0-flash"}
         cli_env.write_text(yaml.dump(cfg, allow_unicode=True), encoding="utf-8")
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer") as MA, \
+             patch("analyzer.MailAnalyzer") as MA, \
              patch.object(main_mod, "run_scenario", return_value={"analysis": {"passed": True}}), \
              patch("run_output.generate_html_report"), \
              patch("run_output.generate_csv_results"):
@@ -833,7 +833,7 @@ class TestAnalyzerProviderSelection:
         cfg["gemini"] = {"api_key": "g", "model": ""}
         cli_env.write_text(yaml.dump(cfg, allow_unicode=True), encoding="utf-8")
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer") as MA, \
+             patch("analyzer.MailAnalyzer") as MA, \
              patch.object(main_mod, "run_scenario", return_value={"analysis": {"passed": True}}), \
              patch("run_output.generate_html_report"), \
              patch("run_output.generate_csv_results"):
@@ -894,7 +894,7 @@ class TestCrashRegressions:
                     "auth_failed_server": combo.sender_server}
 
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", side_effect=rs), \
              patch("run_output.generate_html_report") as html, \
              patch("run_output.generate_csv_results"), \
@@ -911,7 +911,7 @@ class TestCrashRegressions:
         # Eski: Ctrl-C / arayüzden Durdur → o ana kadarki tüm sonuçlar kayboluyordu
         seq = [{"analysis": {"passed": True}}, {"analysis": {"passed": True}}, KeyboardInterrupt()]
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", side_effect=seq), \
              patch("run_output.generate_html_report") as html, \
              patch("run_output.generate_csv_results") as csvr, \
@@ -922,7 +922,7 @@ class TestCrashRegressions:
 
     def test_report_failure_does_not_lose_csv(self, cli_env):
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", return_value={"analysis": {"passed": True}}), \
              patch("run_output.generate_html_report", side_effect=TypeError("bozuk")), \
              patch("run_output.generate_csv_results") as csvr, \
@@ -940,7 +940,7 @@ class TestCrashRegressions:
             return {"analysis": {"passed": True}}
 
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", side_effect=rs), \
              patch("run_output.generate_html_report"), \
              patch("run_output.generate_csv_results"):

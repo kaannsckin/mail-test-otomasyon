@@ -91,8 +91,8 @@ class TestDiff:
             ("[Kesin] POP3 kanalı: teslim", "bozuldu")]
 
     def test_llm_checks_are_ignored_and_detail_noise_on_hard_checks_too(self):
-        before = [_check("[LLM] Başlık", True), _check("[Kesin] Gövde metni", detail="1200 karakter")]
-        after = [_check("[LLM] Üstbilgi", False), _check("[Kesin] Gövde metni", detail="1201 karakter")]
+        before = [_check("[Yapay zekâ] Başlık", True), _check("[Kesin] Gövde metni", detail="1200 karakter")]
+        after = [_check("[Yapay zekâ] Üstbilgi", False), _check("[Kesin] Gövde metni", detail="1201 karakter")]
         diff = run_history.diff_runs(_run([_result("a", True, before)]),
                                      _run([_result("a", True, after)]))
         assert diff["identical"]

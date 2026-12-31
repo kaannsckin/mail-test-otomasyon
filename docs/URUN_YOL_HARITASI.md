@@ -13,7 +13,7 @@ Bu belge bir tartışma taslağıdır; fazların sırası değişebilir.
   POP3 + SMTP, bir kısmı IMAP.
 - **Cihaz:** iPad Pro var (manuel doğrulama için yeterli); Mac yok → iOS
   cihaz otomasyonu (L3) kapsam dışı.
-- **LLM:** hem LLM'li hem LLM'siz kip sunulur.
+- **Yapay zekâ:** isteğe bağlı; yerel model, Claude ya da Gemini. Karar her zaman kesin kontrollerdedir.
 - **Hedef:** kurum içi kullanım → çok kiracılı yapı, lisanslama, EN arayüz plandan çıktı.
 - **Kombinasyonlar:** 18 satırlık CSV yerine test planı (yol · istemci · kademe ·
   etki) — uygulandı, bkz. README → Test Planı. Gmail ve Outlook/O365 dış
@@ -58,7 +58,7 @@ sürümü, cihaz ilkesi akışı, Z-Push'ın MIME ve HTML gövdeyi döndürme bi
 | --- | --- | --- |
 | Sunucu → sunucu taşıma (SMTP ile gönder, IMAP ile oku) | ✅ Otomatik | Mesajın MIME yapısı, başlıkları, ekleri sunucu çiftinden geçince bozuluyor mu |
 | Bayt düzeyinde doğrulama | ✅ 15 katalog senaryosu | Gövde metni, ek SHA-256, başlık eşitliği — her koşuda aynı sonuç |
-| LLM yorumu | ✅ 26 senaryonun tamamı | İlk 11 senaryoda **tek** karar kaynağı (tekrarlanabilir değil) |
+| Yapay zekâ yorumu | ✅ 26 senaryonun tamamı | Yerel model, Claude ya da Gemini; karar vermez, yorum ve öneri ekler |
 | Alıcı **istemcinin** gösterimi (iOS Mail, Outlook…) | 👁 Yalnızca manuel | Manuel Doğrulama sihirbazı; otomasyon ekranı göremez |
 | Gönderen **istemcinin** ürettiği MIME | ❌ | Mesajı Python kurar; iOS Mail / Gmail Android'in gerçek çıktısı test edilmez |
 
@@ -114,7 +114,7 @@ kazanır; istemci güncellenince örnek yenilenir ve farkı görülür.
 Hedef: iki koşu arasındaki farkı gösterebilmek.
 
 - [x] İlk 11 senaryo da kesin doğrulanır (gelen mesaj gönderilenle karşılaştırılır);
-      LLM her yerde danışman
+      yapay zekâ her yerde danışman
 - [x] **Koşu geçmişi**: her koşu `reports/runs/<kimlik>/` altında kalıcı
 - [x] **Kanıt paketi**: gönderilen ve alınan ham `.eml`, SHA-256 özetleri,
       manifest (araç sürümü, test planı özeti, sunucu EHLO yanıtı,
@@ -157,7 +157,7 @@ Hedef: iki koşu arasındaki farkı gösterebilmek.
 - [ ] Paketleme: sürümlü Docker imajı, `pipx` kurulumu, `--version`, CHANGELOG, sürüm notları
 - [ ] Zamanlanmış koşular + bildirim (e-posta / webhook); CI için JUnit XML çıktısı
 - [ ] Çok kullanıcı: roller, manuel onayda "kim, ne zaman" denetim izi
-- [ ] Kapalı ağ: LLM'siz kip (**var**), yerel LLM seçeneği, arayüzde dış
+- [ ] Kapalı ağ: yapay zekâsız kip (**var**), yerel yapay zekâ (**var**), arayüzde dış
       kaynak (web fontu) bağımlılığını kaldırma
 - [ ] Arayüz/kod bakımı: tek dosyalık `app.py` ve `index.html`'in bölünmesi;
       uygulama içi kılavuzun güncellenmesi (hâlâ "5 senaryo" yazıyor); TR/EN arayüz

@@ -73,7 +73,9 @@ print(f"📁 Veri dizini: {DATA_DIR}")
 # main.py alt süreci ve MFA köprüsü aynı veri dizinini kullansın
 # (çözümlenmiş değer: DATA_DIR yazılamadığı için /tmp'ye düşülmüş olabilir).
 os.environ["DATA_DIR"] = str(DATA_DIR)
+from ai_provider import provider_of  # noqa: E402
 from auth_manager import mfa_manager, generate_totp, totp_remaining_seconds  # noqa: E402
+import local_ai  # noqa: E402
 import manual_verify  # noqa: E402
 import run_history  # noqa: E402
 import sandbox_api  # noqa: E402
@@ -297,7 +299,7 @@ TEST_CONNECTION_DEADLINE = 45.0
 LOG_POLL_MAX_LINES = 2000         # /api/run/logs yanıtı başına en fazla satır   # sn — bağlantı testinin toplam süre sınırı
 SERVER_KEYS = ("ems", "gmail", "outlook")
 # Sunucu bölümleri dışındaki gizli alanlar.
-SECTION_SECRETS = {"anthropic": ("api_key",), "gemini": ("api_key",),
+SECTION_SECRETS = {"anthropic": ("api_key",), "gemini": ("api_key",), "local_ai": ("api_key",),
                    "pool": ("second_password", "third_password", "twin_password")}
 
 
@@ -459,6 +461,11 @@ def _mask_secrets(data: dict) -> dict:
                 data[section][key] = SECRET_MASK
     return data
 
+def _browser_config(data: dict) -> dict:
+    """Forma gidecek config: gizli alanlar maskeli, yapay zekâ seçimi her zaman yazılı."""
+    data["analysis"] = {**(data.get("analysis") or {}), "provider": provider_of(data)}
+    return _mask_secrets(data)
+
 def _json_body() -> dict:
     """JSON gövdeyi sözlük olarak döndürür; bozuk/eksik gövde → {}."""
     data = request.get_json(silent=True)
@@ -493,7 +500,7 @@ def get_config():
         return jsonify({"ok": False, "error": str(e)}), 500
     if not CONFIG_PATH.exists():
         return jsonify({"ok": True, "config": None})
-    return jsonify({"ok": True, "config": _mask_secrets(data)})
+    return jsonify({"ok": True, "config": _browser_config(data)})
 
 @app.route("/api/config", methods=["POST"])
 def save_config():
@@ -505,10 +512,36 @@ def save_config():
         return jsonify({"ok": False, "error": "Kaydedilecek config boş"}), 400
     try:
         _validate_ports(incoming)
+        ai = incoming.get("local_ai") or {}
+        if ai.get("base_url"):
+            key = "" if _is_unset(ai.get("api_key")) else ai["api_key"]
+            ai["base_url"] = local_ai.Connection.from_config({**ai, "api_key": key}).base_url
     except ConfigError as e:
         return jsonify({"ok": False, "error": str(e)}), 400
+    except local_ai.LocalAiError as e:
+        return jsonify({"ok": False, "error": f"Yapay zekâ ayarları: {e}"}), 400
     with _config_lock:
         return _merge_and_save(incoming)
+
+
+def _merged_section(section: str, saved: dict, values: dict) -> dict:
+    """Kayıtlı bölüm + formdaki değerler.
+
+    Formda olmayan alanlar (calendar_*, smime_*, tls_* ...) silinmez; boş ya da maskeli
+    gelen gizli alanda kayıtlı değer korunur.
+    """
+    new = {**saved, **values}
+    secret_keys = ("password", "totp_secret") if section in SERVER_KEYS else SECTION_SECRETS.get(section, ())
+    for key in secret_keys:
+        if key in values and values[key] is None:
+            new[key] = ""                          # formdan açıkça silindi
+        elif _is_unset(values.get(key)):
+            new[key] = saved.get(key, "")
+            # Kayıtlı anahtar başka bir yapay zekâ sunucusuna gönderilmez.
+            if section == "local_ai" and not local_ai.same_origin(str(new.get("base_url") or ""),
+                                                                  str(saved.get("base_url") or "")):
+                new[key] = ""
+    return new
 
 
 def _merge_and_save(incoming: dict):
@@ -527,19 +560,12 @@ def _merge_and_save(incoming: dict):
                    f"alındı ve geçerli bölümleri ({', '.join(existing) or 'yok'}) korundu.")
         app.logger.warning(warning)
 
-    # Alan bazında birleştir: formda olmayan anahtarlar (calendar_*, smime_*,
-    # smtp_use_ssl, tls_* ...) silinmesin; boş/maskeli secret'lar korunur.
     merged = {k: dict(v) for k, v in existing.items()}
     for section, values in incoming.items():
-        old = existing.get(section, {})
-        new = {**old, **values}
-        secret_keys = ("password", "totp_secret") if section in SERVER_KEYS else SECTION_SECRETS.get(section, ())
-        for key in secret_keys:
-            if key in values and values[key] is None:
-                new[key] = ""                      # formdan açıkça silindi
-            elif _is_unset(values.get(key)):
-                new[key] = old.get(key, "")
-        merged[section] = new
+        merged[section] = _merged_section(section, existing.get(section, {}), values)
+    ai, had_key = incoming.get("local_ai"), (existing.get("local_ai") or {}).get("api_key")
+    if ai and had_key and not merged["local_ai"]["api_key"] and ai.get("api_key", "") is not None:
+        warning = f"{warning or ''} Yapay zekâ sunucusunun adresi değişti: eski adresin API anahtarı silindi.".strip()
     try:
         _write_config(merged)
         return jsonify({"ok": True, **({"warning": warning} if warning else {})})
@@ -573,7 +599,7 @@ def import_config():
         return jsonify({"ok": False, "error": "YAML çok derin iç içe yapı içeriyor"}), 400
     except OSError as e:
         return jsonify({"ok": False, "error": f"Config yazılamadı: {e}"}), 500
-    return jsonify({"ok": True, "config": _mask_secrets(data)})
+    return jsonify({"ok": True, "config": _browser_config(data)})
 
 @app.route("/api/config/export", methods=["GET"])
 def export_config():
@@ -707,6 +733,36 @@ def test_connection():
         return jsonify({"ok": False, "error": f"{msg} — {hint}" if hint else msg, "stage": stage})
     finally:
         deadline.close()
+
+# ── YAPAY ZEKÂ ──────────────────────────────────────────────────
+def _ai_form() -> dict:
+    """Formdaki yapay zekâ ayarları, kaydedilmeden. Boş anahtarın yerine kayıtlı olan geçer."""
+    form, saved = _normalize_config(_json_body().get("config")), _read_config()
+    out = {name: _merged_section(name, saved.get(name, {}), form.get(name, {}))
+           for name in ("anthropic", "gemini", "local_ai")}
+    out["analysis"] = form.get("analysis") or saved.get("analysis") or {}
+    return out
+
+
+@app.route("/api/ai/models", methods=["POST"])
+def ai_models():
+    """Yerel yapay zekâ sunucusundaki modeller."""
+    try:
+        connection = local_ai.Connection.from_config(_ai_form()["local_ai"])
+        return jsonify({"ok": True, "models": local_ai.list_models(connection)})
+    except (ConfigError, local_ai.LocalAiError) as e:
+        return jsonify({"ok": False, "error": str(e)})
+
+
+@app.route("/api/ai/test", methods=["POST"])
+def ai_test():
+    """Seçili yapay zekâya kısa bir istek gönderir."""
+    from analyzer import check_connection       # anthropic paketi ~1 sn'de yüklenir, yalnızca burada gerekir
+    try:
+        return jsonify(check_connection(_ai_form()))
+    except ConfigError as e:
+        return jsonify({"ok": False, "error": str(e)})
+
 
 # ── 2FA / MFA ───────────────────────────────────────────────────
 @app.route("/api/mfa/status", methods=["GET"])

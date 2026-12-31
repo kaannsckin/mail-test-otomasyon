@@ -349,7 +349,7 @@ class TestReportWrite:
         html, csv = tmp_path / "a" / "b" / "r.html", tmp_path / "c" / "r.csv"
         self._set_outputs(cli_env, html, csv)
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", return_value={
                  "combination": "c", "scenario_type": "plain_text", "scenario_key": "plain_text",
                  "test_time": "t", "analysis": {"passed": True, "confidence": "HIGH",
@@ -364,7 +364,7 @@ class TestReportWrite:
         blocker.write_text("x")
         self._set_outputs(cli_env, blocker / "r.html", blocker / "r.csv")
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", return_value={"analysis": {"passed": True}}), \
              caplog.at_level("INFO"), pytest.raises(SystemExit) as exc:
             _run_cli(["--config", str(cli_env), "--combo", "0", "--scenario", "plain_text"])

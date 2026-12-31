@@ -163,13 +163,12 @@ def main() -> None:
         gmail.update({"imap_host": "imap.gmail.com", "auth_method": "app_password", "label": "Gmail"})
         config["gmail"] = gmail
 
-    print("\n── Analiz ──")
-    key = getpass.getpass("  Claude API key (boş bırakılırsa LLM'siz kip; görünmez): ").strip()
-    if key:
-        config["anthropic"]["api_key"] = key
-        config["analysis"] = {"provider": "claude"}
-    else:
-        config["analysis"] = {"provider": "none"}
+    print("\n── Yapay zekâ yorumu (isteğe bağlı) ──")
+    config["analysis"] = {"provider": "none"}
+    if ask_yes("Yerel ya da kurum içi bir yapay zekâ sunucusu bağlansın mı? (Ollama, LM Studio, vLLM)", False):
+        config["analysis"]["provider"] = "local"
+        config["local_ai"] = {"base_url": ask("Adres", "http://localhost:11434/v1"), "model": ask("Model", "qwen3:8b"),
+                              "api_key": getpass.getpass("  API anahtarı (gerekmiyorsa boş; görünmez): ").strip()}
 
     test = config.setdefault("test", {})
     test["plan"] = "test_plan.yaml"

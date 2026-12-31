@@ -350,8 +350,8 @@ class TestMergeVerdicts:
                "recommendations": ["bak"]}
         out = merge_verdicts(_DET_OK, llm)
         assert out["passed"] is True and out["confidence"] == "MEDIUM"
-        assert any("LLM farklı görüşte" in i for i in out["issues"])
-        assert {"name": "[LLM] Başlık", "passed": False, "detail": "?"} in out["checks"]
+        assert any("Yapay zekâ farklı görüşte" in i for i in out["issues"])
+        assert {"name": "[Yapay zekâ] Başlık", "passed": False, "detail": "?"} in out["checks"]
 
     def test_llm_cannot_rescue_deterministic_failure(self):
         llm = {"passed": True, "summary": "Sorun yok", "issues": [], "recommendations": [],
@@ -362,11 +362,11 @@ class TestMergeVerdicts:
 
     def test_llm_outage_does_not_fail_scenario(self):
         llm = {"passed": False, "summary": "Claude API erişim hatası: 503",
-               "checks": [{"name": "LLM Analizi", "passed": False, "detail": "503"}]}
+               "checks": [{"name": "Yapay zekâ yorumu", "passed": False, "detail": "503"}]}
         out = merge_verdicts(_DET_OK, llm)
         assert out["passed"] is True and out["confidence"] == "HIGH"
-        assert "LLM yorumu alınamadı" in out["summary"]
-        assert all(not c["name"].startswith("[LLM]") for c in out["checks"])
+        assert "Yapay zekâ yorumu alınamadı" in out["summary"]
+        assert all(not c["name"].startswith("[Yapay zekâ]") for c in out["checks"])
 
     def test_info_checks_never_fail(self):
         checks = [{"name": "[Bilgi] Kodlama beyanı", "passed": False, "detail": "x"}]

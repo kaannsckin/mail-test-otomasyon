@@ -1,7 +1,8 @@
 # 📧 Mail Servis Otomasyon Sistemi
 
-Claude API destekli, SMTP/IMAP tabanlı mail iletim testi.  
-Web arayüzü (Flask), 2FA/TOTP desteği ve otomatik MIME analizi içerir.
+SMTP, IMAP, POP3 ve ActiveSync üzerinden mail iletim testi.  
+Sonuca bayt düzeyindeki kesin kontroller karar verir; isteğe bağlı yapay zekâ (yerel model, Claude ya da
+Gemini) sonucu yorumlar. Web arayüzü, hesapsız deneme ortamı ve 1167 mesajlık test havuzu içerir.
 
 ---
 
@@ -34,7 +35,9 @@ mail_automation/
 ├── test_plan.yaml        # Varsayılan test planı (düzenlenebilir)
 ├── receiver.py           # IMAP alım & MIME ayrıştırma
 ├── mail_transport.py     # SMTP/IMAP bağlantı + TLS ayarları (iç CA, 465 SSL)
-├── analyzer.py           # Claude API analiz motoru
+├── analyzer.py           # Yapay zekâ yorumu (yerel model, Claude, Gemini)
+├── local_ai.py           # Yerel / kurum içi yapay zekâ bağlantısı (OpenAI uyumlu)
+├── ai_provider.py        # Seçili yapay zekâ sağlayıcısı
 ├── auth_manager.py       # 2FA / TOTP akış yöneticisi
 ├── csv_parser.py         # Test checklist CSV okuyucu
 ├── reporter.py           # HTML + CSV rapor üretici
@@ -203,7 +206,7 @@ Eğer `5000` doluysa uygulama otomatik olarak bir sonraki boş porta geçer (ör
 | Sekme | Açıklama |
 | --- | --- |
 | **Dashboard** | Test matrisi özeti ve son sonuçlar |
-| **Konfigürasyon** | Sunucu SMTP/IMAP bilgileri, Claude API key, test parametreleri |
+| **Konfigürasyon** | Sunucu SMTP/IMAP bilgileri, yapay zekâ (yerel model, Claude, Gemini), test parametreleri |
 | **Güvenlik & 2FA** | Her sunucu için kimlik doğrulama yöntemi ve TOTP ayarları |
 | **Test Çalıştır** | Kombinasyon ve senaryo seçimi, normal/dry-run modu |
 | **Canlı Loglar** | SSE ile gerçek zamanlı terminal çıktısı |
@@ -344,9 +347,9 @@ python main.py --scenario group:kodlama                # bir grup (temel|kodlama
 python main.py --combo 0 --scenario group:oncelik --manual   # her senaryodan sonra manuel adımları sor
 ```
 
-**LLM'siz kip** — dış API'ye çıkışı olmayan ağlar için `config.yaml`'da
-`analysis.provider: none`. Bütün senaryolar yine tam doğrulanır; yalnızca yorum ve
-öneriler eksik kalır.
+**Yapay zekâsız kip** — `analysis.provider: none`. Bütün senaryolar yine tam doğrulanır;
+yalnızca yorum ve öneriler eksik kalır. Dış servise çıkışı olmayan ağda yorum da
+isteniyorsa [yerel yapay zekâ](#yapay-zekâ) bağlanır.
 
 > **S/MIME:** Altyapıda dijital imza sertifikası tanımlı değilse otomatik olarak
 > atlanır (`config.yaml` → `test.smime_cert_path` / `test.smime_key_path`).
@@ -482,7 +485,7 @@ python main.py --tier regresyon --label "EMS 9.5.0"
 Fark dört şeyi ayırır: **yeni hata** (önce geçiyordu), **düzelen**, **değişen
 kontrol** ve **davranış değişikliği** — karar aynı kaldığı hâlde sunucunun
 yaptığı şey değişmişse (ör. artık 8bit gövdeyi quoted-printable'a çeviriyor).
-Karşılaştırma yalnızca deterministik kontrollere bakar; LLM yorumlarındaki
+Karşılaştırma yalnızca kesin kontrollere bakar; yapay zekâ yorumlarındaki
 ifade farkları gürültü üretmez. Arayüzde **Geçmiş & Fark** sekmesinden herhangi
 bir koşu referans yapılabilir ve diğerleriyle karşılaştırılabilir.
 
@@ -570,7 +573,7 @@ python scripts/extend_checklist.py              # uygula (.bak yedeği alır)
 
 ---
 
-## 🧠 Claude API Analiz Akışı
+## 🧠 Analiz Akışı
 
 ```text
 CSV'den Senaryo Oku
@@ -585,13 +588,12 @@ CSV'den Senaryo Oku
   → ham MIME ayrıştırma
   → headers, parts, attachments, inline_images
        ↓
-  Verifier (yalnızca katalog senaryoları)
-  → beklenti ↔ ham mesaj, bayt düzeyinde → [Kesin] / [Bilgi] kontroller
+  Kesin kontroller
+  → gönderilen ↔ alınan mesaj, bayt düzeyinde → [Kesin] / [Bilgi] kontroller
+  → karar burada verilir
        ↓
-  Analyzer (Claude API)
-  → senaryo tipine özel prompt
-  → kontrol noktaları değerlendirmesi
-  → JSON: {passed, confidence, checks, issues, recommendations}
+  Yapay zekâ (isteğe bağlı: yerel model, Claude, Gemini)
+  → senaryoya özel kontrol noktaları → yorum ve öneriler
        ↓
   Reporter
   → reports/test_report.html  (görsel)
@@ -659,11 +661,16 @@ anthropic:
   effort: "medium"                # low | medium | high — analiz derinliği/maliyet
 
 analysis:
-  provider: "claude"              # claude | gemini | none (LLM'siz, yalnızca kesin kontroller)
+  provider: "none"                # none | local | claude | gemini
 
-gemini:                           # yalnızca provider: gemini iken gerekli
+local_ai:                         # provider: local (Ollama, LM Studio, vLLM, kurum ağ geçidi)
+  base_url: "http://localhost:11434/v1"
+  model: "qwen3:8b"
+  api_key: ""                     # sunucu istiyorsa
+
+gemini:                           # provider: gemini
   api_key: ""                     # ücretsiz: https://aistudio.google.com/apikey
-  model: "gemini-flash-latest"    # arayüzde: Konfigürasyon → Analiz Sağlayıcısı
+  model: "gemini-flash-latest"
 
 test:
   wait_seconds: 15                # Mesajın IMAP'te görünmesini bekleme süresi
@@ -690,17 +697,39 @@ Her ikisi de web arayüzünde EMS kartından ayarlanabilir; **🔌 Bağlantı Te
 artık SMTP'nin yanında IMAP'i de sınar ve hata olursa sebebini (sertifika, port/TLS
 modu uyuşmazlığı, DNS, kimlik doğrulama) Türkçe açıklar.
 
-### Analiz modeli ve maliyet
+### Yapay zekâ
 
-Varsayılan model **Claude Opus 5.5** (`claude-opus-5-5`). Her senaryo bir API
-çağrısıdır; tam matris (18 kombinasyon × 26 senaryo) ~470 çağrı yapar. Yanıtlar
-JSON şemasıyla (yapılandırılmış çıktı) alınır ve doğrulanır; geçersiz/eksik
-karar asla PASS sayılmaz. Daha ekonomik koşu için arayüzden Sonnet 5.5 ya da
-Haiku 5.5 seçilebilir veya `effort: low` kullanılabilir.
+Yapay zekâ isteğe bağlıdır: sonuca kesin kontroller karar verir, yapay zekâ yalnızca
+yorum ve öneri ekler. Seçim **Konfigürasyon → Yapay Zekâ** kartındadır; **🔌 Bağlantıyı
+test et** ayarları kaydetmeden kısa bir istek gönderir. Mesaj havuzu yapay zekâ kullanmaz.
 
-API'ye art arda 3 kez ulaşılamazsa (ağ, zaman aşımı, 5xx) ya da API key/model
-geçersizse kalan senaryolar LLM'e gönderilmez: karar kesin kontrollerle verilir,
-sonuçta yorumun alınamadığı yazar. Ölü bir uç nokta koşuyu saatlerce kilitlemez.
+**Yerel ya da kurum içi model** — OpenAI uyumlu her sunucu çalışır:
+
+| Sunucu | Adres | Not |
+| --- | --- | --- |
+| Ollama | `http://localhost:11434/v1` | `ollama pull qwen3:8b`; bağlam için `OLLAMA_CONTEXT_LENGTH=8192` |
+| LM Studio | `http://localhost:1234/v1` | *Developer* sekmesinden sunucuyu başlatın |
+| vLLM | `http://localhost:8000/v1` | `vllm serve <model>` |
+| Kurum ağ geçidi | BT ekibinin verdiği adres | API anahtarı ve gerekirse kurum CA sertifikası |
+
+1. Sağlayıcı olarak **Yerel ya da kurum içi sunucu**yu seçip adresi yazın (`localhost:11434` da olur).
+2. **Listele** ile sunucudaki modellerden birini seçin, **Bağlantıyı test et**, sonra **Kaydet**.
+
+Mesaj içeriği yalnızca yazılan adrese gider: yönlendirme izlenmez, yerel adrese vekil sunucudan
+geçilmez, sertifika denetimi kapatılamaz. Kayıtlı anahtar yalnızca girildiği adrese gönderilir;
+adres değişirse silinir. Türkçe yorum için en az 7–8 milyar parametreli bir model önerilir.
+Araç Docker'da, model bilgisayarın kendisindeyse adres `http://host.docker.internal:11434/v1` olur.
+
+Gelişmiş ayarlar (`local_ai` bölümü): `max_tokens` (4096), `timeout_seconds` (180), `temperature`,
+`reasoning_effort`, `ca_file` ve `extra_body` (ağ geçidine özgü JSON alanları, ör.
+`{"chat_template_kwargs": {"enable_thinking": false}}`).
+
+**Claude** — varsayılan model Claude Opus 5.5 (`claude-opus-5-5`). Her senaryo bir API çağrısıdır;
+tam matris (18 kombinasyon × 26 senaryo) ~470 çağrı yapar. Daha ekonomik koşu için arayüzden
+Sonnet 5.5 ya da Haiku 5.5 seçilebilir veya `effort: low` kullanılabilir.
+
+Yapay zekâya art arda 3 kez ulaşılamazsa (ağ, zaman aşımı, 5xx) ya da anahtar, model ya da adres
+yanlışsa koşu yorumsuz sürer; sonuçta yorumun neden alınamadığı yazar.
 
 ---
 
@@ -831,6 +860,7 @@ için Python 3.10/3.11/3.12 matrisinde otomatik çalışır
 | `test_app_endpoints.py` | Config içe/dışa aktarma, log polling, alt süreç çalıştırıcı, 2FA bağlantı testi |
 | `test_transport.py` | SMTP/IMAP giriş geri düşüşleri, IMAP yeniden deneme, S/MIME imzalama |
 | `test_analyzer_errors.py` | Claude/Gemini API hata yolları (401, 429, 5xx, timeout, refusal) |
+| `test_local_ai.py` | Yerel yapay zekâ: adres ve ayarlar, OpenAI uyumlu taklit sunucu, anahtarın korunması, uçtan uca koşu |
 | `test_ui.py` | **Tarayıcı testleri** — gezinme, secret gizliliği, form, log akışı, 2FA modal |
 | `test_new_scenarios.py` | Takvim daveti (ICS/iTIP), i18n, zengin HTML, forward, çoklu ek |
 | `test_mailbox_ops.py` | Kutu işlemleri ve eşitleme: bellek içi IMAP + IMAP üzerine kurulu sahte Z-Push; sunucu hataları benzetimi; Junk tespiti |
@@ -887,7 +917,7 @@ python scripts/e2e_smoke.py --to alici@ornek.com --scenarios plain_text --dry-ru
 | "IMAP kontrol edilemedi" | Mesaj gitmiş olabilir ama alıcı kutusuna bağlanılamadı — IMAP host/port/SSL/şifre |
 | Mesaj bulunamıyor | Eşleştirme Message-ID ile yapılır; Junk/Spam klasörleri de taranır. Başka bir klasöre (sunucu kuralı) taşınmış olabilir |
 | Arayüz 403 "yalnızca localhost" | `UI_PASSWORD` ayarlayın (ağdan/konteynerden erişim) |
-| Claude API 401 | API key'i Konfigürasyon sayfasından güncelle |
+| Yapay zekâ yorumu gelmiyor | Konfigürasyon → Yapay Zekâ → **Bağlantıyı test et**: nedenini yazar |
 | 2FA modal açılmıyor | Tarayıcı popup engelleyicisini kapat |
 | TOTP kodu hatalı | `totp_secret` Base32 formatında olmalı, boşluk içermemeli |
 | Flask bulunamadı | `pip install -r requirements.txt` çalıştır |

@@ -20,15 +20,17 @@ from email.utils import getaddresses
 from typing import Optional
 
 import mime_safe
+from ai_provider import AI_FAILURE
 
 _decode = mime_safe.decode_header_value
 _unfold = mime_safe.unfold
 
 HARD = "[Kesin] "
 INFO = "[Bilgi] "
+AI = "[Yapay zekâ] "
 
-# LLM'e ulaşılamadığında analyzer'ın ürettiği kontrol adları (karar değil, arıza).
-_LLM_FAILURE_CHECKS = {"LLM Analizi", "Parse Hatası"}
+# Yapay zekâya ulaşılamadığında analyzer'ın ürettiği kontrol adları (karar değil, arıza).
+_AI_FAILURE_CHECKS = {AI_FAILURE, "Parse Hatası"}
 
 
 def _check(name: str, passed: bool, detail: str, hard: bool = True) -> dict:
@@ -327,11 +329,11 @@ def verify(expect: dict, raw: bytes) -> list:
 
 
 def merge_verdicts(det_checks: list, llm: Optional[dict]) -> dict:
-    """Deterministik kontrolleri (bağlayıcı) LLM yorumuyla (danışma) birleştirir.
+    """Kesin kontrolleri (bağlayıcı) yapay zekâ yorumuyla (danışma) birleştirir.
 
-    Karar deterministik kontrollere aittir. LLM farklı düşünüyorsa karar
-    değişmez ama güven MEDIUM'a iner ve görüşü 'issues' altında gösterilir —
-    böylece insan (Manuel Doğrulama) hakemlik edebilir.
+    Karar kesin kontrollere aittir. Yapay zekâ farklı düşünüyorsa karar değişmez ama
+    güven MEDIUM'a iner ve görüşü 'issues' altında gösterilir — böylece insan (Manuel
+    Doğrulama) hakemlik edebilir. ``llm`` None ise yapay zekâ kapalıdır.
     """
     failed = [c for c in det_checks if c["name"].startswith(HARD) and not c["passed"]]
     passed = not failed
@@ -340,29 +342,29 @@ def merge_verdicts(det_checks: list, llm: Optional[dict]) -> dict:
     issues = [f"{c['name']}: {c['detail']}" for c in failed]
     recommendations: list = []
     confidence = "HIGH"
-    llm_note = ""
+    llm_note = ai_summary = ""
 
     llm_checks = (llm or {}).get("checks") or []
-    llm_broken = any(c.get("name") in _LLM_FAILURE_CHECKS for c in llm_checks
+    llm_broken = any(c.get("name") in _AI_FAILURE_CHECKS for c in llm_checks
                      if isinstance(c, dict))
-    if llm is None:
-        llm_note = " LLM analizi kapalı."
-    elif llm_broken:
-        llm_note = " LLM yorumu alınamadı: " + str(llm.get("summary") or "")[:200]
-    else:
+    if llm_broken:
+        llm_note = " Yapay zekâ yorumu alınamadı: " + str(llm.get("summary") or "")[:200]
+    elif llm is not None:
+        ai_summary = str(llm.get("summary") or "")
         for c in llm_checks:
-            if isinstance(c, dict):
-                checks.append({"name": "[LLM] " + str(c.get("name") or "Kontrol"),
+            # Küçük modeller kesin kontrolleri kendi bulgusu gibi tekrarlayabiliyor.
+            if isinstance(c, dict) and not str(c.get("name")).startswith((HARD.strip(), INFO.strip())):
+                checks.append({"name": AI + str(c.get("name") or "Kontrol"),
                                "passed": bool(c.get("passed")),
                                "detail": str(c.get("detail") or "")})
         recommendations = list(llm.get("recommendations") or [])
         if passed and llm.get("passed") is False:
             confidence = "MEDIUM"
-            issues.append("LLM farklı görüşte (karar deterministik kontrollere göre "
-                          "verildi; elle doğrulayın): " + str(llm.get("summary") or ""))
-            issues += [f"[LLM] {i}" for i in (llm.get("issues") or [])]
+            issues.append("Yapay zekâ farklı görüşte (karar kesin kontrollere göre "
+                          "verildi; elle doğrulayın): " + ai_summary)
+            issues += [f"{AI}{i}" for i in (llm.get("issues") or [])]
         elif not passed:
-            issues += [f"[LLM] {i}" for i in (llm.get("issues") or [])]
+            issues += [f"{AI}{i}" for i in (llm.get("issues") or [])]
 
     if passed:
         summary = f"{hard_total} kesin kontrolün tamamı geçti (bayt düzeyinde doğrulandı)."
@@ -376,6 +378,7 @@ def merge_verdicts(det_checks: list, llm: Optional[dict]) -> dict:
         "summary": summary + llm_note,
         "issues": issues,
         "recommendations": recommendations,
+        "ai_summary": ai_summary,
         "verdict_source": "deterministic",
     }
 

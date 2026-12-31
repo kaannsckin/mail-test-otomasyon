@@ -219,7 +219,7 @@ class TestOrchestrator:
         receiver_cls.return_value.config = {"test_address": "alici@example.com"}
         with patch.object(sender_mod, "smtp_connect", side_effect=fake_connect), \
                 patch.object(main_mod, "MailReceiver", receiver_cls), \
-                patch.object(main_mod, "MailAnalyzer"), \
+                patch("analyzer.MailAnalyzer"), \
                 patch("run_output.generate_html_report") as html, \
                 patch("run_output.generate_csv_results"), \
                 caplog.at_level("INFO"), pytest.raises(SystemExit):
@@ -296,11 +296,9 @@ class TestGeminiUI:
             assert needle in html, needle
 
     def test_load_save_and_secret_handling(self, html):
-        assert "cfg.analysis = { provider: g('analysis_provider') || 'claude' };" in html
         assert "api_key: sec('gemini_api_key')" in html
-        assert "'gemini_api_key'];" in html, "Sil düğmesi gemini anahtarını da kapsamalı"
+        assert "'gemini_api_key', 'local_ai_api_key'];" in html, "Sil düğmesi yapay zekâ anahtarlarını da kapsamalı"
         assert "if (out.gemini) delete out.gemini.api_key;" in html, "anahtar localStorage'a yazılmamalı"
-        assert html.count("updateProviderUI()") >= 3
 
     def test_save_roundtrip_keeps_masked_key(self, flask_client, tmp_path, monkeypatch):
         import app as app_mod

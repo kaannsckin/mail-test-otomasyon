@@ -136,7 +136,7 @@ class TestBasicScenarios:
         assert intact["passed"] is True and intact["confidence"] == "MEDIUM"
         answer("true")
         assert lab.run("plain_text", "mojibake", analyzer=analyzer)["passed"] is False
-        assert "Onlarla çelişme" in prompts[0] and "[Kesin] Gövde metni" in prompts[0]
+        assert "onlarla çelişme" in prompts[0] and "[Kesin] Gövde metni" in prompts[0]
 
 
 @needs_openssl

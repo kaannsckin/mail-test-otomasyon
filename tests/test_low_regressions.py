@@ -367,7 +367,7 @@ class TestAllSkipped:
         # Eski: "0/0 PASS", çıkış 0 — hiçbir şey test edilmeden başarılı
         skip = {"analysis": {"passed": None, "summary": "atlandı"}, "skipped": True}
         with patch.object(main_mod, "MailSender"), patch.object(main_mod, "MailReceiver"), \
-             patch.object(main_mod, "MailAnalyzer"), \
+             patch("analyzer.MailAnalyzer"), \
              patch.object(main_mod, "run_scenario", return_value=skip), \
              patch("run_output.generate_html_report") as html, \
              patch("run_output.generate_csv_results"), \

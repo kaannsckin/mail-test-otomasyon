@@ -3,5 +3,7 @@ anthropic>=0.40.0
 # analyzer.py (Gemini REST) ve scripts/live_check.py doğrudan kullanır.
 # anthropic 2.x artık httpx'i çekmediği için açıkça listelenmeli.
 httpx>=0.27
+# local_ai.py: yerel yapay zekâ sunucusunun sertifika denetimi (httpx ile zaten gelir).
+certifi>=2024.2.2
 flask>=3.0.0
 # S/MIME imzalama sistemdeki `openssl` komutuyla yapılır; pyOpenSSL gerekmez.

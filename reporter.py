@@ -59,6 +59,7 @@ def _normalize(result) -> dict:
             "checks": checks,
             "issues": str_list(a.get("issues")),
             "recommendations": str_list(a.get("recommendations")),
+            "ai_summary": _text(a.get("ai_summary")),
         },
     }
 
@@ -209,6 +210,8 @@ def generate_html_report(results: List[dict], output_path: str, note: str = "",
             if not isinstance(issues, list):
                 issues = [issues] if issues else []
             issues_html = "".join(f"<li>⚠️ {_esc(i)}</li>" for i in issues) if issues else ""
+            ai_summary = analysis.get("ai_summary")
+            advice_html = "".join(f"<li>💡 {_esc(i)}</li>" for i in analysis.get("recommendations") or [])
 
             entry = _manual_entry(manual, r)
             if entry.get("overall") in _MANUAL_BADGES:
@@ -233,6 +236,8 @@ def generate_html_report(results: List[dict], output_path: str, note: str = "",
                   <summary>Kontroller ({len(analysis.get('checks', []))})</summary>
                   <ul class="checks-list">{checks_html}</ul>
                   {f'<ul class="issues-list">{issues_html}</ul>' if issues_html else ''}
+                  {f'<p class="ai-note">🧠 <b>Yapay zekâ yorumu:</b> {_esc(ai_summary)}</p>' if ai_summary else ''}
+                  {f'<ul class="checks-list">{advice_html}</ul>' if advice_html else ''}
                 </details>
               </td>
               <td><span class="confidence confidence-{_esc(analysis.get('confidence', 'LOW')).lower()}">{_esc(analysis.get('confidence', '?'))}</span></td>
@@ -328,6 +333,7 @@ def generate_html_report(results: List[dict], output_path: str, note: str = "",
   .checks-list, .issues-list {{ margin-top: 8px; padding-left: 16px; font-size: 13px;
                                  color: #374151; line-height: 1.8; }}
   .issues-list {{ color: #b45309; }}
+  .ai-note {{ margin-top: 8px; font-size: 13px; line-height: 1.6; color: #374151; }}
   .confidence {{ padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }}
   .confidence-high {{ background: #d1fae5; color: #065f46; }}
   .confidence-medium {{ background: #fef3c7; color: #92400e; }}

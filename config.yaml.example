@@ -131,11 +131,24 @@ logging:
   level: "INFO"
   file: "logs/automation.log"
 
-# Analiz sağlayıcısı: claude (varsayılan) | gemini | none
-# none: LLM çağrılmaz (kapalı ağ). Karar her durumda bayt düzeyindeki
-# karşılaştırmaya aittir; yapay zekâ yalnızca yorum ve öneri katar.
+# Yapay zekâ (isteğe bağlı): none | local | claude | gemini
+# Karar her durumda bayt düzeyindeki karşılaştırmaya aittir; yapay zekâ yalnızca
+# yorum ve öneri katar.
 analysis:
-  provider: "claude"
+  provider: "none"
+
+# analysis.provider: local — yerel ya da kurum içi OpenAI uyumlu sunucu
+# (Ollama :11434, LM Studio :1234, vLLM :8000, kurum ağ geçidi)
+local_ai:
+  base_url: "http://localhost:11434/v1"
+  model: ""                           # ör. qwen3:8b — arayüzde 'Listele'
+  api_key: ""                         # sunucu istiyorsa; yalnızca bu adrese gönderilir
+  # timeout_seconds: 180              # model ilk istekte belleğe yüklenir
+  # max_tokens: 4096
+  # temperature: 0.2
+  # reasoning_effort: "low"           # düşünen modellerde
+  # ca_file: "certs/kurum-ca.pem"     # kurumun kök sertifikası
+  # extra_body: {chat_template_kwargs: {enable_thinking: false}}
 
 # Yalnızca analysis.provider: gemini iken kullanılır. Ücretsiz anahtar (faturalandırma
 # gerekmez): https://aistudio.google.com/apikey — ücretsiz katmanın dakika/gün sınırları

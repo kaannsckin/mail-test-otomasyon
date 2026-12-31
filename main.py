@@ -35,7 +35,8 @@ from mail_transport import (
 from sender import MailSender, error_text
 from receiver import MailReceiver, receiver_for
 from plan_model import PlanError, TIERS, load_plan, resolve_plan_path
-from analyzer import MailAnalyzer, NullAnalyzer
+from ai_provider import PROVIDER_LABELS, provider_of
+from analyzer import MailAnalyzer, NullAnalyzer, check_connection, make_analyzer
 from run_output import EXIT_ERROR, EXIT_INTERRUPTED, EXIT_OK, EXIT_TEST_FAILURES, RunOutput
 from scenario_catalog import (
     SPEC_SCENARIOS, GROUP_SHORT, BuildContext, expand_scenario_filter,
@@ -1318,6 +1319,14 @@ def _dry_run(config: dict, combinations: list) -> None:
                             "kurumsal güvenlik duvarları bu portları kapatır. "
                             "Teşhis: /api/diagnostics/network adresini açın."
                         )
+    provider = provider_of(config)
+    if provider != "none":
+        # Yorum katmanı: çalışmasa da testler koşar, bu yüzden başarısız sayılmaz.
+        label, answer = PROVIDER_LABELS[provider], check_connection(config)
+        if answer["ok"]:
+            logger.info(f"  ✅ Yapay zekâ OK: {label} ({answer['model']}, {answer['seconds']} sn)")
+        else:
+            logger.warning(f"  ⚠ Yapay zekâ kullanılamıyor: {label} — {answer['error']}")
     if failures:
         logger.error(f"DRY RUN: {failures} bağlantı başarısız.")
         sys.exit(EXIT_TEST_FAILURES)
@@ -1325,25 +1334,9 @@ def _dry_run(config: dict, combinations: list) -> None:
 
 
 def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
-    # Analiz için LLM — analysis.provider: claude (varsayılan) | gemini
-    provider = (str((config.get("analysis") or {}).get("provider") or "claude")).lower()
-    if provider in ("none", "yok", "off", "kapali", "kapalı"):
-        analyzer = NullAnalyzer()
-    elif provider == "gemini":
-        gemini_cfg = config.get("gemini") or {}
-        analyzer = MailAnalyzer(
-            api_key=gemini_cfg.get("api_key", ""),
-            model=gemini_cfg.get("model") or None,
-            provider="gemini",
-        )
-    else:
-        anthropic_cfg = config.get("anthropic") or {}
-        analyzer_kwargs = {"api_key": anthropic_cfg.get("api_key", ""),
-                           "model": anthropic_cfg.get("model") or None}
-        if anthropic_cfg.get("effort"):
-            analyzer_kwargs["effort"] = anthropic_cfg["effort"]
-        analyzer = MailAnalyzer(**analyzer_kwargs)
-    logger.info(f"Analiz sağlayıcısı: {provider} ({analyzer.model})")
+    analyzer, provider = make_analyzer(config), provider_of(config)
+    logger.info(f"Yapay zekâ: {PROVIDER_LABELS[provider]}" + (f" ({analyzer.model})" if provider != "none" else "")
+                + " — karar kesin kontrollere aittir")
 
     all_results = []
     auth_failed: dict[str, str] = {}   # sunucu → ilk kimlik hatası

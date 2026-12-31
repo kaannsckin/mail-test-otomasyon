@@ -74,6 +74,7 @@ input.has-value{border-color:rgba(0,255,148,.4)}
 .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
 .btn-sm{padding:6px 12px;font-size:12px}
+.btn[hidden]{display:none}
 .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 
 /* AUTH METHOD TABS */
@@ -164,6 +165,17 @@ input.has-value{border-color:rgba(0,255,148,.4)}
 .mv-tag.fail{background:rgba(255,69,96,.15);color:var(--danger)}
 .mv-tag.na{background:rgba(74,101,128,.25);color:var(--text)}
 .mv-mismatch{color:var(--warn);font-weight:700}
+
+/* YAPAY ZEKÂ */
+.ai-fields{display:none;margin-top:14px}
+.ai-fields.on{display:block}
+.input-row{display:flex;gap:8px;align-items:center}
+.input-row input{flex:1;min-width:0}
+.ai-advanced{margin-top:14px}
+.ai-advanced summary{cursor:pointer;font-size:12px;color:var(--accent);margin-bottom:12px}
+.ai-models{display:flex;gap:6px;flex-wrap:wrap;max-height:150px;overflow:auto}
+.ai-models .pill{background:transparent;font-family:var(--mono);padding:4px 12px}
+.ok-text{color:var(--accent2)}.err-text{color:var(--danger)}
 
 /* DENEME ORTAMI */
 .env-select{width:auto;padding:6px 10px;font-size:12px;font-family:var(--sans);font-weight:700}
@@ -403,49 +415,95 @@ input.has-value{border-color:rgba(0,255,148,.4)}
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header"><span class="card-title">🧠 Analiz Sağlayıcısı</span></div>
+      <div class="card" id="ai_card">
+        <div class="card-header"><span class="card-title">🧠 Yapay Zekâ (isteğe bağlı)</span></div>
         <div class="card-body">
-          <div class="form-grid">
-            <div class="form-group"><label>Sağlayıcı</label>
-              <select id="analysis_provider" onchange="updateProviderUI()">
-                <option value="claude">Claude (Anthropic)</option>
-                <option value="gemini">Gemini (Google — ücretsiz katman var)</option>
-              </select>
-            </div>
-            <div class="form-group gemini-only"><label>Gemini Modeli</label>
-              <input id="gemini_model" list="gemini_model_list" value="gemini-flash-latest" placeholder="gemini-flash-latest">
-              <datalist id="gemini_model_list">
-                <option value="gemini-flash-latest">Her zaman en güncel Flash (önerilen)</option>
-                <option value="gemini-3.5-flash">Gemini 3.5 Flash (sabit sürüm)</option>
-                <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (hızlı / ekonomik)</option>
-              </datalist>
-            </div>
-            <div class="form-group full gemini-only"><label>Gemini API Key</label>
-              <input id="gemini_api_key" type="password" placeholder="aistudio.google.com/apikey adresinden alın"></div>
+          <p class="sb-text" style="margin-bottom:14px">Testin sonucuna her zaman bayt düzeyindeki kesin kontroller karar verir.
+            Yapay zekâ yalnızca sonucu yorumlar ve öneri ekler.</p>
+          <div class="form-group"><label for="analysis_provider">Sağlayıcı</label>
+            <select id="analysis_provider" onchange="updateProviderUI()">
+              <option value="none">Kullanma</option>
+              <option value="local">Yerel ya da kurum içi sunucu (Ollama, LM Studio, vLLM, OpenAI uyumlu)</option>
+              <option value="claude">Claude (Anthropic)</option>
+              <option value="gemini">Gemini (Google, ücretsiz katman var)</option>
+            </select>
           </div>
-          <p class="gemini-only" style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5">
-            Ücretsiz anahtar: <code>aistudio.google.com/apikey</code> → Google hesabıyla giriş → <b>Create API key</b>
-            (faturalandırma gerekmez). Ücretsiz katmanın dakika/gün sınırları AI Studio'da görünür. Tam koşu
-            (198 analiz) günlük sınırı aşabilir: sınır aşılırsa o analizler FAIL görünür ve art arda 3 retten sonra
-            koşunun kalanında analiz yapılmaz — büyük koşuları kombinasyon seçerek bölün.
-            Ücretsiz katmanda gönderilen içerik Google ürünlerini geliştirmek için kullanılabilir.
-          </p>
-        </div>
-      </div>
 
-      <div class="card" id="claude_card">
-        <div class="card-header"><span class="card-title">🤖 Claude API</span></div>
-        <div class="card-body">
-          <div class="form-grid">
-            <div class="form-group full"><label>API Key</label><input id="anthropic_api_key" type="password" placeholder="sk-ant-api03-..."></div>
-            <div class="form-group"><label>Model</label>
-              <select id="anthropic_model">
-                <option value="claude-opus-5-5">Claude Opus 5.5 (Önerilen)</option>
-                <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (Dengeli)</option>
-                <option value="claude-haiku-5-5">Claude Haiku 5.5 (Hızlı / ekonomik)</option>
-              </select>
+          <div class="ai-fields" data-provider="local">
+            <div class="form-grid">
+              <div class="form-group"><label for="local_ai_base_url">Adres</label>
+                <input id="local_ai_base_url" list="local_ai_addresses" placeholder="http://localhost:11434/v1" spellcheck="false">
+                <datalist id="local_ai_addresses">
+                  <option value="http://localhost:11434/v1">Ollama</option>
+                  <option value="http://localhost:1234/v1">LM Studio</option>
+                  <option value="http://localhost:8000/v1">vLLM</option>
+                </datalist>
+              </div>
+              <div class="form-group"><label for="local_ai_model">Model</label>
+                <div class="input-row">
+                  <input id="local_ai_model" placeholder="ör. qwen3:8b" spellcheck="false">
+                  <button type="button" class="btn btn-ghost btn-sm" id="local_ai_list" onclick="listAiModels()">Listele</button>
+                </div>
+              </div>
+              <div class="form-group full" id="local_ai_models" style="display:none"></div>
+              <div class="form-group full"><label for="local_ai_api_key">API anahtarı (sunucu istiyorsa)</label>
+                <input id="local_ai_api_key" type="password" autocomplete="off" placeholder="Ollama ve LM Studio için gerekmez"></div>
             </div>
+            <details class="ai-advanced"><summary>Gelişmiş</summary>
+              <div class="form-grid">
+                <div class="form-group"><label for="local_ai_max_tokens">En çok çıktı (token)</label>
+                  <input id="local_ai_max_tokens" type="number" min="16" placeholder="4096"></div>
+                <div class="form-group"><label for="local_ai_timeout_seconds">Süre sınırı (sn)</label>
+                  <input id="local_ai_timeout_seconds" type="number" min="5" placeholder="180"></div>
+                <div class="form-group"><label for="local_ai_temperature">Sıcaklık</label>
+                  <input id="local_ai_temperature" inputmode="decimal" placeholder="modelin varsayılanı"></div>
+                <div class="form-group"><label for="local_ai_reasoning_effort">Akıl yürütme seviyesi</label>
+                  <input id="local_ai_reasoning_effort" list="ai_efforts" placeholder="modelin varsayılanı">
+                  <datalist id="ai_efforts"><option value="none"><option value="low"><option value="medium"><option value="high"></datalist></div>
+                <div class="form-group full"><label for="local_ai_ca_file">Kurum CA sertifikası (PEM yolu)</label>
+                  <input id="local_ai_ca_file" placeholder="certs/kurum-ca.pem"></div>
+                <div class="form-group full"><label for="local_ai_extra_body">Ek istek alanları (JSON)</label>
+                  <input id="local_ai_extra_body" spellcheck="false" placeholder='{"chat_template_kwargs": {"enable_thinking": false}}'></div>
+              </div>
+            </details>
+          </div>
+
+          <div class="ai-fields" data-provider="claude" id="claude_card">
+            <div class="form-grid">
+              <div class="form-group"><label for="anthropic_api_key">API anahtarı</label>
+                <input id="anthropic_api_key" type="password" autocomplete="off" placeholder="sk-ant-api03-..."></div>
+              <div class="form-group"><label for="anthropic_model">Model</label>
+                <select id="anthropic_model">
+                  <option value="claude-opus-5-5">Claude Opus 5.5 (Önerilen)</option>
+                  <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (Dengeli)</option>
+                  <option value="claude-haiku-5-5">Claude Haiku 5.5 (Hızlı / ekonomik)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-fields" data-provider="gemini">
+            <div class="form-grid">
+              <div class="form-group"><label for="gemini_api_key">API anahtarı</label>
+                <input id="gemini_api_key" type="password" autocomplete="off" placeholder="aistudio.google.com/apikey adresinden alın"></div>
+              <div class="form-group"><label for="gemini_model">Model</label>
+                <input id="gemini_model" list="gemini_model_list" value="gemini-flash-latest" placeholder="gemini-flash-latest">
+                <datalist id="gemini_model_list">
+                  <option value="gemini-flash-latest">Her zaman en güncel Flash (önerilen)</option>
+                  <option value="gemini-3.5-flash">Gemini 3.5 Flash (sabit sürüm)</option>
+                  <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (hızlı / ekonomik)</option>
+                </datalist>
+              </div>
+            </div>
+            <p class="sb-text" style="font-size:12px;margin-top:8px">
+              Ücretsiz anahtar: <code>aistudio.google.com/apikey</code> → <b>Create API key</b> (faturalandırma gerekmez).
+              Uzun bir koşu günlük sınırı aşabilir; sınır aşılınca koşu yorumsuz sürer. Ücretsiz katmanda gönderilen
+              içerik Google ürünlerini geliştirmek için kullanılabilir.</p>
+          </div>
+
+          <div class="btn-row" id="ai_test_row" style="align-items:center">
+            <button type="button" class="btn btn-ghost btn-sm" id="ai_test" onclick="testAi()">🔌 Bağlantıyı test et</button>
+            <span class="sb-text" id="ai_test_result" role="status"></span>
           </div>
         </div>
       </div>
@@ -1409,6 +1467,7 @@ function lsSave(cfg) {
   }
   if (out.anthropic) delete out.anthropic.api_key;
   if (out.gemini) delete out.gemini.api_key;
+  if (out.local_ai) delete out.local_ai.api_key;
   try { localStorage.setItem(LS_KEY, JSON.stringify(out)); } catch(e) {}
 }
 // Form değerlerini döndürür — secret'lar boş/maskeliyse backend dosyadaki
@@ -1476,7 +1535,7 @@ document.querySelectorAll('.nav-item').forEach(el => {
 // Maskeli alan boş bırakılınca kayıtlı değer korunur; silmek için "Sil".
 const SECRET_FIELDS = ['ems_password', 'gmail_password', 'outlook_password',
   'ems_totp_secret', 'gmail_totp_secret', 'outlook_totp_secret', 'anthropic_api_key',
-  'gemini_api_key'];
+  'gemini_api_key', 'local_ai_api_key'];
 function initSecretClearButtons() {
   for (const id of SECRET_FIELDS) {
     const input = document.getElementById(id);
@@ -1484,11 +1543,13 @@ function initSecretClearButtons() {
     input.dataset.clearInit = '1';
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'btn btn-ghost btn-sm';
-    btn.style.marginTop = '4px'; btn.textContent = '🗑 Kayıtlı değeri sil';
+    btn.style.cssText = 'margin-top:4px;align-self:flex-start'; btn.textContent = '🗑 Kayıtlı değeri sil';
     btn.title = 'Kaydet\'e basınca kayıtlı değer silinir';
+    btn.hidden = true;
     btn.addEventListener('click', () => {
       input.value = ''; input.dataset.clear = '1';
       input.placeholder = '(silinecek — Kaydet\'e basın)';
+      btn.hidden = true;
     });
     input.addEventListener('input', () => { delete input.dataset.clear; });
     input.insertAdjacentElement('afterend', btn);
@@ -1496,13 +1557,66 @@ function initSecretClearButtons() {
 }
 
 // ── CONFIG ─────────────────────────────────────────────────────────
-// Sağlayıcıya göre ilgili alanları göster (Claude kartı Gemini seçiliyken soluk)
+const LOCAL_AI_FIELDS = ['base_url', 'model', 'max_tokens', 'timeout_seconds', 'temperature', 'reasoning_effort',
+  'ca_file', 'extra_body'];
+
+// Yalnızca seçili sağlayıcının alanları görünür
 function updateProviderUI() {
-  const el = document.getElementById('analysis_provider');
-  const gemini = el && el.value === 'gemini';
-  document.querySelectorAll('.gemini-only').forEach(n => { n.style.display = gemini ? '' : 'none'; });
-  const cc = document.getElementById('claude_card');
-  if (cc) cc.style.opacity = gemini ? '0.55' : '';
+  const provider = document.getElementById('analysis_provider').value;
+  document.querySelectorAll('.ai-fields').forEach(n => n.classList.toggle('on', n.dataset.provider === provider));
+  document.getElementById('ai_test_row').style.display = provider === 'none' ? 'none' : '';
+  aiNote('');
+}
+
+function aiNote(text, ok) {
+  const el = document.getElementById('ai_test_result');
+  el.textContent = text;
+  el.className = 'sb-text' + (ok === true ? ' ok-text' : ok === false ? ' err-text' : '');
+}
+
+// Formdaki değerlerle dener; kaydetmek gerekmez
+async function askAi(path, button, busyText) {
+  const label = button.textContent, cfg = buildConfig();
+  button.disabled = true; button.textContent = busyText;
+  try {
+    return await api(path, {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({config: {analysis: cfg.analysis, local_ai: cfg.local_ai, anthropic: cfg.anthropic, gemini: cfg.gemini}})});
+  } finally { button.disabled = false; button.textContent = label; }
+}
+
+async function testAi() {
+  aiNote('');
+  const res = await askAi('/api/ai/test', document.getElementById('ai_test'), 'Test ediliyor…');
+  if (res.ok) aiNote(`✅ Yanıt ${String(res.seconds).replace('.', ',')} sn içinde geldi · ${res.model} · “${res.reply}”`, true);
+  else aiNote('❌ ' + res.error, false);
+}
+
+async function listAiModels() {
+  const box = document.getElementById('local_ai_models'), input = document.getElementById('local_ai_model');
+  box.style.display = 'none'; aiNote('');
+  const res = await askAi('/api/ai/models', document.getElementById('local_ai_list'), 'Listeleniyor…');
+  if (!res.ok) { aiNote('❌ ' + res.error, false); return; }
+  if (!res.models.length) { aiNote('Sunucuda yüklü model yok. Önce bir model indirin, ör. ollama pull qwen3:8b', false); return; }
+  if (!input.value.trim() && res.models.length === 1) input.value = res.models[0];
+  const list = document.createElement('div');
+  list.className = 'ai-models';
+  for (const name of res.models) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = name;
+    b.className = 'pill' + (name === input.value.trim() ? ' selected' : '');
+    b.onclick = () => { input.value = name; list.querySelectorAll('.pill').forEach(x => x.classList.toggle('selected', x === b)); };
+    list.appendChild(b);
+  }
+  box.replaceChildren(list);
+  box.style.display = '';
+}
+
+// "Sil" düğmesi yalnızca silinecek kayıtlı bir değer varken görünür
+function showSecretClearButtons() {
+  for (const id of SECRET_FIELDS) {
+    const input = document.getElementById(id), btn = input && input.nextElementSibling;
+    if (btn && btn.tagName === 'BUTTON') btn.hidden = !(input.value.startsWith('•') || input.placeholder.startsWith('(kayıtlı'));
+  }
 }
 
 function fillForm(c) {
@@ -1540,8 +1654,10 @@ function fillForm(c) {
     }
     set('anthropic_model', a.model);
   }
-  const an = c.analysis || {};
-  set('analysis_provider', String(an.provider || 'claude').toLowerCase() === 'gemini' ? 'gemini' : 'claude');
+  set('analysis_provider', (c.analysis || {}).provider || 'none');
+  const la = c.local_ai || {};
+  for (const f of LOCAL_AI_FIELDS) set('local_ai_' + f, la[f] && typeof la[f] === 'object' ? JSON.stringify(la[f]) : la[f]);
+  set('local_ai_api_key', la.api_key ? '••••••••••••' : '');
   const gm = c.gemini || {};
   set('gemini_api_key', gm.api_key ? '••••••••••••' : '');
   set('gemini_model', gm.model || 'gemini-flash-latest');
@@ -1551,6 +1667,7 @@ function fillForm(c) {
   set('test_retry_interval', t.retry_interval); set('test_subject_prefix', t.subject_prefix);
   set('test_attachment_path', t.test_attachment_path); set('test_image_path', t.test_image_path);
   set('test_csv_input', t.csv_input);
+  showSecretClearButtons();
 }
 
 async function loadConfig() {
@@ -1599,7 +1716,12 @@ function buildConfig() {
     api_key: sec('anthropic_api_key'),
     model: g('anthropic_model'),
   };
-  cfg.analysis = { provider: g('analysis_provider') || 'claude' };
+  cfg.analysis = { provider: g('analysis_provider') || 'none' };
+  cfg.local_ai = { api_key: sec('local_ai_api_key') };
+  for (const f of LOCAL_AI_FIELDS) {
+    const el = document.getElementById('local_ai_' + f), v = el.value.trim();
+    cfg.local_ai[f] = v !== '' && el.type === 'number' ? +v : v;
+  }
   cfg.gemini = {
     api_key: sec('gemini_api_key'),
     model: g('gemini_model').trim() || 'gemini-flash-latest',
