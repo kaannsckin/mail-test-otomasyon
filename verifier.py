@@ -421,8 +421,27 @@ def channel_checks(channel: str, raw: Optional[bytes], primary_raw: bytes,
     return checks
 
 
-def apply_channel_checks(analysis: dict, checks: list) -> dict:
-    """Kanal kontrollerini karara işler: kesin bir kanal hatası senaryoyu FAIL yapar."""
+def delivery_checks(copies) -> list:
+    """Aynı mesajın kutuya birden çok kez düşmesi (yalnızca hatada raporlanır)."""
+    if isinstance(copies, int) and copies > 1:
+        return [_check("Tek kopya", False, f"Aynı Message-ID ile {copies} kopya teslim edilmiş "
+                       "— kullanıcı mesajı birden çok kez görür")]
+    return []
+
+
+def extra_recipient_check(address: str, found: bool, error=None, hard: bool = True) -> dict:
+    """Mesajın diğer (Cc/Bcc) alıcısına da ulaşıp ulaşmadığı."""
+    name = "Diğer alıcıya teslim"
+    if found:
+        return _check(name, True, f"Mesaj {address} kutusuna da ulaştı", hard=hard)
+    if error:
+        return _check(name, True, f"{address} kutusu okunamadı, sınanmadı: {error}", hard=False)
+    return _check(name, False, f"Mesaj {address} kutusunda YOK — alıcılardan biri mesajı almamış",
+                  hard=hard)
+
+
+def apply_channel_checks(analysis: dict, checks: list, label: str = "Kanal hatası") -> dict:
+    """Ek kontrolleri karara işler: kesin bir hata senaryoyu FAIL yapar."""
     out = dict(analysis)
     out["checks"] = list(analysis.get("checks") or []) + checks
     failed = [c for c in checks if c["name"].startswith(HARD) and not c["passed"]]
@@ -430,7 +449,7 @@ def apply_channel_checks(analysis: dict, checks: list) -> dict:
         out["passed"] = False
         out["issues"] = list(analysis.get("issues") or []) + [
             f"{c['name']}: {c['detail']}" for c in failed]
-        out["summary"] = (str(analysis.get("summary") or "") + " | Kanal hatası: "
+        out["summary"] = (str(analysis.get("summary") or "") + f" | {label}: "
                           + "; ".join(c["name"].replace(HARD, "") for c in failed)).strip(" |")
     return out
 

@@ -267,6 +267,22 @@ def _auto_mechanism(smtp) -> str:
     return next((m for m in ("CRAM-MD5", "PLAIN", "LOGIN") if m in offered), "?")
 
 
+class _Utf8Text(str):
+    """smtplib giriş yanıtını ``.encode("ascii")`` ile kodlar; Türkçe harfli şifre
+    bu yüzden hiç gönderilemiyordu. SASL metni UTF-8'dir (RFC 4616)."""
+
+    def encode(self, *_args, **_kwargs) -> bytes:
+        return str.encode(self, "utf-8")
+
+
+def _utf8_credentials(smtp, username: str, password: str) -> tuple:
+    if (username + password).isascii():
+        return username, password
+    username, password = _Utf8Text(username), _Utf8Text(password)
+    smtp.auth_plain = lambda _challenge=None: _Utf8Text(f"\0{username}\0{password}")
+    return username, password
+
+
 def smtp_login(smtp, username: str, password: str, server_config: Optional[dict] = None,
                mechanism: Optional[str] = None) -> None:
     """Giriş yapar; giriş sırasında kopan bağlantıyı ``SMTPLoginDisconnected`` yapar.
@@ -277,6 +293,7 @@ def smtp_login(smtp, username: str, password: str, server_config: Optional[dict]
     """
     sc = server_config or {}
     tried = mechanism or _auto_mechanism(smtp)
+    username, password = _utf8_credentials(smtp, str(username), str(password))
     try:
         if mechanism:
             smtp.user, smtp.password = username, password
@@ -289,6 +306,22 @@ def smtp_login(smtp, username: str, password: str, server_config: Optional[dict]
     except smtplib.SMTPServerDisconnected as e:
         raise SMTPLoginDisconnected(str(sc.get("smtp_host") or ""), sc.get("smtp_port") or 0,
                                     smtp_auth_mechanisms(smtp), 1, (tried,)) from e
+
+
+def imap_login(imap, username: str, password: str) -> None:
+    """Giriş yapar. imaplib şifreyi ASCII sayar; Türkçe harf varsa AUTHENTICATE
+    PLAIN (UTF-8) kullanılır, sunucu sunmuyorsa LOGIN UTF-8 olarak gönderilir."""
+    username, password = str(username), str(password)
+    if (username + password).isascii():
+        imap.login(username, password)
+    elif "AUTH=PLAIN" in (getattr(imap, "capabilities", None) or ()):
+        imap.authenticate("PLAIN", lambda _challenge: f"\0{username}\0{password}".encode("utf-8"))
+    else:
+        imap._encoding = "utf-8"
+        try:
+            imap.login(username, password)
+        finally:
+            imap._encoding = "ascii"
 
 
 def _explain_login_disconnect(e: "SMTPLoginDisconnected", sc: dict) -> str:

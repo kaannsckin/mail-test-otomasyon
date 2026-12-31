@@ -15,7 +15,7 @@ from typing import Optional
 import mime_safe
 from auth_manager import generate_totp, mfa_manager
 from imap_folders import find_in_junk
-from mail_transport import imap_connect, pop3_connect
+from mail_transport import imap_connect, imap_login, pop3_connect
 
 logger = logging.getLogger(__name__)
 
@@ -56,14 +56,14 @@ class MailReceiver:
                 ) or ""
             if code:
                 if self.auth_method == "otp_only":
-                    imap.login(self.username, code)
+                    imap_login(imap, self.username, code)
                     return
                 try:
-                    imap.login(self.username, self.password + code)
+                    imap_login(imap, self.username, self.password + code)
                     return
                 except imaplib.IMAP4.error:
                     logger.warning("Şifre+TOTP girişi reddedildi, yalnızca şifre deneniyor.")
-        imap.login(self.username, self.password)
+        imap_login(imap, self.username, self.password)
 
     def _connect(self) -> imaplib.IMAP4:
         imap = imap_connect(self.config, timeout=30)
@@ -119,6 +119,19 @@ class MailReceiver:
         if typ != "OK" or not data or not data[0]:
             return []
         return list(reversed(data[0].split()))
+
+    def _copies(self, imap, candidates: list, expected: str) -> int:
+        """Gelen kutusunda bu Message-ID'yi taşıyan mesaj sayısı (çift teslim denetimi)."""
+        if len(candidates) < 2:
+            return len(candidates)
+        typ, fetched = imap.fetch(b",".join(candidates[:50]),
+                                  "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])")
+        if typ != "OK":
+            return 1
+        parser = BytesHeaderParser()
+        return max(1, sum(
+            self._unfold(parser.parsebytes(item[1] or b"").get("Message-ID", "")) == expected
+            for item in fetched or [] if isinstance(item, tuple) and len(item) >= 2))
 
     def _candidates_recent(self, imap, expected: str) -> list:
         """Yedek yol: son 2 günün mesajlarının yalnızca Message-ID başlığını tarar."""
@@ -178,7 +191,9 @@ class MailReceiver:
                         logger.info(f"✅ Mesaj bulundu (deneme {attempt}/{max_retries})")
                         self.last_error = None
                         mid = mail_id.decode() if isinstance(mail_id, bytes) else str(mail_id)
-                        return self._extract_details(parsed, raw, mid)
+                        details = self._extract_details(parsed, raw, mid)
+                        details["copies"] = self._copies(imap, candidates, expected)
+                        return details
 
                 self.last_error = None
                 logger.debug(f"Mesaj bulunamadı (deneme {attempt}/{max_retries}), {retry_interval}s bekleniyor...")

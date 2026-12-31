@@ -20,6 +20,11 @@ mail_automation/
 ├── run_history.py        # Koşu geçmişi, kanıt paketi, referans koşu, fark
 ├── mailbox_ops.py        # Kutu işlemleri: arama, okundu/bayrak, taşıma, silme, taslak
 ├── imap_folders.py       # IMAP klasör adları (UTF-7), özel klasör bulma, Junk taraması
+├── sandbox_server.py     # Hesapsız deneme ortamı: yerel SMTP + IMAP + POP3 sunucusu
+├── sandbox_faults.py     # Deneme ortamında açılıp kapatılan sunucu hataları
+├── sandbox_selftest.py   # "Aracı sına": her hatayı açıp aracın yakaladığını ölçer
+├── sandbox_api.py        # Deneme ortamının arayüz uçları (/api/sandbox/*)
+├── mime_safe.py          # Bozuk mesajlarda çökmeyen MIME okuma
 ├── test_plan.yaml        # Varsayılan test planı (düzenlenebilir)
 ├── receiver.py           # IMAP alım & MIME ayrıştırma
 ├── mail_transport.py     # SMTP/IMAP bağlantı + TLS ayarları (iç CA, 465 SSL)
@@ -68,6 +73,41 @@ python app.py
 ```
 
 Config bilgilerini (SMTP/IMAP, API key, 2FA) doğrudan web arayüzünden girebilirsin.
+
+---
+
+## 🧪 Deneme Ortamı (hesap gerekmez)
+
+Aracı gerçek posta hesabı girmeden denemek ve hata yakalama gücünü ölçmek için
+bilgisayarınızda küçük bir posta sunucusu açılır (SMTP + IMAP + POP3). Yalnızca
+`127.0.0.1` üzerinden erişilir; mesajlar bellekte tutulur, dışarı çıkmaz.
+
+**Arayüzden:** *Deneme Ortamı* sekmesi → **Ortamı aç** → bir hata seçin (ör. *Ek silme*) →
+**Bu ortamda test koş**. Üst çubuktaki ortam seçimi koşunun nereye gideceğini gösterir.
+**Aracı sına** düğmesi 31 denemeyi sırayla yapar ve aracın her birinde doğru karar verip
+vermediğini listeler (yaklaşık 6 saniye).
+
+**Komut satırından:**
+
+```bash
+python main.py --sandbox                              # bütün senaryolar, hatasız sunucu
+python main.py --sandbox --fault strip_attachment     # sunucu ekleri silerken
+python main.py --sandbox --fault delay=30 --fault drop%5   # 30 sn gecikme + her 5 mesajda bir kayıp
+python main.py --self-test                            # araç her hatayı yakalıyor mu?
+python sandbox_server.py                              # yalnızca sunucuyu aç (2525 / 2143 / 2110)
+```
+
+| Grup | Hatalar |
+|---|---|
+| Teslim | `drop` kayıp · `delay=SN` gecikme · `junk` spam'e düşürme · `duplicate` çift teslim · `pop3_hide` POP3'te görünmeme · `drop_recipient` bir alıcıyı atlama |
+| Bağlantı ve kabul | `reject` 554 · `tempfail` 451 · `size_limit=KB` 552 · `conn_limit=N` 421 · `slow=SN` · `auth_fail` · `login_drop` |
+| İçerik bozulması | `strip_attachment` · `corrupt_attachment` · `rename_attachment` · `drop_inline` · `mojibake` · `double_subject` · `truncate` · `drop_html` · `drop_headers` · `footer` · `keep_dots` · `break_lines` · `strip_8bit` · `rewrite_id` |
+| Posta kutusu | `flags_lost` · `search_tr` |
+| Zararsız (hata sayılmamalı) | `reencode` · `add_trace` |
+
+Hesaplar: `ems@`, `gmail@`, `outlook@`, `ikinci@`, `ucuncu@deneme.test`; şifre `deneme`, TLS yok.
+Bir posta programını da bu adreslere bağlayıp mesajları orada açabilirsiniz. Deneme
+ortamındaki koşular "Deneme ortamı" etiketi alır ve gerçek sunucu koşularıyla karşılaştırılmaz.
 
 ---
 

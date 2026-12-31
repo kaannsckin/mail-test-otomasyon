@@ -7,9 +7,12 @@ Kullanım:
   python main.py --scenario plain_text   # Sadece plain_text senaryolarını çalıştır
   python main.py --dry-run               # Bağlantı testi yap, mail gönderme
   python main.py --csv yol/dosya.csv    # Farklı CSV kullan
+  python main.py --sandbox               # Hesapsız yerel deneme ortamında koş
+  python main.py --sandbox --fault drop  # ...sunucu mesaj kaybederken
 """
 
 import argparse
+import json
 import logging
 import os
 import re
@@ -28,7 +31,7 @@ from csv_parser import parse_csv, TestCombination, SUPPORTED_SCENARIOS
 from mail_transport import (
     SMTPLoginDisconnected, credential_problem, explain_connection_error, resolve_path,
 )
-from sender import MailSender
+from sender import MailSender, error_text
 from receiver import MailReceiver, receiver_for
 from plan_model import PlanError, TIERS, load_plan, resolve_plan_path
 from analyzer import MailAnalyzer, NullAnalyzer
@@ -38,7 +41,8 @@ from scenario_catalog import (
     llm_check_prompt, manual_steps_for,
 )
 from verifier import (
-    verify, merge_verdicts, channel_checks, apply_channel_checks, eas_view_checks,
+    verify, merge_verdicts, channel_checks, apply_channel_checks, delivery_checks,
+    eas_view_checks, extra_recipient_check,
 )
 import manual_verify
 import run_history
@@ -179,6 +183,12 @@ def _num(value, default, cast=int):
     except (TypeError, ValueError):
         logger.warning(f"Geçersiz sayısal config değeri {value!r} — varsayılan {default} kullanılıyor")
         return default
+
+
+def _pause(test_config: dict, default: float) -> None:
+    """Mesajlar arası bekleme. ``test.pause_seconds`` ile değiştirilir (gerçek
+    sunucuyu yormamak için vardır; deneme ortamında 0'dır)."""
+    time.sleep(max(0.0, _num(test_config.get("pause_seconds"), default, float)))
 
 
 def _is_auth_failure(exc: BaseException) -> bool:
@@ -458,7 +468,8 @@ def _resolve_multi_attachment_paths(test_config: dict) -> list[str]:
 
 
 # Sonuç/rapor dosyalarına yazılmayan gönderim alanları (ham içerik, beklenti).
-_META_PRIVATE = ("raw_bytes", "expect", "check_prompt", "deterministic_checks")
+_META_PRIVATE = ("raw_bytes", "expect", "check_prompt", "deterministic_checks",
+                 "extra_recipients")
 
 _BODY_CLOSE_RE = re.compile(r"</body\s*>", re.IGNORECASE)
 
@@ -606,6 +617,31 @@ def _identify(result: dict, scenario_key: str, combo: TestCombination,
         if not relevant:
             result.setdefault("manual_scope", "none")
     return result
+
+
+def _extra_recipient_checks(sender, receiver, send_meta: dict, retries: int,
+                            retry_int: float) -> list:
+    """Cc/Bcc alıcısı gönderen hesabın kendisiyse onun kutusu da okunur: alıcılardan
+    birinin atlanması yalnızca Kime kutusuna bakılarak görülemez."""
+    config = getattr(sender, "config", None)
+    if not isinstance(config, dict) or not config.get("imap_host"):
+        return []
+    own = str(config.get("test_address") or "").lower()
+    if own == str(receiver.config.get("test_address") or "").lower():
+        return []                                   # aynı kutu: zaten okundu
+    checks = []
+    for address in send_meta.get("extra_recipients") or []:
+        if str(address).lower() != own:
+            continue
+        other = MailReceiver(config)
+        got = other.wait_for_message(expected_msg_id=send_meta["msg_id"], subject_prefix="",
+                                     wait_seconds=0, max_retries=min(retries, 3),
+                                     retry_interval=retry_int)
+        # Gmail kendi gönderdiği mesajın kopyasını Message-ID'ye göre eleyebilir.
+        gmail = "gmail" in str(config["imap_host"]).lower()
+        found = got is not None or bool(getattr(other, "junk_folder", None))
+        checks.append(extra_recipient_check(address, found, other.last_error, hard=not gmail))
+    return checks
 
 
 def _mailbox_checks(scenario_key, receiver, sender, send_meta, run_id, channel_hits,
@@ -776,7 +812,7 @@ def _run_scenario(
             orig_body = f"{orig_tmpl.body}\n\n[Run ID: {run_id}]"
 
             original_meta = sender.send_plain_text(to_address, orig_subject, orig_body)
-            time.sleep(5)
+            _pause(test_config, 5)
             send_meta = sender.send_reply(
                 to_address,
                 orig_subject,
@@ -823,7 +859,7 @@ def _run_scenario(
             orig_body = f"{orig_tmpl.body}\n\n[Run ID: {run_id}]"
 
             original_meta = sender.send_plain_text(to_address, orig_subject, orig_body)
-            time.sleep(5)
+            _pause(test_config, 5)
             send_meta = sender.send_forward(
                 to_address, orig_subject, body,
                 {
@@ -840,17 +876,18 @@ def _run_scenario(
             raise ValueError(f"Bilinmeyen senaryo tipi: {scenario_key}")
 
     except Exception as e:
-        logger.error(f"Gönderim hatası ({scenario_key}): {e}", exc_info=True)
+        reason = error_text(e)
+        logger.error(f"Gönderim hatası ({scenario_key}): {reason}", exc_info=True)
         hint = explain_connection_error(e, getattr(sender, "config", None))
         if hint:
             logger.error(f"💡 {hint}")
         if _is_auth_failure(e):
-            summary = (f"SMTP girişinde sunucu bağlantıyı kesti: {e}"
+            summary = (f"SMTP girişinde sunucu bağlantıyı kesti: {reason}"
                        if isinstance(e, SMTPLoginDisconnected)
-                       else f"SMTP kimlik doğrulaması reddedildi: {e}")
+                       else f"SMTP kimlik doğrulaması reddedildi: {reason}")
             recommendations = [hint or "Kullanıcı adı/şifreyi kontrol edin",
                                "Hesap kilitlenmesin diye bu sunucunun kalan senaryoları denenmeyecek."]
-            result = _error_result(combo, scenario_key, test_time, summary, str(e),
+            result = _error_result(combo, scenario_key, test_time, summary, reason,
                                    recommendations, check_name="Gönderim")
             result["auth_failed_server"] = combo.sender_server
             return result
@@ -874,7 +911,7 @@ def _run_scenario(
                 "Teşhis için /api/diagnostics/network adresini açın.",
             ]
         else:
-            summary = f"Mesaj gönderilemedi: {e}" + (f" — {hint}" if hint else "")
+            summary = f"Mesaj gönderilemedi: {reason}" + (f" — {hint}" if hint else "")
             recommendations = ([hint] if hint else []) + ["SMTP bağlantı ayarlarını kontrol edin"]
         return {
             "combination": combo.label,
@@ -884,9 +921,9 @@ def _run_scenario(
             "analysis": {
                 "passed": False,
                 "confidence": "HIGH",
-                "checks": [{"name": "Gönderim", "passed": False, "detail": str(e)}],
+                "checks": [{"name": "Gönderim", "passed": False, "detail": reason}],
                 "summary": summary,
-                "issues": [str(e)],
+                "issues": [reason],
                 "recommendations": recommendations,
             },
         }
@@ -981,6 +1018,12 @@ def _run_scenario(
     if det_checks is not None:
         analysis = merge_verdicts(
             det_checks, None if isinstance(analyzer, NullAnalyzer) else analysis)
+
+    if received is not None:
+        analysis = apply_channel_checks(
+            analysis, delivery_checks(received.get("copies"))
+            + _extra_recipient_checks(sender, receiver, send_meta, retries, retry_int),
+            label="Teslim hatası")
 
     # İkincil kanallar (ör. POP3): aynı mesaj istemcinin protokolüyle de okunur.
     extra = getattr(receiver, "extra_channels", None)
@@ -1081,18 +1124,50 @@ def main():
     parser.add_argument("--manual", action="store_true",
                         help="Her senaryodan sonra alıcı istemcideki manuel doğrulama "
                              "adımlarını terminalde sor (durum + not)")
+    parser.add_argument("--sandbox", nargs="?", const="", default=None, metavar="PORTLAR",
+                        help="Gerçek hesap yerine yerel deneme ortamını kullan (config gerekmez). "
+                             "Açık bir ortama bağlanmak için: --sandbox=SMTP,IMAP,POP3")
+    parser.add_argument("--fault", action="append", default=None, metavar="HATA[=DEĞER][%%SIKLIK]",
+                        help="Deneme ortamında açılacak hata (tekrarlanabilir): drop · delay=30 · "
+                             "strip_attachment%%5 (her 5 mesajda bir)")
+    parser.add_argument("--self-test", nargs="?", const="text", default=None, choices=("text", "json"),
+                        help="Deneme ortamındaki her hatayı sırayla açıp aracın yakaladığını sına")
     args = parser.parse_args()
 
     # Config yükle
-    if not os.path.exists(args.config):
+    if args.sandbox is None and not args.self_test and not os.path.exists(args.config):
         print(f"[HATA] Config dosyası bulunamadı: {args.config}")
         print("Web arayüzünden config.yaml oluşturun veya --config ile dosya belirtin.")
+        print("Hesap girmeden denemek için: python main.py --sandbox")
         sys.exit(EXIT_ERROR)
     try:
-        config = load_config(args.config)
+        config = load_config(args.config) if os.path.exists(args.config) else {}
     except (OSError, ValueError, yaml.YAMLError) as e:
         print(f"[HATA] Config okunamadı: {e}")
         sys.exit(EXIT_ERROR)
+
+    if args.self_test:
+        sys.exit(_self_test(as_json=args.self_test == "json"))
+    if args.fault and args.sandbox != "":
+        print("[HATA] --fault yalnızca --sandbox ile (portsuz) kullanılır.")
+        sys.exit(EXIT_ERROR)
+    if args.sandbox is not None:
+        from sandbox_server import FAULTS, Sandbox, parse_fault_arg, parse_ports, sandbox_config
+        try:
+            if args.sandbox:                       # arayüzün açtığı ortama bağlan
+                config = sandbox_config(parse_ports(args.sandbox), config)
+            else:
+                sandbox = Sandbox()
+                for text in args.fault or []:
+                    key, value, every = parse_fault_arg(text)
+                    sandbox.faults.set(key, True, value, every)
+                config = sandbox.start().config(config)
+                active = [FAULTS[key].label for key in sandbox.faults.active()]
+                if active:
+                    args.label = [f"Hata: {', '.join(active)}", *(args.label or [])]
+        except (ValueError, OSError) as e:
+            print(f"[HATA] Deneme ortamı başlatılamadı: {e}")
+            sys.exit(EXIT_ERROR)
 
     setup_logging(config)
     logger.info("=" * 60)
@@ -1193,6 +1268,24 @@ def main():
     _run_all(args, config, test_config, indexed)
 
 
+def _self_test(as_json: bool = False) -> int:
+    from sandbox_selftest import run_selftest
+    logging.disable(logging.CRITICAL)              # beklenen hatalar ekranı doldurmasın
+
+    def show(row: dict) -> None:
+        if as_json:
+            print(json.dumps(row, ensure_ascii=False), flush=True)
+            return
+        print(f"{'✅' if row['ok'] else '❌'} {row['label']:<32} {row['scenario']:<20} "
+              f"beklenen {row['expected']} · araç {row['got']}"
+              + ("" if row["ok"] else f"\n     {row['detail']}"), flush=True)
+    rows = run_selftest(show)
+    good = sum(row["ok"] for row in rows)
+    if not as_json:
+        print(f"\n{good}/{len(rows)} denemede araç doğru karar verdi.")
+    return EXIT_OK if good == len(rows) else EXIT_TEST_FAILURES
+
+
 def _dry_run(config: dict, combinations: list) -> None:
     logger.info("DRY RUN — Bağlantı testleri (mail gönderilmez):")
     failures = 0
@@ -1286,13 +1379,20 @@ def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
     reports_dir = Path(csv_path_out).parent
     run_dir = run_history.runs_dir(reports_dir) / run_history.new_run_id()
     run_info["run_id"] = run_dir.name
+    sandboxed = test_config.get("environment") == "deneme"
     run_info["labels"] = run_history.clean_labels(
-        list(getattr(args, "label", None) or []) + list(test_config.get("labels") or []))
+        (["Deneme ortamı"] if sandboxed else [])
+        + list(getattr(args, "label", None) or []) + list(test_config.get("labels") or []))
+    if sandboxed:
+        run_info["environment"] = "deneme"
+        logger.info("🧪 DENEME ORTAMI: mesajlar yalnızca bu bilgisayardaki yerel sunucuya gider.")
     run_info["servers"] = {}
     # Fark yalnızca AYNI kapsamdaki koşular arasında anlamlıdır.
     run_info["scope"] = {"plan": run_info.get("plan", ""), "tier": run_info.get("tier", ""),
                          "impact": run_info.get("impact", ""), "scenario": args.scenario or "",
-                         "combo": list(args.combo) if args.combo else []}
+                         "combo": list(args.combo) if args.combo else [],
+                         # Deneme ortamı gerçek sunucu koşusuyla karşılaştırılmaz.
+                         **({"environment": "deneme"} if sandboxed else {})}
     if test_config.get("evidence", True) not in (False, "false", "no", 0):
         test_config["_run_dir"] = str(run_dir)
     logger.info(f"Koşu: {run_dir.name}"
@@ -1413,7 +1513,7 @@ def _run_all(args, config: dict, test_config: dict, indexed: list) -> None:
                     info = getattr(obj, "server_info", None)
                     if isinstance(info, dict):
                         run_info["servers"].setdefault(str(srv).lower(), {}).update(info)
-                time.sleep(3)
+                _pause(test_config, 3)
     except KeyboardInterrupt:
         interrupted = True
         logger.warning("⏹ Koşu durduruldu — o ana kadarki sonuçlar raporlanıyor.")

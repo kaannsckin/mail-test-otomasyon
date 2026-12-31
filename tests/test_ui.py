@@ -142,7 +142,7 @@ class TestNavigation:
         assert ui.is_visible("#page-dashboard")
 
     @pytest.mark.parametrize("page_key", [
-        "config", "security", "runner", "logs", "manual", "results", "history", "reports", "guide",
+        "config", "security", "sandbox", "runner", "logs", "manual", "results", "history", "reports", "guide",
     ])
     def test_every_nav_item_opens_its_page(self, ui, page_key):
         ui.click(f'.nav-item[data-page="{page_key}"]')
@@ -330,6 +330,71 @@ class TestAnalysisProviderUi:
 # ═══════════════════════════════════════════════════════════════════
 #  Test matrisi
 # ═══════════════════════════════════════════════════════════════════
+
+class TestSandboxUi:
+    """Hesap girmeden: ortamı aç, hata aç, testi koş, sonucu gör."""
+
+    @pytest.fixture(autouse=True)
+    def _clean(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(app_mod.sandbox_manager.sandbox, "wanted", {})
+        monkeypatch.setattr(app_mod, "DATA_DIR", tmp_path)
+        monkeypatch.setattr(app_mod, "LOGS_DIR", tmp_path)
+        yield
+        app_mod.sandbox_manager.stop()
+        app_mod.sandbox_manager.sandbox.reset()
+        app_mod.sandbox_manager.sandbox.faults.clear()
+
+    def test_fault_is_caught_end_to_end(self, ui):
+        ui.click('.nav-item[data-page="sandbox"]')
+        ui.wait_for_selector(".fault-row")
+        ui.click("#sbToggle")
+        ui.wait_for_selector("#sbPorts span")
+        ui.check('.fault-row[data-key="strip_attachment"] input[type=checkbox]')
+        ui.wait_for_selector('.fault-row.on[data-key="strip_attachment"]')
+        ui.click("text=Bu ortamda test koş")
+        assert ui.input_value("#runEnv") == "deneme"
+        assert "deneme ortamında" in ui.inner_text("#runEnvHint")
+        ui.wait_for_selector(".combo-card")
+        ui.click(".combo-card >> nth=0")
+        ui.click('.pill[data-sc="nested_multipart"]')
+        ui.click("#runBtn")
+        ui.wait_for_selector("#resultsBody .badge-fail", state="attached", timeout=30000)
+        assert "Ek bütünlüğü" in ui.inner_html("#resultsBody")
+
+        ui.click('.nav-item[data-page="sandbox"]')
+        ui.wait_for_selector("#sbMessages a[download]")
+        assert "Ek silme" in ui.inner_text("#sbMessages")
+        assert "Ek silme" in ui.inner_text("#sbEvents")
+        ui.click("#sbToggle")
+        ui.wait_for_function("document.getElementById('sbState').textContent === 'Kapalı'")
+
+    def test_fault_value_and_frequency_saved(self, ui):
+        ui.click('.nav-item[data-page="sandbox"]')
+        ui.wait_for_selector(".fault-row")
+        row = '.fault-row[data-key="delay"]'
+        ui.check(f"{row} input[type=checkbox]")
+        ui.fill(f"{row} .fault-value", "45")
+        ui.press(f"{row} .fault-value", "Tab")
+        ui.fill(f"{row} .fault-every", "3")
+        ui.press(f"{row} .fault-every", "Tab")
+        ui.wait_for_timeout(300)
+        assert app_mod.sandbox_manager.sandbox.faults.active() == {"delay": {"value": 45, "every": 3}}
+        ui.click("text=Hepsini kapat")
+        ui.wait_for_selector(".fault-row.on", state="detached")
+
+    def test_environment_choice_survives_reload_and_reaches_quick_start(self, ui, monkeypatch):
+        ui.select_option("#runEnv", "deneme")
+        ui.reload()
+        ui.wait_for_function("document.getElementById('runEnv').value === 'deneme'")
+        sent = []
+        ui.route("**/api/run/start", lambda route: (
+            sent.append(route.request.post_data_json),
+            route.fulfill(status=400, content_type="application/json",
+                          body='{"ok": false, "error": "deneme"}')))
+        ui.click("#quickRunBtn")
+        ui.wait_for_selector(".toast.err")
+        assert sent == [{"environment": "deneme"}]
+
 
 class TestCombinationsUi:
 

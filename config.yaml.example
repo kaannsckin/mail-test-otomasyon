@@ -71,6 +71,7 @@ test:
   wait_seconds: 15
   max_retries: 3
   retry_interval: 5
+  # pause_seconds: 3                 # mesajlar arası bekleme (0 = beklemeden)
   subject_prefix: "[AUTO-TEST]"
   test_attachment_path: "test_files/test_document.pdf"
   test_image_path: "test_files/test_image.png"

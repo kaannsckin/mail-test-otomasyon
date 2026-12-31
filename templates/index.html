@@ -10,7 +10,7 @@
 :root{
   --bg:#0a0e17;--surface:#111827;--panel:#1a2236;--border:#1e3a5f;
   --accent:#00d4ff;--accent2:#00ff94;--warn:#ffb800;--danger:#ff4560;
-  --text:#e2e8f0;--muted:#4a6580;
+  --text:#e2e8f0;--muted:#8ba3bb;
   --mono:'JetBrains Mono',monospace;--sans:'Syne',sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -166,6 +166,26 @@ input.has-value{border-color:rgba(0,255,148,.4)}
 .mv-tag.na{background:rgba(74,101,128,.25);color:var(--text)}
 .mv-mismatch{color:var(--warn);font-weight:700}
 
+/* DENEME ORTAMI */
+.env-select{width:auto;padding:6px 10px;font-size:12px;font-family:var(--sans);font-weight:700}
+.env-select.trial{border-color:var(--warn);color:var(--warn)}
+.sb-text{font-size:13px;color:var(--muted);line-height:1.7}
+.sb-ports{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;font-family:var(--mono);font-size:12px}
+.sb-ports span{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 10px;user-select:all}
+.fault-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.fault-row{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;transition:border-color .15s}
+.fault-row.on{border-color:var(--warn);background:rgba(255,184,0,.06)}
+.fault-head{display:flex;gap:10px;align-items:flex-start;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--text);font-size:13px}
+.fault-head input{margin-top:3px}
+.fault-desc{font-size:12px;color:var(--muted);font-weight:400;line-height:1.5;margin-top:2px}
+.fault-opts{display:none;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0 0 24px}
+.fault-row.on .fault-opts{display:flex}
+.fault-opts input{width:84px;padding:4px 8px;font-size:12px}
+.fault-expect{font-size:11px;color:var(--muted);margin:8px 0 0 24px;line-height:1.5}
+.sb-filter{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.sb-filter select{width:auto;min-width:200px}
+.sb-scroll{max-height:380px;overflow:auto}
+
 /* TERMINAL */
 .terminal{background:#050a10;border:1px solid var(--border);border-radius:10px;overflow:hidden}
 .terminal-bar{background:var(--panel);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
@@ -269,6 +289,7 @@ input.has-value{border-color:rgba(0,255,148,.4)}
     <div class="nav-item active" data-page="dashboard"><span class="nav-icon">⬡</span>Dashboard</div>
     <div class="nav-item" data-page="config"><span class="nav-icon">⚙</span>Konfigürasyon</div>
     <div class="nav-item" data-page="security"><span class="nav-icon">🔐</span>Güvenlik & 2FA</div>
+    <div class="nav-item" data-page="sandbox"><span class="nav-icon">🧪</span>Deneme Ortamı</div>
     <div class="nav-item" data-page="runner"><span class="nav-icon">▶</span>Test Çalıştır</div>
     <div class="nav-item" data-page="logs"><span class="nav-icon">≡</span>Canlı Loglar</div>
     <div class="nav-item" data-page="manual"><span class="nav-icon">👁</span>Manuel Doğrulama</div>
@@ -291,6 +312,10 @@ input.has-value{border-color:rgba(0,255,148,.4)}
       <div class="topbar-breadcrumb" id="topbarBread">mail-otomasyon / genel bakış</div>
     </div>
     <div style="display:flex;gap:10px;align-items:center">
+      <select class="env-select" id="runEnv" onchange="setRunEnv(this.value)" title="Testler nerede koşsun?" aria-label="Testler nerede koşsun?">
+        <option value="">Gerçek sunucular</option>
+        <option value="deneme">🧪 Deneme ortamı</option>
+      </select>
       <button class="btn btn-ghost btn-sm" onclick="refreshAll()">↻ Yenile</button>
       <button class="btn btn-success btn-sm" id="quickRunBtn" onclick="quickRun()">▶ Hızlı Başlat</button>
       <button class="btn btn-danger btn-sm" id="topStopBtn" style="display:none" onclick="stopRun()">■ Durdur</button>
@@ -684,6 +709,70 @@ input.has-value{border-color:rgba(0,255,148,.4)}
       </div>
     </div>
 
+    <!-- DENEME ORTAMI -->
+    <div class="page" id="page-sandbox">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🧪 Deneme ortamı</span>
+          <span class="sec-badge gray" id="sbState">Kapalı</span>
+        </div>
+        <div class="card-body">
+          <p class="sb-text">Gerçek hesap gerekmez: bu bilgisayarda küçük bir posta sunucusu açılır, mesajlar dışarı çıkmaz.
+            Aşağıdan bir hata açın, testi koşun ve aracın hatayı yakalayıp yakalamadığını görün.</p>
+          <div id="sbInfo" style="display:none">
+            <div class="sb-ports" id="sbPorts"></div>
+            <p class="sb-text" id="sbAccounts"></p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="sbToggle" onclick="sbToggle()">▶ Ortamı aç</button>
+            <button class="btn btn-success" onclick="sbGoRun()">Bu ortamda test koş →</button>
+            <button class="btn btn-ghost" id="sbTestBtn" onclick="sbSelfTest()">🎯 Aracı sına</button>
+            <button class="btn btn-ghost" onclick="sbReset()">Kutuları boşalt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="sbTestCard" style="display:none">
+        <div class="card-header"><span class="card-title">🎯 Aracı sına</span><span class="sb-text" id="sbTestSummary"></span></div>
+        <div class="card-body" style="padding:0"><div class="sb-scroll">
+          <table class="results-table">
+            <thead><tr><th></th><th>Açılan hata</th><th>Senaryo</th><th>Beklenen</th><th>Aracın kararı</th><th>Gerekçe</th></tr></thead>
+            <tbody id="sbTestRows"></tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">⚠ Sunucuda açılacak hatalar</span>
+          <button class="btn btn-ghost btn-sm" onclick="sbClearFaults()">Hepsini kapat</button>
+        </div>
+        <div class="card-body" id="sbFaults"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">📬 Kutulardaki mesajlar</span></div>
+        <div class="card-body">
+          <div class="sb-filter">
+            <select id="sbBox" onchange="sbMessages()" aria-label="Kutu"></select>
+            <select id="sbFolder" onchange="sbMessages()" aria-label="Klasör"></select>
+          </div>
+          <div class="sb-scroll"><table class="results-table">
+            <thead><tr><th>Saat</th><th>Konu</th><th>Gönderen</th><th>Boyut</th><th>Uygulanan hata</th><th></th></tr></thead>
+            <tbody id="sbMessages"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">🧾 Sunucunun yaptıkları</span><span class="sb-text" id="sbTotals"></span></div>
+        <div class="card-body" style="padding:0"><div class="sb-scroll"><table class="results-table">
+          <thead><tr><th>Saat</th><th>Konu</th><th>Kime</th><th>Sonuç</th><th>Uygulanan hata</th></tr></thead>
+          <tbody id="sbEvents"></tbody>
+        </table></div></div>
+      </div>
+    </div>
+
     <!-- RUNNER -->
     <div class="page" id="page-runner">
       <div class="card" id="planCard" style="display:none">
@@ -742,6 +831,7 @@ input.has-value{border-color:rgba(0,255,148,.4)}
               <label class="toggle-row" style="text-transform:none;letter-spacing:0"><input type="checkbox" id="runBaseline"><span>Bu koşuyu referans (baseline) işaretle — sonraki koşular bununla karşılaştırılır</span></label>
             </div>
           </div>
+          <p class="sb-text" id="runEnvHint" style="margin-top:14px"></p>
           <div class="btn-row">
             <button class="btn btn-success" id="runBtn" onclick="startRun()">▶ Testi Başlat</button>
             <button class="btn btn-danger" id="stopBtn2" style="display:none" onclick="stopRun()">■ Durdur</button>
@@ -1352,6 +1442,7 @@ const PAGE_META = {
   dashboard:  ['Dashboard', 'genel bakış'],
   config:     ['Konfigürasyon', 'sunucu · api · parametreler'],
   security:   ['Güvenlik & 2FA', 'kimlik doğrulama · otp · totp'],
+  sandbox:    ['Deneme Ortamı', 'hesapsız yerel sunucu · hata aç · araç yakalıyor mu'],
   runner:     ['Test Çalıştır', 'kombinasyon seç · çalıştır'],
   logs:       ['Canlı Loglar', 'stdout akışı'],
   manual:     ['Manuel Doğrulama', 'istemcide adım adım kontrol · durum + not'],
@@ -1378,6 +1469,7 @@ document.querySelectorAll('.nav-item').forEach(el => {
     if (pg === 'reports')   loadReports();
     if (pg === 'manual')    loadManual();
     if (pg === 'history')   loadHistory();
+    sbWatch(pg === 'sandbox');
   });
 });
 
@@ -1849,11 +1941,157 @@ async function loadScenarios() {
   }));
 }
 
+// ── DENEME ORTAMI ──────────────────────────────────────────────────
+// Yerel posta sunucusu Flask sürecinde çalışır (/api/sandbox). Seçili ortam
+// üst çubukta görünür ve hem "Hızlı Başlat" hem "Testi Başlat" için geçerlidir.
+const ENV_KEY = 'mail_otomasyon_env';
+const runEnv = () => document.getElementById('runEnv').value;
+function setRunEnv(value) {
+  const sel = document.getElementById('runEnv');
+  sel.value = value === 'deneme' ? 'deneme' : '';
+  sel.classList.toggle('trial', !!sel.value);
+  document.getElementById('runEnvHint').innerHTML = sel.value
+    ? '🧪 Bu koşu <b style="color:var(--warn)">deneme ortamında</b> yapılacak: hesap gerekmez, mesajlar dışarı çıkmaz.'
+    : 'Bu koşu <b style="color:var(--text)">gerçek sunuculara</b> mesaj gönderecek. Hesapsız denemek için üstteki ortamı "Deneme ortamı" yapın.';
+  try { localStorage.setItem(ENV_KEY, sel.value); } catch (e) {}
+}
+
+let sbTimer = null, sbState = null;
+function sbWatch(visible) {
+  clearInterval(sbTimer); sbTimer = null;
+  if (!visible) return;
+  sbLoad();
+  sbTimer = setInterval(() => { if (!document.hidden) sbLoad(); }, 2000);
+}
+async function sbCall(path, body) {
+  const res = await api('/api/sandbox' + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+  if (!res.ok) toast('❌ ' + (res.error || 'Olmadı'), 'err');
+  return res;
+}
+async function sbLoad() {
+  const res = await api('/api/sandbox');
+  if (!res.ok) { document.getElementById('sbFaults').innerHTML = `<p class="sb-text">${esc(res.error)}</p>`; return; }
+  const first = !sbState;
+  sbState = res;
+  const badge = document.getElementById('sbState');
+  badge.className = 'sec-badge ' + (res.running ? 'green' : 'gray');
+  badge.textContent = res.running ? 'Açık' : 'Kapalı';
+  document.getElementById('sbToggle').textContent = res.running ? '■ Ortamı kapat' : '▶ Ortamı aç';
+  document.getElementById('sbInfo').style.display = res.running ? '' : 'none';
+  if (res.running) {
+    document.getElementById('sbPorts').innerHTML = ['smtp', 'imap', 'pop3'].map(k =>
+      `<span>${k.toUpperCase()} ${esc(res.host)}:${esc(res.ports[k])}</span>`).join('');
+    document.getElementById('sbAccounts').innerHTML = 'Hesaplar: ' + res.boxes.map(b => `<b>${esc(b.address)}</b>`).join(', ')
+      + ` · şifre: <b>${esc(res.password)}</b> · TLS yok. Bir posta programını da bu adreslere bağlayıp mesajları orada açabilirsiniz.`;
+  }
+  if (first) sbRenderFaults();
+  sbSyncFaults(res.faults);
+  sbRenderBoxes(res.boxes);
+  const label = key => (res.catalog.faults.find(f => f.key === key) || {label: key}).label;
+  sbState.label = label;
+  document.getElementById('sbTotals').textContent = res.events.length
+    ? `${res.totals.messages} mesaj kabul edildi · ${res.totals.faulted} mesaja hata uygulandı` : '';
+  document.getElementById('sbEvents').innerHTML = res.events.map(e => `<tr>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--muted)">${esc(e.time)}</td>
+      <td style="font-size:12px">${esc(e.subject || '(konu yok)')}</td>
+      <td style="font-family:var(--mono);font-size:11px">${esc(e.to.join(', '))}</td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--${e.code === 250 ? (e.result === 'teslim' ? 'accent2' : 'warn') : 'danger'})">${esc(e.result)} (${esc(e.code)})</td>
+      <td style="font-size:12px;color:var(--warn)">${esc(e.faults.map(label).join(', ') || '')}</td></tr>`).join('')
+    || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">Henüz mesaj gelmedi.</td></tr>';
+  sbMessages();
+}
+function sbRenderFaults() {
+  const {groups, faults} = sbState.catalog;
+  document.getElementById('sbFaults').innerHTML = groups.map(g => `<div class="pill-group-title">${esc(g.label)}</div>
+    <div class="fault-grid">${faults.filter(f => f.group === g.key).map(f => `
+      <div class="fault-row" data-key="${esc(f.key)}">
+        <label class="fault-head"><input type="checkbox" onchange="sbSetFault('${esc(f.key)}')">
+          <span><b>${esc(f.label)}</b><div class="fault-desc">${esc(f.description)}</div></span></label>
+        <div class="fault-opts">
+          ${f.param ? `<span>${esc(f.param.label)}</span><input type="number" class="fault-value" min="${f.param.min}" max="${f.param.max}" value="${f.param.default}" onchange="sbSetFault('${esc(f.key)}')" aria-label="${esc(f.label)} — ${esc(f.param.label)}">` : ''}
+          <span>Her</span><input type="number" class="fault-every" min="1" max="100000" value="1" onchange="sbSetFault('${esc(f.key)}')" aria-label="${esc(f.label)} — sıklık"><span>mesajda bir</span>
+        </div>
+        <div class="fault-expect">Beklenen sonuç: ${esc(f.expected)}</div>
+      </div>`).join('')}</div>`).join('');
+}
+function sbSyncFaults(active) {
+  document.querySelectorAll('#sbFaults .fault-row').forEach(row => {
+    const on = active[row.dataset.key];
+    row.classList.toggle('on', !!on);
+    row.querySelector('input[type=checkbox]').checked = !!on;
+    if (!on || row.contains(document.activeElement)) return;
+    row.querySelector('.fault-every').value = on.every;
+    const value = row.querySelector('.fault-value');
+    if (value && on.value != null) value.value = on.value;
+  });
+}
+async function sbSetFault(key) {
+  const row = document.querySelector(`#sbFaults .fault-row[data-key="${key}"]`);
+  const value = row.querySelector('.fault-value');
+  const res = await sbCall('/faults', {key, enabled: row.querySelector('input[type=checkbox]').checked,
+    value: value ? value.value : null, every: row.querySelector('.fault-every').value});
+  if (res.ok) sbSyncFaults(res.faults); else sbLoad();
+}
+async function sbClearFaults() { const res = await sbCall('/faults', {clear: true}); if (res.ok) sbSyncFaults(res.faults); }
+async function sbToggle() { await sbCall(sbState && sbState.running ? '/stop' : '/start'); sbLoad(); }
+async function sbReset() { const res = await sbCall('/reset'); if (res.ok) toast('Deneme kutuları boşaltıldı', 'ok'); sbLoad(); }
+function sbGoRun() { setRunEnv('deneme'); document.querySelector('[data-page="runner"]').click(); }
+
+function sbRenderBoxes(boxes) {
+  const box = document.getElementById('sbBox'), folder = document.getElementById('sbFolder');
+  const keep = [box.value, folder.value || 'INBOX'];
+  const total = b => b.folders.reduce((n, f) => n + f.count, 0);
+  box.innerHTML = boxes.map(b => `<option value="${esc(b.address)}">${esc(b.address)} (${total(b)}${b.waiting ? ' + ' + b.waiting + ' yolda' : ''})</option>`).join('');
+  if (keep[0]) box.value = keep[0];
+  const chosen = boxes.find(b => b.address === box.value) || boxes[0];
+  folder.innerHTML = chosen.folders.map(f => `<option value="${esc(f.name)}">${f.name === 'INBOX' ? 'Gelen Kutusu' : esc(f.name)} (${f.count})</option>`).join('');
+  folder.value = keep[1];
+}
+let sbShown = '';
+async function sbMessages() {
+  const q = new URLSearchParams({address: document.getElementById('sbBox').value, folder: document.getElementById('sbFolder').value || 'INBOX'});
+  const res = await api('/api/sandbox/messages?' + q);
+  if (!res.ok) return;
+  const html = res.messages.map(m => `<tr>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--muted)">${esc(m.date.slice(11))}</td>
+      <td style="font-size:12px;${m.seen ? '' : 'font-weight:700'}">${esc(m.subject || '(konu yok)')}</td>
+      <td style="font-size:12px">${esc(m.from || '(yok)')}</td>
+      <td style="font-family:var(--mono);font-size:11px">${(m.size / 1024).toFixed(1)} KB</td>
+      <td style="font-size:12px;color:var(--warn)">${esc(m.faults.map(sbState.label).join(', '))}</td>
+      <td><a class="btn btn-ghost btn-sm" href="/api/sandbox/raw?${q}&uid=${m.uid}" download>⬇ .eml</a></td></tr>`).join('')
+    || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">Bu klasör boş.</td></tr>';
+  if (html !== sbShown) { sbShown = html; document.getElementById('sbMessages').innerHTML = html; }
+}
+
+let sbTestTimer = null;
+async function sbSelfTest() {
+  const res = await sbCall('/selftest');
+  if (!res.ok) return;
+  document.getElementById('sbTestCard').style.display = '';
+  document.getElementById('sbTestBtn').disabled = true;
+  clearInterval(sbTestTimer);
+  const show = s => {
+    const good = s.rows.filter(r => r.ok).length;
+    const summary = document.getElementById('sbTestSummary');
+    summary.textContent = s.running ? `Sınanıyor… ${s.rows.length}/${s.total}` : s.error || `${good}/${s.total} denemede araç doğru karar verdi`;
+    summary.style.color = s.running ? '' : (s.error || good < s.total) ? 'var(--danger)' : 'var(--accent2)';
+    document.getElementById('sbTestRows').innerHTML = s.rows.map(r => `<tr>
+      <td>${r.ok ? '✅' : '❌'}</td><td style="font-size:12px"><b>${esc(r.label)}</b></td>
+      <td style="font-family:var(--mono);font-size:11px">${esc(r.scenario)}</td>
+      <td style="font-family:var(--mono);font-size:11px">${esc(r.expected)}</td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--${r.ok ? 'accent2' : 'danger'})">${esc(r.got)}</td>
+      <td style="font-size:12px;color:var(--muted)">${esc(r.detail)}</td></tr>`).join('');
+    if (!s.running) { clearInterval(sbTestTimer); document.getElementById('sbTestBtn').disabled = false; }
+  };
+  show(res);
+  sbTestTimer = setInterval(async () => { const s = await api('/api/sandbox/selftest'); if (s.ok) show(s); }, 700);
+}
+
 // ── RUNNER ─────────────────────────────────────────────────────────
 async function startRun() {
   // Formdaki kaydedilmemiş değişiklikler de koşuya yansısın: önce kaydet.
   if (!(await saveConfig(true))) return;
-  const body = { dry_run: document.getElementById('runMode').value === 'dry_run', ...planQuery(),
+  const body = { dry_run: document.getElementById('runMode').value === 'dry_run', ...planQuery(), environment: runEnv(),
     labels: document.getElementById('runLabels').value.split(',').map(x => x.trim()).filter(Boolean),
     baseline: document.getElementById('runBaseline').checked };
   if (!selectedCombos.has('all') && selectedCombos.size > 0) body.combo = [...selectedCombos].sort((a,b)=>a-b);
@@ -1880,10 +2118,10 @@ async function quickRun() {
   if (!(await saveConfig(true))) return;
   const res = await api('/api/run/start', {
     method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({}),
+    body: JSON.stringify({environment: runEnv()}),
   });
   if (!res.ok) { toast('❌ '+res.error,'err'); return; }
-  toast('▶ Tüm testler başlatıldı', 'ok');
+  toast(runEnv() ? '▶ Tüm testler deneme ortamında başlatıldı' : '▶ Tüm testler başlatıldı', 'ok');
   setRunningUI(true); startLogStream(); startStatusPoll(); startMFAPoll();
   document.querySelector('[data-page="logs"]').click();
 }
@@ -2266,6 +2504,7 @@ function refreshAll() { loadConfig(); loadDashboard(); toast('↻ Yenilendi','in
 
 // ── INIT ───────────────────────────────────────────────────────────
 initSecretClearButtons();
+setRunEnv((() => { try { return localStorage.getItem(ENV_KEY); } catch (e) { return ''; } })());
 loadScenarios();
 updateProviderUI();
 loadConfig();

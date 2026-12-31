@@ -156,6 +156,17 @@ def _smtp_text(resp) -> str:
     return " ".join(text.split())[:300]
 
 
+def error_text(exc) -> str:
+    """Hatanın okunur metni: sunucu yanıtı "(554, b'5.7.1 …')" yerine "554 5.7.1 …"."""
+    if isinstance(exc, smtplib.SMTPRecipientsRefused):
+        return "; ".join(f"{address}: {code} {_smtp_text(resp)}"
+                         for address, (code, resp) in exc.recipients.items())
+    if isinstance(exc, smtplib.SMTPResponseException):
+        return f"{exc.smtp_code} {_smtp_text(exc.smtp_error)}"
+    args = getattr(exc, "args", ())
+    return _smtp_text(args[0]) if len(args) == 1 and isinstance(args[0], bytes) else str(exc)
+
+
 def _close_quietly(smtp) -> None:
     try:
         smtp.close()
@@ -660,7 +671,8 @@ class MailSender:
         sent_at = self._send(msg, recipients)
         logger.info(f"[{scenario.upper()}] Gönderildi → {to_address} | msg_id={msg_id}")
         return {"msg_id": msg_id, "sent_at": sent_at, "scenario": scenario,
-                **built.meta, "expect": built.expect}
+                **built.meta, "expect": built.expect,
+                "extra_recipients": list(built.extra_recipients)}
 
     # ------------------------------------------------------------------ #
     #  Ham gönderim (mesaj havuzu): baytlar olduğu gibi çıkar

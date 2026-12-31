@@ -76,6 +76,7 @@ os.environ["DATA_DIR"] = str(DATA_DIR)
 from auth_manager import mfa_manager, generate_totp, totp_remaining_seconds  # noqa: E402
 import manual_verify  # noqa: E402
 import run_history  # noqa: E402
+import sandbox_api  # noqa: E402
 from scenario_catalog import (  # noqa: E402
     GROUP_LABELS, catalog as scenario_catalog_items, is_valid_scenario_filter,
     scenario_label,
@@ -460,6 +461,26 @@ def _json_body() -> dict:
     return data if isinstance(data, dict) else {}
 
 
+# ── TEST SÜRECİ ─────────────────────────────────────────────────
+def _main_command() -> list:
+    """main.py'yi ayrı süreçte çalıştıran komut."""
+    return [sys.executable, str(BASE_DIR / "main.py")]
+
+
+def _child_options() -> dict:
+    """Alt süreç ortamı. UTF-8 zorlanır ki Türkçe Windows'ta (cp1254) emoji/ğüş
+    içeren loglar okuyucu thread'i öldürmesin. cwd=DATA_DIR: main.py reports/
+    logs/ test_files/ dizinlerini çalışma dizinine yazar."""
+    return {"cwd": str(DATA_DIR),
+            "env": {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8",
+                    "PYTHONUNBUFFERED": "1", "DATA_DIR": str(DATA_DIR)}}
+
+
+sandbox_manager = sandbox_api.SandboxManager(_main_command, _child_options)
+app.register_blueprint(sandbox_api.create_blueprint(
+    sandbox_manager, _json_body, lambda: _is_serverless()))
+
+
 @app.route("/api/config", methods=["GET"])
 def get_config():
     try:
@@ -584,8 +605,8 @@ def _login_with_code(do_login, auth_method: str, username: str, password: str, c
 @app.route("/api/config/test-connection", methods=["POST"])
 def test_connection():
     import imaplib, smtplib
-    from mail_transport import (Deadline, explain_connection_error, imap_connect, smtp_connect,
-                                smtp_login)
+    from mail_transport import (Deadline, explain_connection_error, imap_connect, imap_login,
+                                smtp_connect, smtp_login)
 
     body       = _json_body()
     server_key = str(body.get("server") or "")
@@ -655,7 +676,7 @@ def test_connection():
                 stage = "IMAP"
                 imap = imap_connect(sc, timeout=15, deadline=deadline)
                 try:
-                    _login_with_code(imap.login, auth_method, username, password, code,
+                    _login_with_code(lambda u, p: imap_login(imap, u, p), auth_method, username, password, code,
                                      (imaplib.IMAP4.error,))
                     status, _ = imap.select("INBOX", readonly=True)
                     if status != "OK":
@@ -998,7 +1019,16 @@ def start_run():
     if not isinstance(labels, list) or not all(isinstance(x, str) for x in labels):
         return jsonify({"ok": False, "error": "labels bir metin listesi olmalı"}), 400
 
-    cmd = [sys.executable, str(BASE_DIR / "main.py"), "--config", str(CONFIG_PATH)]
+    environment = body.get("environment") or ""
+    if environment not in ("", "deneme"):
+        return jsonify({"ok": False, "error": "Geçersiz ortam"}), 400
+
+    cmd = [*_main_command(), "--config", str(CONFIG_PATH)]
+    if environment == "deneme":
+        try:
+            cmd += sandbox_manager.run_arguments()
+        except OSError as e:
+            return jsonify({"ok": False, "error": f"Deneme ortamı açılamadı: {e}"}), 500
     # "--label=değer" biçimi: '-' ile başlayan etiket seçenek sanılmasın.
     cmd += [f"--label={label}" for label in run_history.clean_labels(labels)]
     if body.get("baseline") is True:
@@ -1022,17 +1052,13 @@ def start_run():
         # run_id eki: aynı saniyede başlayan iki koşu ("w" kipinde) aynı dosyayı paylaşıyordu
         log_file = LOGS_DIR / f"run_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{run_id[:8]}.log"
         # MFA_INTERACTIVE=1: subprocess'teki sender/receiver, TOTP secret yoksa
-        # kodu köprü üzerinden arayüz modal'ından ister. UTF-8 zorlanır ki Türkçe
-        # Windows'ta (cp1254) emoji/ğüş içeren loglar okuyucu thread'i öldürmesin.
-        env = {**os.environ, "MFA_INTERACTIVE": "1", "PYTHONUTF8": "1",
-               "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1",
-               "DATA_DIR": str(DATA_DIR)}
+        # kodu köprü üzerinden arayüz modal'ından ister.
+        options = _child_options()
+        options["env"]["MFA_INTERACTIVE"] = "1"
         try:
-            # cwd=DATA_DIR: main.py reports/ logs/ test_files/ dizinlerini çalışma
-            # dizinine yazar; arayüz de raporları DATA_DIR/reports'tan okur.
             proc = subprocess.Popen(
                 cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                text=True, encoding="utf-8", errors="replace", cwd=str(DATA_DIR), env=env,
+                text=True, encoding="utf-8", errors="replace", **options,
             )
         except OSError as e:
             return jsonify({"ok": False, "error": f"Test süreci başlatılamadı: {e}"}), 500
@@ -1067,15 +1093,14 @@ def start_run():
                 _kill_tree(proc)
             with _run_lock:
                 if run_state.get("run_id") == run_id:  # yeni bir koşuyu ezme
-                    run_state.update({"running": False, "process": None,
+                    # Tek adımda: arada okuyan istemci "bitti ama log eksik" görmesin.
+                    run_state.update({"running": False, "process": None, "pump_done": True,
                                       "exit_code": proc.returncode,
                                       "finished_at": datetime.now().isoformat()})
                     try:
                         RUN_PID_FILE.unlink()
                     except OSError:
                         pass
-                if run_state.get("run_id") == run_id:
-                    run_state["pump_done"] = True
 
     threading.Thread(target=_pump, daemon=True).start()
     return jsonify({"ok": True, "cmd": " ".join(cmd)})
